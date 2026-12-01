@@ -751,12 +751,12 @@ function renderOrd(){
   document.getElementById('tord').innerHTML=L.map(o=>{const [el,ec]=EST_O[o.est];return `<tr><td>${o.id}</td><td>${esc(TIPOS[o.tipo])}</td><td>${esc(oName(o))}</td><td>${esc(o.cli)}</td><td>${esc(o.vend||'—')}</td><td>${esc(o.resp)}</td><td style="white-space:nowrap">${fmt(o.lim)}${atrasada(o)?' <span class="pill red">atrasado</span>':''}</td><td>${cobroTxt(o)}${o.cob?(efectivo(o)&&!o.rend?' <span class="pill amb">sin rendir</span>':' <span class="pill grn">cobrado</span>'):''}</td><td><span class="pill ${ec}">${el}</span></td></tr>`}).join('')||'<tr><td colspan="9">Nada para mostrar.</td></tr>';
 }
 function renderStock(){
-  const F={rev:e=>e.est==='En revisión',todos:()=>true,fuera:e=>FUERA.includes(e.est),disp:e=>e.est==='Disponible',res:e=>e.est==='Reservado',vend:e=>e.est==='Vendido'};
+  const F={ver:e=>e.ver===false&&['Disponible','Reservado','En revisión'].includes(e.est),rev:e=>e.est==='En revisión',todos:()=>true,fuera:e=>FUERA.includes(e.est),disp:e=>e.est==='Disponible',res:e=>e.est==='Reservado',vend:e=>e.est==='Vendido'};
   const c=k=>S.eq.filter(F[k]).length;
-  seg('segEq',[['disp','Disponibles',c('disp')],...(c('rev')?[['rev','En revisión',c('rev')]]:[]),['res','Reservados',c('res')],['fuera','Fuera de la tienda',c('fuera')],['vend','Vendidos',c('vend')],['todos','Todos',c('todos')]],ui.eqF,'eqF');
+  seg('segEq',[...(c('ver')?[['ver','A verificar',c('ver')]]:[]),['disp','Disponibles',c('disp')],...(c('rev')?[['rev','En revisión',c('rev')]]:[]),['res','Reservados',c('res')],['fuera','Fuera de la tienda',c('fuera')],['vend','Vendidos',c('vend')],['todos','Todos',c('todos')]],ui.eqF,'eqF');
   const q=norm(document.getElementById('buscar').value).trim();
-  const L=S.eq.filter(F[ui.eqF]).filter(e=>!q||q.split(/\s+/).every(w=>norm(e.imei+' '+e.mod+' '+e.gb+'gb '+e.col+' '+e.cond).includes(w)));
-  document.getElementById('teq').innerHTML=L.length?L.map(e=>`<tr class="click ${ui.ficha===e.imei?'sel':''}" data-eq="${esc(e.imei)}" tabindex="0"><td><strong>${esc(e.mod)} ${esc(gbT(e))}</strong><div class="meta">${esc(e.col)} · …${esc(e.imei.slice(-4))}</div></td><td>${esc(e.cond)}</td><td class="r">${batT(e)}</td><td class="r money">${gs(e.precio)}</td><td class="r adm money">USD ${e.costo}</td><td><span class="pill ${pcEq(e)}">${esc(e.est)}</span></td></tr>`).join(''):'<tr><td colspan="6">Ningún equipo con esa búsqueda.</td></tr>';
+  const L=S.eq.filter(F[ui.eqF]).filter(e=>!q||q.split(/\s+/).every(w=>norm(e.imei+' '+e.mod+' '+e.gb+'gb '+e.col+' '+e.cond+' '+(e.nomEnc||'')+' '+(e.cat||'')).includes(w)));
+  document.getElementById('teq').innerHTML=L.length?L.map(e=>`<tr class="click ${ui.ficha===e.imei?'sel':''}" data-eq="${esc(e.imei)}" tabindex="0"><td><strong>${esc(e.mod)} ${esc(gbT(e))}</strong><div class="meta">${esc(e.col)} · …${esc(e.imei.slice(-4))}${e.ver===false?' <span class="pill" style="background:#fff4d6;color:#8a5a00">a verificar</span>':''}</div></td><td>${esc(e.cond)}</td><td class="r">${batT(e)}</td><td class="r money">${gs(e.precio)}</td><td class="r adm money">USD ${e.costo}</td><td><span class="pill ${pcEq(e)}">${esc(e.est)}</span></td></tr>`).join(''):'<tr><td colspan="6">Ningún equipo con esa búsqueda.</td></tr>';
   const e=ui.ficha&&eqOf(ui.ficha);
   if(e){const m=e.precio-e.costo*S.tc;
    document.getElementById('ficha').innerHTML=`<h3 style="font-size:21px">${esc(e.mod)} ${esc(gbT(e))} ${esc(e.col)}</h3><div class="meta">IMEI / serie ${esc(e.imei)}</div>
@@ -764,6 +764,7 @@ function renderStock(){
    <div class="specs"><div><span>Condición</span><b>${esc(e.cond)}</b></div><div><span>Batería</span><b>${batT(e)}</b></div><div><span>Garantía</span><b>${e.gar} meses</b></div><div><span>Precio efectivo</span><b class="money">${gs(e.precio)}</b></div><div><span>Ingreso</span><b>${fmt(e.ing)}</b></div>
    <div class="adm"><span>Proveedor</span><b>${esc(e.prov)}</b></div><div class="adm"><span>Costo</span><b class="money">USD ${e.costo} · ${gs(e.costo*S.tc)}</b></div><div class="adm"><span>Ganancia estimada</span><b class="money" style="color:${m<0?'var(--coral)':'var(--ok)'}">${gs(m)}</b></div></div>
    ${e.est==='En revisión'?`<div class="falla"><strong>Recibido en canje, falta revisar</strong>${e.det?`<div class="meta" style="margin-top:4px">Detalles: ${esc(e.det)}</div>`:''}<div class="f2"><div><label for="rv-pre">Precio de venta (Gs.)</label><input id="rv-pre" inputmode="numeric" placeholder="Precio para la web y la tienda"></div><div><label for="rv-cond">Condición final</label><select id="rv-cond">${CONDS.map(c=>`<option ${c===e.cond?'selected':''}>${c}</option>`).join('')}</select></div></div><div class="acts"><button class="pri" data-revok="${esc(e.imei)}">Revisado: pasar a disponible</button></div></div>`:''}
+   ${e.ver===false&&e.est!=='Baja'?`<div class="falla" style="background:#fff8e6;border-color:#f0c96a"><strong>Traído de ENCOM: falta confirmar que está en el local</strong><div class="meta" style="margin-top:4px">En ENCOM figuraba como: ${esc(e.nomEnc||'')}</div><div class="acts"><button class="pri" data-verok="${esc(e.imei)}">Está en el local ✓</button><button data-verno="${esc(e.imei)}">No está (dar de baja)</button></div></div>`:''}
    ${['Disponible','Reservado'].includes(e.est)?`<div class="acts"><button class="pri" data-vender="${esc(e.imei)}">Vender este equipo</button></div>`:''}
    <h3 style="font-size:15px;margin-top:16px">Vida del equipo</h3>
    <ul class="hist">${e.hist.slice().reverse().map(h=>`<li>${esc(h.t)}<small>${esc(h.f)}</small></li>`).join('')}</ul>`}
@@ -802,18 +803,19 @@ function pkSet(k,imei){const e=eqOf(imei),g=id=>document.getElementById(id);g(k+
   g(k+'-chosen').innerHTML=e?`<div class="chosen"><div><strong>${esc(eqName(imei))}</strong><div class="meta">IMEI ${esc(e.imei)} · ${esc(e.cond)} · ${gs(e.precio)}${e.res?' · reservado para '+esc(e.res):''}</div></div><button type="button" class="sm" data-pkclr="${k}">Cambiar</button></div>`:'';
   if(e)PK[k].pick(e);else if(k==='v')ventaCalc()}
 let TK={it:[],pg:[]};
-const CATS=['Todo','iPhone nuevos','iPhone seminuevos','Outlet','Mac y iPad','Otros equipos','Accesorios','Servicios'];
-const CCOL={'iPhone nuevos':'#1f4bff','iPhone seminuevos':'#0b0c10','Outlet':'#e5483a','Mac y iPad':'#5b6170','Otros equipos':'#0a7a55','Accesorios':'#a86400','Servicios':'#7a4fd6'};
+const CATS=['Todo','IPHONE NUEVO','IPHONE SEMINUEVOS','RECIBIDO COMO PARTE DE PAGO','SMARTPHONES GENERAL','MACBOOK','SMARTWATCH','CONSOLAS / GAMING','ACCESORIOS','PERFUMES Y COSMETICOS','OTROS','TELEVISORES','REPUESTOS','SERVICIO TECNICO'];
+const CLAB={'Todo':'Todo','IPHONE NUEVO':'iPhone nuevo','IPHONE SEMINUEVOS':'iPhone seminuevos','RECIBIDO COMO PARTE DE PAGO':'Parte de pago','SMARTPHONES GENERAL':'Smartphones','MACBOOK':'MacBook / iPad','SMARTWATCH':'Smartwatch','CONSOLAS / GAMING':'Consolas / Gaming','ACCESORIOS':'Accesorios','PERFUMES Y COSMETICOS':'Perfumes','OTROS':'Otros','TELEVISORES':'Televisores','REPUESTOS':'Repuestos','SERVICIO TECNICO':'Servicio técnico'};
+const CCOL={'IPHONE NUEVO':'#1f4bff','IPHONE SEMINUEVOS':'#0b0c10','RECIBIDO COMO PARTE DE PAGO':'#e5483a','SMARTPHONES GENERAL':'#0a7a55','MACBOOK':'#5b6170','SMARTWATCH':'#0e7490','CONSOLAS / GAMING':'#6d28d9','ACCESORIOS':'#a86400','PERFUMES Y COSMETICOS':'#be185d','OTROS':'#64748b','TELEVISORES':'#334155','REPUESTOS':'#92400e','SERVICIO TECNICO':'#7a4fd6'};
 const SRV=[{nom:'Mano de obra servicio técnico',pre:0},{nom:'Servicio de envío',pre:25000},{nom:'Diagnóstico',pre:50000}];
-const catEq=e=>/macbook|ipad/i.test(e.mod)?'Mac y iPad':e.cond==='Outlet'?'Outlet':/^iphone/i.test(e.mod)?(e.cond==='Nuevo'?'iPhone nuevos':'iPhone seminuevos'):'Otros equipos';
+const catEq=e=>e.cat||(/macbook|ipad/i.test(e.mod)?'MACBOOK':e.cond==='Outlet'?'RECIBIDO COMO PARTE DE PAGO':/^iphone/i.test(e.mod)?(e.cond==='Nuevo'?'IPHONE NUEVO':'IPHONE SEMINUEVOS'):/watch/i.test(e.mod)?'SMARTWATCH':'SMARTPHONES GENERAL');
 const short=m=>m.replace(/^iPhone\s*/i,'').replace(/^Samsung\s*(Galaxy\s*)?/i,'').replace(/^MacBook\s*/i,'Mac ')||m;
 const tkTotal=()=>TK.it.reduce((s,i)=>s+i.pre*(i.cant||1),0);
 const tkPag=()=>TK.pg.reduce((s,p)=>s+p.m,0);
 function posItems(){
   const out=[];
-  for(const e of S.eq)if(['Disponible','Reservado'].includes(e.est)&&!TK.it.some(i=>i.imei===e.imei))out.push({k:'eq:'+e.imei,cat:catEq(e),ini:short(e.mod),t:e.mod+(e.gb?' '+e.gb+'GB':''),sub:e.col+' · …'+e.imei.slice(-4)+(e.est==='Reservado'?' · reservado':''),pre:e.precio,txt:norm(e.imei+' '+e.mod+' '+(e.gb?e.gb+'gb ':'')+e.col+' '+e.cond),imei:e.imei});
-  for(const a of S.acc)out.push({k:'acc:'+a.id,cat:'Accesorios',pic:pic(a),ini:a.nom.split(' ')[0],t:a.nom,sub:'Stock: '+a.st,pre:a.pre,txt:norm(a.nom),dis:!a.st});
-  SRV.forEach((x,i)=>out.push({k:'srv:'+i,cat:'Servicios',ini:x.nom.split(' ')[0],t:x.nom,sub:'Precio editable',pre:x.pre,txt:norm(x.nom)}));
+  for(const e of S.eq)if(['Disponible','Reservado'].includes(e.est)&&!TK.it.some(i=>i.imei===e.imei))out.push({k:'eq:'+e.imei,cat:catEq(e),ini:short(e.mod),t:e.mod+(e.gb?' '+e.gb+'GB':''),sub:[e.col,e.bat?e.bat+'%':'','…'+e.imei.slice(-4)].filter(Boolean).join(' · ')+(e.est==='Reservado'?' · reservado':'')+(e.ver===false?' · a verificar':''),pre:e.precio,txt:norm(e.imei+' '+e.mod+' '+(e.gb?e.gb+'gb ':'')+e.col+' '+e.cond),imei:e.imei});
+  for(const a of S.acc)out.push({k:'acc:'+a.id,cat:a.cat||'ACCESORIOS',pic:pic(a),ini:a.nom.split(' ')[0],t:a.nom,sub:'Stock: '+a.st,pre:a.pre,txt:norm(a.nom+' '+(a.cod||'')),dis:!a.st});
+  SRV.forEach((x,i)=>out.push({k:'srv:'+i,cat:'SERVICIO TECNICO',ini:x.nom.split(' ')[0],t:x.nom,sub:'Precio editable',pre:x.pre,txt:norm(x.nom)}));
   return out}
 function posMatches(){const q=norm(document.getElementById('pq2').value).trim(),ws=q.split(/\s+/).filter(Boolean);
   return posItems().filter(x=>ws.length?ws.every(w=>x.txt.includes(w)):(ui.cat==='Todo'||x.cat===ui.cat))}
@@ -824,7 +826,7 @@ function tkAdd(k){const [t,id]=k.split(':');
   renderPOS()}
 function renderPOS(){
   const cnt=c=>c==='Todo'?null:posItems().filter(x=>x.cat===c&&!x.dis).length;
-  seg('posCat',CATS.map(c=>[c,c,cnt(c)]),ui.cat||'Todo','cat');
+  seg('posCat',CATS.filter(c=>c==='Todo'||c===ui.cat||cnt(c)).map(c=>[c,CLAB[c],cnt(c)]),ui.cat||'Todo','cat');
   const M=posMatches();
   document.getElementById('tiles').innerHTML=M.length?M.slice(0,120).map(x=>`<button class="tile" style="--c:${CCOL[x.cat]}" data-add="${esc(x.k)}" ${x.dis?'disabled':''}>${x.pic?`<span class="tim">${x.pic}</span>`:`<span class="ini">${esc(x.ini)}</span>`}<b>${esc(x.t)}</b><small>${esc(x.sub)}</small><span class="tp">${gs(x.pre)}</span></button>`).join(''):'<p class="empty" style="grid-column:1/-1">Nada coincide con la búsqueda.</p>';
   const tot=tkTotal();
@@ -902,6 +904,7 @@ document.addEventListener('click',ev=>{if(!ev.target.closest('.pick'))document.q
   if(D.go){if(D.f){ui.eqF=D.f;renderStock()}if(D.r){ui.rep2=D.r;renderRuta()}location.hash=D.go;return}
   if(D.seg){ui[D.seg]=D.val;D.seg==='eqF'?renderStock():D.seg==='per'?renderPanel():D.seg==='rTipo'?renderRep():D.seg==='cat'?renderPOS():D.seg==='rep2'?(ui.falla=null,renderRuta()):renderOrd();return}
   if(D.eq){ui.ficha=D.eq;renderStock();return}
+  if(D.verok||D.verno){const e=eqOf(D.verok||D.verno),hh=new Date().toTimeString().slice(0,5),f=fmt(new Date().toISOString().slice(0,10))+' '+hh;e.ver=true;if(D.verno){e.est='Baja';e.hist.push({f,t:'No estaba en el local: dado de baja (venta no registrada en ENCOM)'});toast('Equipo dado de baja')}else{e.hist.push({f,t:'Verificado en el local'});toast('Verificado')}save();all();return}
   if(D.vender){ui.pre=D.vender;renderVentaForm(D.vender);location.hash='vender';return}
   if(D.additem){document.getElementById('c-items').insertAdjacentHTML('beforeend',itemRow(ui.cn++));return}
   if(D.delitem){t.closest('.citem').remove();compraCalc();return}

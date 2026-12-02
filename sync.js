@@ -15,14 +15,14 @@
   // Qué puede ver cada rol en el menú
   const NAV = {
     admin: null, encargada: null,
-    vendedora: ['pendientes', 'ventas', 'vender', 'stock', 'repuestos', 'caja', 'delivery', 'ordenes', 'nueva'],
-    tecnico: ['repuestos', 'stock', 'ordenes', 'nueva'],
+    vendedora: ['pendientes', 'ventas', 'vender', 'servicio', 'stock', 'repuestos', 'caja', 'delivery', 'ordenes', 'nueva'],
+    tecnico: ['servicio', 'repuestos', 'stock', 'ordenes', 'nueva'],
     delivery: ['delivery']
   };
   // Mismas reglas que la base de datos, para no intentar guardar lo que no se puede
   const EDIT = {
-    vendedora: ['eq', 'ven', 'ord', 'acc', 'rs', 'rsal', 'caja', 'cmov', 'cierres'],
-    tecnico: ['eq', 'ord', 'rs', 'rsal', 'cmov'],
+    vendedora: ['eq', 'ven', 'ord', 'acc', 'rs', 'rsal', 'sto', 'caja', 'cmov', 'cierres'],
+    tecnico: ['eq', 'ord', 'rs', 'rsal', 'sto', 'cmov'],
     delivery: ['eq', 'cmov']
   };
   let ME = null, LAST = {}, timer = null, saving = false, again = false;
@@ -76,13 +76,13 @@
 
   /* ---------- de documentos a la estructura de la app y viceversa ---------- */
   const PRIVF = { eq: ['costo', 'costoGs', 'prov'], ven: ['costo', 'costoGs'], acc: ['cos', 'cosGs', 'prov'], rs: ['cos', 'cosGs'] };
-  const keyOf = { eq: o => o.imei, ven: o => String(o.id), ord: o => String(o.id), com: o => String(o.id), acc: o => String(o.id), rs: o => String(o.id), rsal: o => String(o.id) };
+  const keyOf = { eq: o => o.imei, ven: o => String(o.id), ord: o => String(o.id), com: o => String(o.id), acc: o => String(o.id), rs: o => String(o.id), rsal: o => String(o.id), sto: o => String(o.id) };
   const sinPriv = (col, o) => { const f = PRIVF[col]; if (!f) return o; const c = Object.assign({}, o); f.forEach(k => delete c[k]); return c; };
   const soloPriv = (col, o) => { const r = {}; (PRIVF[col] || []).forEach(k => { if (o[k] !== undefined) r[k] = o[k]; }); return r; };
 
   function desdeDocs(rows) {
     const f = hoy(), priv = {};
-    const S = { tc: 6500, cont: [], eq: [], ven: [], ord: [], com: [], acc: [], rs: [], rsal: [], caja: { f, ini: null, h: '', cerr: null, movs: [] }, cierres: [] };
+    const S = { tc: 6500, cont: [], eq: [], ven: [], ord: [], com: [], acc: [], rs: [], rsal: [], sto: [], tkt: null, caja: { f, ini: null, h: '', cerr: null, movs: [] }, cierres: [] };
     rows.filter(r => r.col === 'priv').forEach(r => { priv[r.id] = r.data; });
     for (const r of rows) {
       const d = r.data;
@@ -91,10 +91,11 @@
       else if (r.col === 'cierres') S.cierres.push(d);
       else if (r.col === 'cfg' && r.id === 'main' && d.tc) S.tc = d.tc;
       else if (r.col === 'cfg' && r.id === 'contactos') S.cont = d.list || [];
+      else if (r.col === 'cfg' && r.id === 'tickets') S.tkt = d;
     }
     S.caja.movs = rows.filter(r => r.col === 'cmov' && r.data.f === f).map(r => r.data).sort((a, b) => (a.h || '') < (b.h || '') ? -1 : 1);
     const num = x => +x || 0;
-    ['ven', 'ord', 'com', 'acc', 'rs', 'rsal'].forEach(c => S[c].sort((a, b) => num(a.id) - num(b.id)));
+    ['ven', 'ord', 'com', 'acc', 'rs', 'rsal', 'sto'].forEach(c => S[c].sort((a, b) => num(a.id) - num(b.id)));
     S.cierres.sort((a, b) => a.f < b.f ? 1 : -1);
     return S;
   }
@@ -112,6 +113,7 @@
     for (const c of S.cierres || []) put('cierres', c.f, c);
     if (puedePriv) put('cfg', 'main', { tc: S.tc });
     if (puedePriv && S.cont && S.cont.length) put('cfg', 'contactos', { list: S.cont });
+    if (puedePriv && S.tkt) put('cfg', 'tickets', S.tkt);
     return out;
   }
 
@@ -177,6 +179,7 @@
     else if (r.col === 'cierres') { const i = S.cierres.findIndex(c => c.f === d.f); if (i >= 0) S.cierres[i] = d; else S.cierres.unshift(d); }
     else if (r.col === 'cfg' && r.id === 'main' && d.tc) S.tc = d.tc;
     else if (r.col === 'cfg' && r.id === 'contactos') S.cont = d.list || [];
+    else if (r.col === 'cfg' && r.id === 'tickets') S.tkt = d;
     clearTimeout(aplicar.t); aplicar.t = setTimeout(() => window.APP.all(), 120);
   }
 
@@ -228,7 +231,7 @@
     let rows;
     try { rows = await cargarTodo(); } catch (e) { return gate('wait', 'No se pudo conectar', 'Revisá tu conexión a internet y volvé a intentar. (' + (e.message || e) + ')'); }
     rows.forEach(r => { LAST[r.col + ':' + r.id] = JSON.stringify(r.data); });
-    await Promise.all(['venta', 'orden', 'compra', 'repuesto_salida', 'accesorio', 'repuesto'].map(n => reservar(n, 2)));
+    await Promise.all(['venta', 'orden', 'compra', 'repuesto_salida', 'accesorio', 'repuesto', 'servicio'].map(n => reservar(n, 2)));
     window.S0 = desdeDocs(rows);
 
     // permisos visuales

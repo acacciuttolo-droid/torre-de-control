@@ -62,6 +62,7 @@ h1,h2,h3{font-weight:800;letter-spacing:-.015em;line-height:1.1;margin:0}
 .item.alarm{border-left:4px solid var(--coral)}
 .item.wait{border-left:4px solid var(--amber)}
 .row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between}
+.chks{display:flex;flex-wrap:wrap;gap:6px 14px}.chks .chk{margin:0!important;display:inline-flex}
 .mini{display:block;width:100%;height:150px;border:0;border-radius:12px;margin-top:10px;background:var(--soft)}
 .kmtag{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:#eef2ff;color:#1f4bff;white-space:nowrap}
 #v-stock .grid2{grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr)}
@@ -900,8 +901,8 @@ function otFormHtml(){const chk=(n,L)=>L.map(x=>`<label class="chk" style="margi
   <div><label for="ot-imei">IMEI / serie</label><input id="ot-imei" inputmode="numeric" autocomplete="off"></div>
   <div><label for="ot-cod">Código de desbloqueo / patrón</label><input id="ot-cod" autocomplete="off" placeholder="No se imprime en el ticket"></div>
   <div class="full"><label for="ot-falla">Motivo de ingreso / falla que reporta</label><input id="ot-falla" placeholder="Ej.: el equipo ingresa para cambio de pantalla" autocomplete="off"></div>
-  <div class="full"><label>Estado en que se recibe</label><div>${chk('ot-estf',ESTF)}</div></div>
-  <div class="full"><label>Deja también</label><div>${chk('ot-accs',ACCS)}</div></div>
+  <div class="full"><label>Estado en que se recibe</label><div class="chks">${chk('ot-estf',ESTF)}</div></div>
+  <div class="full"><label>Deja también</label><div class="chks">${chk('ot-accs',ACCS)}</div></div>
   <div><label for="ot-pre">Presupuesto (Gs.)</label><input id="ot-pre" inputmode="numeric" placeholder="Vacío si falta diagnóstico"></div>
   <div><label for="ot-prom">Fecha estimada de entrega</label><input id="ot-prom" type="date" value="${d(0)}"></div>
   <div><label for="ot-tec">Técnico</label><select id="ot-tec">${TECS.map(t=>`<option>${esc(t)}</option>`).join('')}</select></div>
@@ -1370,6 +1371,6 @@ all();show();
 window.APP={get S(){return S},all,show,toast,save};
 };
 </script>
-<script src="sync.js?v=1796234187"></script>
+<script src="sync.js?v=1796234416"></script>
 </body>
 </html>

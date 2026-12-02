@@ -594,7 +594,7 @@ const coordsOf=o=>{if(o.ll&&o.ll.length===2)return o.ll;const u=o.maps||'',m=u.m
 const distKm=(a,b)=>{const R=6371,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]),h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))*1.3};
 const kmTxt=k=>k<10?k.toFixed(1).replace('.',','):Math.round(k)+'';
 const miniMap=o=>{const c=coordsOf(o),q=c?c.join(','):(o.dir?o.dir+', Paraguay':'');return q?`<iframe class="mini" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Mapa de ${esc(o.cli)}" src="https://maps.google.com/maps?q=${encodeURIComponent(q)}&z=${c?15:14}&output=embed"></iframe>`:''};
-const mapsPt=o=>{const u=o.maps||'',m=u.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||u.match(/[?&](?:q|query|ll|destination)=(-?\d+\.\d+)(?:,|%2C)(-?\d+\.\d+)/);return m?m[1]+','+m[2]:(o.dir||'')};
+const mapsPt=o=>{const c=coordsOf(o);return c?c.join(','):(o.dir||'')};
 const mapsBtns=o=>(o.maps?`<a class="btn sm" href="${esc(o.maps)}" target="_blank" rel="noopener">Ver ubicación</a><button class="sm" data-copy="${esc(o.maps)}">Copiar link</button>`:o.dir?`<a class="btn sm" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.dir)}" target="_blank" rel="noopener">Buscar en Maps</a>`:'');
 const esDelivery=()=>window.ME&&window.ME.rol==='delivery';
 const viaje=o=>['tecnico','garantia'].includes(o.tipo)&&abierta(o)&&!o.llevado&&(o.resp===PA||REPARTO.includes(o.resp));
@@ -1219,6 +1219,6 @@ all();show();
 window.APP={get S(){return S},all,show,toast,save};
 };
 </script>
-<script src="sync.js?v=1796232043"></script>
+<script src="sync.js?v=1796232147"></script>
 </body>
 </html>

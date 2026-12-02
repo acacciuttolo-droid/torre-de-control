@@ -590,7 +590,7 @@ const save=()=>{if(window.SYNC)window.SYNC()};
 const eqOf=imei=>S.eq.find(e=>e.imei===imei);
 const eqName=imei=>{const e=eqOf(imei);return e?e.mod+(e.gb?' '+e.gb+'GB':'')+' '+e.col+' …'+e.imei.slice(-4):imei?'—':'Equipo a recibir'};
 const TIENDA=[-25.312178,-57.572845];
-const coordsOf=o=>{const u=o.maps||'',m=u.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||u.match(/[?&](?:q|query|ll|destination)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/)||u.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);return m?[+m[1],+m[2]]:null};
+const coordsOf=o=>{if(o.ll&&o.ll.length===2)return o.ll;const u=o.maps||'',m=u.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||u.match(/[?&](?:q|query|ll|destination)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/)||u.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);return m?[+m[1],+m[2]]:null};
 const distKm=(a,b)=>{const R=6371,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]),h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))*1.3};
 const kmTxt=k=>k<10?k.toFixed(1).replace('.',','):Math.round(k)+'';
 const miniMap=o=>{const c=coordsOf(o),q=c?c.join(','):(o.dir?o.dir+', Paraguay':'');return q?`<iframe class="mini" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Mapa de ${esc(o.cli)}" src="https://maps.google.com/maps?q=${encodeURIComponent(q)}&z=${c?15:14}&output=embed"></iframe>`:''};
@@ -825,6 +825,8 @@ function renderCaja(){
    `<p class="note">Contá el efectivo del cajón y cargalo. El sistema calcula la diferencia.</p><div class="row"><span>Efectivo que debe haber</span><span class="money">${gs(esp)}</span></div><label for="c-cont">Efectivo contado (Gs.)</label><input id="c-cont" inputmode="numeric" placeholder="${esc(esp.toLocaleString('es-PY'))}"><div class="acts"><button class="pri" data-cerrar="1">Cerrar caja</button></div>`;
   document.getElementById('chist').innerHTML=S.cierres.length?S.cierres.slice(0,10).map(c=>`<div class="item"><div class="row"><strong>${fmt(c.f)}</strong><span class="pill ${c.dif?'red':'grn'}">${c.dif?'Diferencia '+gs(c.dif):'Cuadró'}</span></div><div class="meta">Ingresos ${gs(c.ing)} · egresos ${gs(c.egr)} · efectivo contado ${gs(c.cont)}</div></div>`).join(''):'<p class="empty">Sin cierres todavía.</p>';
 }
+const llTry={};
+function resolverMaps(L){if(!window.MAPS_LL)return;for(const o of L){if(!o.maps||o.ll||llTry[o.id]||coordsOf(o))continue;llTry[o.id]=1;window.MAPS_LL(o.maps).then(ll=>{if(ll){o.ll=ll;save();all()}}).catch(()=>{})}}
 function renderRuta(){
   const base=o=>['tecnico','garantia'].includes(o.tipo)?viaje(o):(abierta(o)&&(o.lim<=d(0)||o.resp===PA)||o.lim===d(0)||o.vuelta);
   const cnt=r=>S.ord.filter(o=>base(o)&&(r==='todos'||o.resp===r)&&abierta(o)).length;
@@ -832,7 +834,7 @@ function renderRuta(){
   if(esDelivery()&&![PA,window.ME.nombre].includes(ui.rep2))ui.rep2=window.ME.nombre;
   seg('segRep2',esDelivery()?[[PA,'Pedidos libres',cnt(PA)],[window.ME.nombre,'Mis entregas',cnt(window.ME.nombre)]]:[[PA,PA,cnt(PA)],...REPARTO.map(r=>[r,r,cnt(r)]),['todos','Todos',cnt('todos')]],ui.rep2,'rep2');
   const rep=ui.rep2,uno=REPARTO.includes(rep);
-  let st=S.ord.filter(o=>base(o)&&(rep==='todos'||o.resp===rep));
+  let st=S.ord.filter(o=>base(o)&&(rep==='todos'||o.resp===rep));resolverMaps(st.filter(abierta));
   {const open=st.filter(o=>abierta(o)&&coordsOf(o)),rest=st.filter(o=>!open.includes(o));let cur=TIENDA,ord=[],tot=0;const pool=open.slice();
    while(pool.length){let bi=0,bd=1e9;pool.forEach((o,i)=>{const dd=distKm(cur,coordsOf(o));if(dd<bd){bd=dd;bi=i}});const o=pool.splice(bi,1)[0];o._km=bd;tot+=bd;cur=coordsOf(o);ord.push(o)}
    if(ui.near)st=[...ord,...rest];ui.kmTot=ord.length?tot:0;ui.kmN=ord.length}

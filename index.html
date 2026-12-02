@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Torre de Control · Tío Iphonero</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0b0c10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -59,6 +62,12 @@ h1,h2,h3{font-weight:800;letter-spacing:-.015em;line-height:1.1;margin:0}
 .item.alarm{border-left:4px solid var(--coral)}
 .item.wait{border-left:4px solid var(--amber)}
 .row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between}
+.mini{display:block;width:100%;height:150px;border:0;border-radius:12px;margin-top:10px;background:var(--soft)}
+.kmtag{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:#eef2ff;color:#1f4bff;white-space:nowrap}
+#v-stock .grid2{grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr)}
+#v-stock td .pill{font-size:11.5px}
+#v-stock td:first-child strong{white-space:nowrap}
+@media(max-width:1100px){#v-stock .grid2{grid-template-columns:1fr}}
 .pill{display:inline-block;font-size:12px;font-weight:600;padding:1px 9px;border-radius:99px;white-space:nowrap;background:var(--soft);border:1px solid var(--line);color:var(--ink)}
 .pill.red{background:color-mix(in srgb,var(--coral) 13%,transparent);border-color:transparent;color:var(--coral)}
 .pill.amb{background:color-mix(in srgb,var(--amber) 15%,transparent);border-color:transparent;color:var(--amber)}
@@ -488,6 +497,10 @@ const ahora=()=>fmt(d(0))+' '+hhmm();
 const wa=t=>{let n=String(t||'').replace(/\D/g,'');if(!n)return '';if(!/^595/.test(n))n='595'+n.replace(/^0/,'');return 'https://wa.me/'+n};
 const CONT0=[['Montreal (GENZ)','proveedor'],['Hussein Hammadi (José Cel)','proveedor'],['Luchocell','proveedor'],['Cristhian Soa','proveedor'],['Dani','proveedor'],['Hanan Sueidan','proveedor'],['Good Cel','proveedor'],['Sr Phone','proveedor'],['Sr iPhone','proveedor'],['Rapid Compras','proveedor'],['MG Store','proveedor'],['Red Store','proveedor'],['Hightech','proveedor'],['Carlos Ramón Apple House','proveedor'],['Sebastián Benítez','proveedor'],['iPhone Boutique','proveedor'],['Sapo Cell','proveedor'],['JM Shop (Marcelo Otnho)','proveedor'],['Mobilesentrix','proveedor'],['IFIXIT','tecnico'],['Dr. Fone (Mauricio Rojas)','tecnico'],['Paz Reyes (Beltec)','tecnico']].map(([nom,tipo])=>({nom,tipo,tel:'',dir:'',maps:'',transp:'',nota:''}));
 const conts=()=>{if(!S.cont||!S.cont.length)S.cont=JSON.parse(JSON.stringify(CONT0));return S.cont};
+function waDlv(o){if(!wa(o.tel))return '';const yo=window.ME&&window.ME.rol==='delivery'?window.ME.nombre:(o.resp&&o.resp!==PA?o.resp:''),v=o.venta&&S.ven.find(x=>x.id===o.venta),nom=(o.cli||'').split(' ')[0],cob=aCobrar(o);
+  const qué=v?v.mod:oName(o),acc={venta:'tu pedido',firma:'tu equipo y los documentos para firmar',canje:'el retiro de tu equipo',devolucion:'el retiro del equipo',tecnico:'tu equipo',garantia:'tu equipo'}[o.tipo]||'tu pedido';
+  const t=['Hola '+nom+' 👋','Soy '+(yo||'tu repartidor')+', tu delivery oficial de *Tío Iphonero*.','Ya estoy en camino con '+acc+':','📦 '+qué+(o.notas?' ('+o.notas+')':''),o.dir?'📍 '+o.dir:'',prodCobra(o)?'💵 A cobrar: '+gs(prodCobra(o))+' ('+o.forma+')':'',dlvCobra(o)?'🛵 Delivery: '+gs(dlvCobra(o))+(o.dlvf==='Junto'?' (junto con el pago)':' en efectivo'):'',cob?'':'✅ Ya está pagado, no tenés que abonar nada.',o.tipo==='firma'?'🪪 Tené a mano tu cédula para firmar.':'','Te aviso cuando esté llegando. ¡Gracias por elegirnos!'].filter(Boolean).join('\n');
+  return wa(o.tel)+'?text='+encodeURIComponent(t)}
 function waResumen(o){const c=conts().find(x=>x.nom===o.cli),tel=o.tel||(c&&c.tel);if(!wa(tel))return '';const e=o.imei&&eqOf(o.imei);
   const t=['Hola '+o.cli+', te escribimos de *Tío Iphonero*.',(o.tipo==='garantia'?'Te enviamos un equipo en *garantía*:':o.tipo==='tecnico'?'Te enviamos un equipo para *servicio técnico*:':'Resumen del envío:'),'• Equipo: '+oName(o)+(e&&e.col?' '+e.col:''),o.imei?'• IMEI / serie: '+o.imei:'',o.notas?'• Detalle: '+o.notas:'',o.transp?'• Envío: por '+o.transp+(o.guia?' · guía N.º '+o.guia:''):'• Lo lleva: '+o.resp,'• Referencia: movimiento #'+o.id,'Cualquier novedad avisanos por acá. ¡Gracias!'].filter(Boolean).join('\n');
   return wa(tel)+'?text='+encodeURIComponent(t)}
@@ -576,6 +589,11 @@ if(S.caja.f!==d(0))S.caja={f:d(0),ini:null,h:'',cerr:null,movs:[]};
 const save=()=>{if(window.SYNC)window.SYNC()};
 const eqOf=imei=>S.eq.find(e=>e.imei===imei);
 const eqName=imei=>{const e=eqOf(imei);return e?e.mod+(e.gb?' '+e.gb+'GB':'')+' '+e.col+' …'+e.imei.slice(-4):imei?'—':'Equipo a recibir'};
+const TIENDA=[-25.312178,-57.572845];
+const coordsOf=o=>{const u=o.maps||'',m=u.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||u.match(/[?&](?:q|query|ll|destination)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/)||u.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);return m?[+m[1],+m[2]]:null};
+const distKm=(a,b)=>{const R=6371,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]),h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))*1.3};
+const kmTxt=k=>k<10?k.toFixed(1).replace('.',','):Math.round(k)+'';
+const miniMap=o=>{const c=coordsOf(o),q=c?c.join(','):(o.dir?o.dir+', Paraguay':'');return q?`<iframe class="mini" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Mapa de ${esc(o.cli)}" src="https://maps.google.com/maps?q=${encodeURIComponent(q)}&z=${c?15:14}&output=embed"></iframe>`:''};
 const mapsPt=o=>{const u=o.maps||'',m=u.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||u.match(/[?&](?:q|query|ll|destination)=(-?\d+\.\d+)(?:,|%2C)(-?\d+\.\d+)/);return m?m[1]+','+m[2]:(o.dir||'')};
 const mapsBtns=o=>(o.maps?`<a class="btn sm" href="${esc(o.maps)}" target="_blank" rel="noopener">Ver ubicación</a><button class="sm" data-copy="${esc(o.maps)}">Copiar link</button>`:o.dir?`<a class="btn sm" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.dir)}" target="_blank" rel="noopener">Buscar en Maps</a>`:'');
 const esDelivery=()=>window.ME&&window.ME.rol==='delivery';
@@ -814,18 +832,21 @@ function renderRuta(){
   if(esDelivery()&&![PA,window.ME.nombre].includes(ui.rep2))ui.rep2=window.ME.nombre;
   seg('segRep2',esDelivery()?[[PA,'Pedidos libres',cnt(PA)],[window.ME.nombre,'Mis entregas',cnt(window.ME.nombre)]]:[[PA,PA,cnt(PA)],...REPARTO.map(r=>[r,r,cnt(r)]),['todos','Todos',cnt('todos')]],ui.rep2,'rep2');
   const rep=ui.rep2,uno=REPARTO.includes(rep);
-  const st=S.ord.filter(o=>base(o)&&(rep==='todos'||o.resp===rep));
+  let st=S.ord.filter(o=>base(o)&&(rep==='todos'||o.resp===rep));
+  {const open=st.filter(o=>abierta(o)&&coordsOf(o)),rest=st.filter(o=>!open.includes(o));let cur=TIENDA,ord=[],tot=0;const pool=open.slice();
+   while(pool.length){let bi=0,bd=1e9;pool.forEach((o,i)=>{const dd=distKm(cur,coordsOf(o));if(dd<bd){bd=dd;bi=i}});const o=pool.splice(bi,1)[0];o._km=bd;tot+=bd;cur=coordsOf(o);ord.push(o)}
+   if(ui.near)st=[...ord,...rest];ui.kmTot=ord.length?tot:0;ui.kmN=ord.length}
   const dirs=st.filter(o=>['pendiente','en camino'].includes(o.est)).map(mapsPt).filter(Boolean);
-  const origin='Tío Iphonero, R.I. 4 Curupayty, Asunción';
+  const origin=TIENDA.join(',');
   const url=uno&&dirs.length?'https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+encodeURIComponent(origin)+'&destination='+encodeURIComponent(dirs[dirs.length-1])+(dirs.length>1?'&waypoints='+encodeURIComponent(dirs.slice(0,-1).join('|')):''):'';
-  document.getElementById('ruta').innerHTML=(url?`<div class="acts" style="margin:0 0 14px"><a class="btn pri" href="${url}" target="_blank" rel="noopener">Abrir ruta en Google Maps · ${dirs.length} paradas</a></div>`:'')+
+  document.getElementById('ruta').innerHTML=(url?`<div class="acts" style="margin:0 0 14px"><a class="btn pri" href="${url}" target="_blank" rel="noopener">Abrir ruta en Google Maps · ${dirs.length} paradas</a>${ui.kmN>1?`<button class="sm ${ui.near?'pri':''}" data-near="1">${ui.near?'✓ Ordenado por cercanía':'Ordenar por cercanía'}</button>`:''}${ui.kmTot?`<span class="kmtag">≈ ${kmTxt(ui.kmTot)} km de recorrido</span>`:''}</div>`:'')+
   (st.length?st.map((o,i)=>{const done=!abierta(o),fail=o.est==='reprogramar'||o.est==='cancelada',[el,ec]=EST_O[o.est];return `<div class="item stop"><div class="num ${fail?'fail':done?'done':''}">${fail?'!':done?'✓':i+1}</div><div>
    <div class="row"><strong>${esc(o.cli)}</strong><span class="pill ${ec}">${el}</span></div>
    <div class="meta">${esc(TIPOS[o.tipo])} · ${esc(oName(o))}${o.lim>d(0)?' · para el '+fmt(o.lim):''}</div>
    <div class="row" style="justify-content:flex-start;margin-top:6px;gap:8px"><span class="pill ${o.resp===PA?'red':'blu'}">${o.resp===PA?'Sin repartidor':'Repartidor: '+esc(o.resp)}</span>
      ${abierta(o)&&esDelivery()&&o.resp===PA?`<button class="pri sm" data-tomar="${o.id}">Tomar pedido</button>`:''}${abierta(o)&&!esDelivery()?`<select class="sm" style="width:auto;min-height:34px;padding:4px 8px;font-size:14px" data-reasig="${o.id}" aria-label="Cambiar repartidor"><option value="">${o.resp===PA?'Asignar a…':'Cambiar a…'}</option>${[...REPARTO,PA].filter(r=>r!==o.resp).map(r=>`<option>${esc(r)}</option>`).join('')}</select>`:''}</div>
    <div class="meta">${esc(o.dir)}${o.tel?' · '+esc(o.tel):''}${o.transp?' · Transportadora: '+esc(o.transp)+(o.guia?' (guía '+esc(o.guia)+')':''):''}</div>
-   ${o.maps||o.dir?`<div class="row" style="justify-content:flex-start;gap:8px;margin-top:6px">${mapsBtns(o)}</div>`:''}
+   ${o.maps||o.dir?`<div class="row" style="justify-content:flex-start;gap:8px;margin-top:6px;flex-wrap:wrap">${coordsOf(o)?`<span class="kmtag">≈ ${kmTxt(distKm(TIENDA,coordsOf(o)))} km del local</span>`:''}${mapsBtns(o)}</div>${abierta(o)?miniMap(o):''}${o.maps&&!coordsOf(o)?'<div class="meta">Este link no trae coordenadas: el mapa usa la dirección escrita.</div>':''}`:''}
    ${o.notas?`<div style="margin-top:4px;font-size:14px">${esc(o.notas)}</div>`:''}
    <div style="margin-top:6px">A cobrar: ${cobroTxt(o)} ${o.cob?'<span class="pill grn">cobrado</span>':''}</div>
    ${o.log.length?`<ul class="hist">${o.log.map(l=>`<li>${esc(l.t)}<small>${esc(l.f)}</small></li>`).join('')}</ul>`:''}
@@ -835,7 +856,7 @@ function renderRuta(){
      ${o.est==='pendiente'?`<button data-salir="${o.id}">Salí</button>`:''}
      ${aCobrar(o)&&!o.cob?`<button data-cobrar="${o.id}">Cobrado ${gs(aCobrar(o))}</button>`:''}
      <label class="btn" style="margin:0">Foto<input type="file" accept="image/*" capture="environment" data-foto="${o.id}" hidden></label>
-     ${wa(o.tel)?`<a class="btn" href="${wa(o.tel)}" target="_blank" rel="noopener">WhatsApp</a>`:''}
+     ${wa(o.tel)?`<a class="btn" href="${waDlv(o)}" target="_blank" rel="noopener">WhatsApp al cliente</a>`:''}
      <button class="pri" data-entregar="${o.id}">${o.tipo==='firma'?'Firmado':o.tipo==='canje'?'Retirado':'Entregado'}</button>
      <button class="warn" data-falla="${o.id}">No se pudo</button></div>
      ${ui.falla===o.id?`<div class="falla"><label for="mot-${o.id}" style="margin-top:0">¿Qué pasó?</label><select id="mot-${o.id}">${MOTIVOS.map(m=>`<option>${esc(m)}</option>`).join('')}</select>
@@ -1042,6 +1063,7 @@ document.addEventListener('click',ev=>{if(!ev.target.closest('.pick'))document.q
   if(D.cnew){conts().unshift({nom:'Nuevo contacto',tipo:'proveedor',tel:'',dir:'',maps:'',transp:'',nota:''});ui.cEd=0;renderOrd();setTimeout(()=>{const n=document.getElementById('ce-nom');if(n){n.select();n.focus()}},30);return}
   if(D.cok!==undefined){const c=conts()[+D.cok],g=id=>document.getElementById(id).value.trim();if(!g('ce-nom')){toast('Poné el nombre');return}Object.assign(c,{nom:g('ce-nom'),tipo:g('ce-tipo'),tel:g('ce-tel'),dir:g('ce-dir'),maps:g('ce-maps'),transp:g('ce-transp')});ui.cEd=null;save();all();toast('Guardado');return}
   if(D.cdel!==undefined){conts().splice(+D.cdel,1);ui.cEd=null;save();all();toast('Quitado de la lista');return}
+  if(D.near){ui.near=!ui.near;renderRuta();return}
   if(D.edit){openEdit(D.edit);return}
   if(D.med!==undefined){if(!document.body.classList.contains('admin')){toast('Solo las encargadas pueden corregir gastos');return}ui.mEd=+D.med;renderCaja();return}
   if(D.medno){ui.mEd=null;renderCaja();return}

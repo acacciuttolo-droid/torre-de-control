@@ -180,6 +180,10 @@
     clearTimeout(aplicar.t); aplicar.t = setTimeout(() => window.APP.all(), 120);
   }
 
+  window.MAPS_LL = async (url) => {
+    try { const { data } = await SB.functions.invoke('maps', { body: { url } }); return (data && data.ll) || null; } catch (e) { return null; }
+  };
+
   /* ---------- usuarios (administración) ---------- */
   async function renderUsuarios() {
     const tb = $('tusr'); if (!tb || ME.rol !== 'admin') return;

@@ -395,12 +395,13 @@ tr.click{cursor:pointer}tr.click:hover td,tr.sel td{background:var(--soft)}
     <div class="panel"><div class="ph"><h2>Caja de hoy</h2><span id="cajaEst"></span></div><div id="cajaTop" style="margin-top:12px"></div></div>
     <div class="grid2">
       <div class="panel"><div class="ph"><h2>Movimientos del día</h2></div><p class="note">Las ventas, rendiciones, desembolsos y pagos se anotan solos. Los gastos se cargan a mano.</p>
-        <div class="scroll"><table class="stack"><thead><tr><th>Hora</th><th>Concepto</th><th>Forma</th><th class="r">Monto</th></tr></thead><tbody id="cmov"></tbody></table></div></div>
+        <div class="scroll"><table class="stack"><thead><tr><th>Hora</th><th>Concepto</th><th>Forma</th><th class="r">Monto</th><th class="adm"></th></tr></thead><tbody id="cmov"></tbody></table></div></div>
       <div>
         <div class="panel"><div class="ph"><h2>Registrar gasto</h2></div>
           <form id="fgasto"><div class="f2"><div class="full"><label for="g-c">Concepto</label><input id="g-c" required placeholder="Ej.: combustible delivery, merienda, limpieza"></div>
             <div><label for="g-m">Monto (Gs.)</label><input id="g-m" inputmode="numeric" required></div>
-            <div><label for="g-f">Forma</label><select id="g-f"><option>Efectivo</option><option>Transferencia</option></select></div></div>
+            <div><label for="g-f">Forma</label><select id="g-f"><option>Efectivo</option><option>Transferencia</option><option>T. Débito</option><option>T. Crédito</option></select></div>
+            <div class="full"><label for="g-comp">N.º de comprobante <span class="meta">(opcional)</span></label><input id="g-comp" placeholder="Ej.: 001-002-0012345" autocomplete="off"></div></div>
             <div class="acts"><button class="pri" type="submit">Registrar gasto</button></div></form></div>
         <div class="panel"><div class="ph"><h2>Cierre de caja</h2></div><div id="cierre"></div></div>
         <div class="panel"><div class="ph"><h2>Cierres anteriores</h2></div><div id="chist"></div></div>
@@ -456,6 +457,12 @@ const d=n=>{const t=new Date(hoy.getTime()+n*DAY);return t.getFullYear()+'-'+Str
 const fmt=s=>{const p=String(s).split('-');return p[2]+'/'+p[1]};
 const gs=n=>'Gs. '+Math.round(Number(n||0)).toLocaleString('es-PY');
 const num=s=>+String(s||'').replace(/\D/g,'')||0;
+const fmtN=n=>String(Math.round(+n||0)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+function esMonto(el){if(!el||el.tagName!=='INPUT'||el.inputMode!=='numeric')return false;if(el.id==='pm-amt'||el.dataset.tkp!==undefined||el.dataset.ap!==undefined||el.dataset.cg!==undefined)return true;if(el.dataset.cu!==undefined)return false;const lb=el.id&&document.querySelector('label[for="'+el.id+'"]'),t=((lb&&lb.textContent)||el.placeholder||'');return /Gs|monto|precio|fondo|efectivo|costo/i.test(t)&&!/USD|%|GB|cantidad|d[ií]as|bater|meses|queden|stock/i.test(t)}
+function fmtInput(el){const v=el.value,pos=el.selectionStart==null?v.length:el.selectionStart,dig=v.slice(0,pos).replace(/\D/g,'').length,raw=v.replace(/\D/g,'');const nv=raw?fmtN(+raw):'';if(nv===v)return;el.value=nv;let k=0,c=0;while(k<nv.length&&c<dig){if(/\d/.test(nv[k]))c++;k++}try{el.setSelectionRange(k,k)}catch(e){}}
+document.addEventListener('input',ev=>{if(esMonto(ev.target))fmtInput(ev.target)},true);
+document.addEventListener('focusin',ev=>{if(esMonto(ev.target)&&ev.target.value)fmtInput(ev.target)});
+let fmtT=null;new MutationObserver(()=>{clearTimeout(fmtT);fmtT=setTimeout(()=>document.querySelectorAll('input[inputmode=numeric]').forEach(el=>{if(el.value&&document.activeElement!==el&&esMonto(el))fmtInput(el)}),30)}).observe(document.body,{childList:true,subtree:true});
 const numD=s=>+String(s||'').replace(',','.').replace(/[^\d.]/g,'')||0;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -759,7 +766,8 @@ function renderCaja(){
   const otras=[...new Set(M.map(m=>m.fo))].filter(f=>f!=='Efectivo');
   document.getElementById('cajaTop').innerHTML=C.ini==null?`<div class="f2" style="max-width:520px"><div><label for="c-ini" style="margin-top:0">Fondo inicial en efectivo (Gs.)</label><input id="c-ini" inputmode="numeric" value="500000"></div><div style="display:flex;align-items:end"><button class="pri" data-abrir="1">Abrir caja</button></div></div>`:
    `<div class="kpis" style="margin:0">${[['Efectivo que debe haber',gs(esp),''],['Fondo inicial',gs(C.ini),''],...otras.map(f=>[fl(f),gs(sum('in',f)-sum('out',f)),'']),['Total ingresos',gs(sum('in')),''],['Total egresos',gs(sum('out')),sum('out')?'bad':'']].map(([l,n,c])=>`<div class="kpi ${c}" style="cursor:default"><span>${l}</span><b>${esc(n).replace(/^Gs\. /,'<small>Gs.</small>')}</b></div>`).join('')}</div>`;
-  document.getElementById('cmov').innerHTML=M.length?M.slice().reverse().map(m=>`<tr><td>${esc(m.h)}</td><td>${esc(m.c)}</td><td>${esc(m.fo)}</td><td class="r money" style="color:${m.t==='in'?'var(--ok)':'var(--coral)'}">${m.t==='in'?'+ ':'− '}${gs(m.m)}</td></tr>`).join(''):'<tr><td colspan="4">Todavía no hay movimientos.</td></tr>';
+  document.getElementById('cmov').innerHTML=M.length?M.slice().reverse().map(m=>{const k=M.indexOf(m);if(ui.mEd===k)return `<tr><td colspan="5"><div class="falla" style="margin:0"><div class="f2"><div class="full"><label for="me-c" style="margin-top:0">Concepto</label><input id="me-c" value="${esc(m.c)}"></div><div><label for="me-m">Monto (Gs.)</label><input id="me-m" inputmode="numeric" value="${fmtN(m.m)}"></div><div><label for="me-f">Forma</label><select id="me-f">${[...new Set(['Efectivo','Transferencia','T. Débito','T. Crédito',m.fo])].map(f=>`<option ${f===m.fo?'selected':''}>${esc(f)}</option>`).join('')}</select></div><div><label for="me-comp">N.º de comprobante</label><input id="me-comp" value="${esc(m.comp||'')}"></div><div><label for="me-mot">Motivo de la corrección</label><input id="me-mot" placeholder="Ej.: era transferencia"></div></div><div class="acts"><button class="pri" data-medok="${k}">Guardar corrección</button><button data-medno="1">Volver</button></div>${(m.log||[]).length?`<ul class="hist">${m.log.map(h=>`<li>${esc(h.t)}<small>${esc(h.f)}</small></li>`).join('')}</ul>`:''}</div></td></tr>`;
+   return `<tr><td>${esc(m.h)}</td><td>${esc(m.c)}${m.comp?`<div class="meta">Comprobante ${esc(m.comp)}</div>`:''}${(m.log||[]).length?`<div class="meta">Corregido: ${esc(m.log[m.log.length-1].t)}</div>`:''}</td><td>${esc(m.fo)}</td><td class="r money" style="color:${m.t==='in'?'var(--ok)':'var(--coral)'}">${m.t==='in'?'+ ':'− '}${gs(m.m)}</td><td class="adm r">${m.t==='out'?`<button class="lnk" data-med="${k}">Editar</button>`:''}</td></tr>`}).join(''):'<tr><td colspan="5">Todavía no hay movimientos.</td></tr>';
   document.getElementById('cierre').innerHTML=C.ini==null?'<p class="empty">Primero abrí la caja.</p>':C.cerr?`<div class="item"><div class="row"><span>Efectivo esperado</span><span class="money">${gs(C.cerr.esp)}</span></div><div class="row"><span>Efectivo contado</span><span class="money">${gs(C.cerr.cont)}</span></div><div class="row" style="margin-top:6px"><strong>Diferencia</strong><span class="pill ${C.cerr.dif?'red':'grn'}">${C.cerr.dif?gs(C.cerr.dif):'Cuadra exacto'}</span></div></div>`:
    `<p class="note">Contá el efectivo del cajón y cargalo. El sistema calcula la diferencia.</p><div class="row"><span>Efectivo que debe haber</span><span class="money">${gs(esp)}</span></div><label for="c-cont">Efectivo contado (Gs.)</label><input id="c-cont" inputmode="numeric" placeholder="${esc(esp.toLocaleString('es-PY'))}"><div class="acts"><button class="pri" data-cerrar="1">Cerrar caja</button></div>`;
   document.getElementById('chist').innerHTML=S.cierres.length?S.cierres.slice(0,10).map(c=>`<div class="item"><div class="row"><strong>${fmt(c.f)}</strong><span class="pill ${c.dif?'red':'grn'}">${c.dif?'Diferencia '+gs(c.dif):'Cuadró'}</span></div><div class="meta">Ingresos ${gs(c.ing)} · egresos ${gs(c.egr)} · efectivo contado ${gs(c.cont)}</div></div>`).join(''):'<p class="empty">Sin cierres todavía.</p>';
@@ -958,6 +966,16 @@ document.addEventListener('click',ev=>{if(!ev.target.closest('.pick'))document.q
   if(D.seg){ui[D.seg]=D.val;D.seg==='eqF'?renderStock():D.seg==='per'?renderPanel():D.seg==='rTipo'?renderRep():D.seg==='cat'?renderPOS():D.seg==='rep2'?(ui.falla=null,renderRuta()):renderOrd();return}
   if(D.eq){ui.ficha=D.eq;renderStock();return}
   if(D.edit){openEdit(D.edit);return}
+  if(D.med!==undefined){if(!document.body.classList.contains('admin')){toast('Solo las encargadas pueden corregir gastos');return}ui.mEd=+D.med;renderCaja();return}
+  if(D.medno){ui.mEd=null;renderCaja();return}
+  if(D.medok!==undefined){const C=S.caja,m=C.movs[+D.medok],g=id=>document.getElementById(id),nv={c:g('me-c').value.trim(),m:num(g('me-m').value),fo:g('me-f').value,comp:g('me-comp').value.trim()},mot=g('me-mot').value.trim();
+    if(!nv.c||!nv.m){toast('Concepto y monto no pueden quedar vacíos');return}
+    const lab={c:'Concepto',m:'Monto',fo:'Forma',comp:'Comprobante'},ch=Object.keys(nv).filter(k=>String(nv[k])!==String(m[k]==null?'':m[k]));
+    if(!ch.length){ui.mEd=null;renderCaja();toast('No hubo cambios');return}
+    const txt=ch.map(k=>lab[k]+' '+(k==='m'?gs(m[k]):(m[k]||'—'))+' → '+(k==='m'?gs(nv[k]):(nv[k]||'—'))).join('; ')+' · por '+quien()+(mot?' · '+mot:'');
+    ch.forEach(k=>{if(k==='comp'&&!nv.comp)delete m.comp;else m[k]=nv[k]});(m.log=m.log||[]).push({f:ahora(),t:txt});
+    if(C.cerr){const M=C.movs,sum=(tt,fo)=>M.filter(x=>x.t===tt&&(!fo||x.fo===fo)).reduce((a,x)=>a+x.m,0),esp=C.ini+sum('in','Efectivo')-sum('out','Efectivo');C.cerr.esp=esp;C.cerr.dif=C.cerr.cont-esp;const ci=S.cierres.find(x=>x.f===d(0));if(ci){ci.esp=esp;ci.dif=C.cerr.cont-esp;ci.ing=sum('in');ci.egr=sum('out')}}
+    ui.mEd=null;save();all();toast('Gasto corregido');return}
   if(D.edclose){document.getElementById('edM').classList.remove('on');return}
   if(D.edok){saveEdit();return}
   if(D.verok||D.verno){const e=eqOf(D.verok||D.verno),hh=new Date().toTimeString().slice(0,5),f=fmt(new Date().toISOString().slice(0,10))+' '+hh;e.ver=true;if(D.verno){e.est='Baja';e.hist.push({f,t:'No estaba en el local: dado de baja (venta no registrada en ENCOM)'});toast('Equipo dado de baja')}else{e.hist.push({f,t:'Verificado en el local'});toast('Verificado')}save();all();return}
@@ -1077,7 +1095,7 @@ document.getElementById('frep').addEventListener('submit',ev=>{ev.preventDefault
   r.st+=n;(r.log=r.log||[]).push({f:ahora(),t:'Entraron '+n+' u. (cargado por '+quien()+')'});ev.target.reset();document.getElementById('r-sel').value=String(r.id);save();all();toast(n+' × '+r.nom+' cargado. Hay '+r.st)});
 document.getElementById('fgasto').addEventListener('submit',ev=>{ev.preventDefault();const g=id=>document.getElementById(id);
   if(S.caja.ini==null){toast('Primero abrí la caja');return}
-  addMov('out',g('g-c').value.trim(),g('g-f').value,num(g('g-m').value));ev.target.reset();save();all();toast('Gasto registrado')});
+  const gm=num(g('g-m').value);if(!gm){toast('Poné el monto');return}addMov('out',g('g-c').value.trim(),g('g-f').value,gm);const mv=S.caja.movs[S.caja.movs.length-1];mv.gasto=true;mv.por=quien();if(g('g-comp').value.trim())mv.comp=g('g-comp').value.trim();ev.target.reset();save();all();toast('Gasto registrado')});
 document.getElementById('fnueva').addEventListener('submit',ev=>{
   ev.preventDefault();const v=id=>document.getElementById(id).value.trim();
   const tipo=v('n-tipo'),fuera=['tecnico','garantia'].includes(tipo);

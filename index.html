@@ -359,7 +359,7 @@ tr.click{cursor:pointer}tr.click:hover td,tr.sel td{background:var(--soft)}
             <div><label for="r-cosg">Costo unitario (Gs.)</label><input id="r-cosg" inputmode="numeric" placeholder="Opcional"></div><div><label for="r-cos">o costo (USD)</label><input id="r-cos" inputmode="numeric" placeholder="Opcional"></div>
           </div><div class="acts"><button class="pri" type="submit">Cargar al stock</button></div></form></div>
         <div class="panel"><div class="ph"><h2>Dañados / pérdidas</h2><span class="money adm" id="rdTot"></span></div><p class="note">Cada repuesto que se dañó queda acá con quién lo sacó, qué pasó y lo que costó.</p><div id="rdan"></div></div>
-        <div class="panel"><div class="ph"><h2>Últimos cerrados</h2></div><div id="rhist"></div></div>
+        <div class="panel"><div class="ph"><h2>Servicio técnico este mes</h2></div><div id="rmes"></div><h3 style="font-size:15px;margin-top:14px">Últimos cerrados</h3><div id="rhist"></div></div>
       </div>
     </div>
   </section>
@@ -582,7 +582,7 @@ function addMov(t,c,fo,m){if(!m)return;S.caja.movs.push({h:hhmm(),t,c,fo,m})}
 const repFuera=()=>S.rsal.filter(x=>x.est==='fuera');
 const diasD=f=>Math.round((new Date(d(0))-new Date(f))/DAY);
 const deudasAlerta=()=>S.com.filter(c=>c.pago==='Crédito'&&saldoC(c)>0&&diasA(c.vence)<=3);
-const catOf=c=>/^Nuevo/.test(c)?'Nuevos':/^Seminuevo/.test(c)?'Seminuevos':c==='Outlet'?'Outlet':'Accesorios';
+const catOf=c=>/^Nuevo/.test(c)?'Nuevos':/^Seminuevo/.test(c)?'Seminuevos':c==='Outlet'?'Outlet':/^Servicio/.test(c)?'Servicio técnico':'Accesorios';
 const estV=v=>{const o=v.ent==='delivery'&&S.ord.find(x=>x.venta===v.id);if(o){if(o.est==='entregado')return['Entregada','grn'];if(o.est==='reprogramar')return['No se pudo entregar','red'];if(o.est==='cancelada')return['Cancelada',''];return['En delivery','amb']}return['Entregada','grn']};
 const donde=e=>{const o=S.ord.find(x=>x.imei===e.imei&&(abierta(x)||x.vuelta));if(o)return (o.vuelta?'Lo trae ':'')+o.resp+' → '+o.cli;if(e.est==='Reservado')return 'Tienda · para '+(e.res||'cliente');return e.est==='Disponible'?'Tienda':'—'};
 let ui={cat:'Todo',rTipo:'Todos',rOpen:null,rCob:null,pay:null,cn:1,per:'mes',eqF:'disp',ordF:'abiertas',falla:null,ficha:null};
@@ -689,7 +689,7 @@ function group(L,key){const m={};for(const v of L){const k=key(v);(m[k]=m[k]||{k
 function renderPanel(){
   const desde=PER[ui.per][1](),L=S.ven.filter(v=>v.f>=desde&&v.f<=d(0)),adm=document.body.classList.contains('admin');
   seg('segPer',Object.entries(PER).map(([k,[l]])=>[k,l]),ui.per,'per');
-  const tot=L.reduce((s,v)=>s+v.precio,0),gan=L.reduce((s,v)=>s+(ganancia(v)||0),0),eq=L.filter(v=>catOf(v.cond)!=='Accesorios');
+  const tot=L.reduce((s,v)=>s+v.precio,0),gan=L.reduce((s,v)=>s+(ganancia(v)||0),0),eq=L.filter(v=>!['Accesorios','Servicio técnico'].includes(catOf(v.cond)));
   const fin=L.filter(v=>hasFin(v)&&!v.desemb).reduce((s,v)=>s+finLines(v).reduce((a,p)=>a+p.m,0),0);
   document.getElementById('pk').innerHTML=[['Vendido',gs(tot),''],adm?['Ganancia',gs(gan),'']:null,['Ventas ('+eq.length+' equipos)',String(L.length),''],['Ticket promedio',gs(L.length?tot/L.length:0),''],['Falta desembolsar',gs(fin),fin?'bad':'']].filter(Boolean)
    .map(([l,n,c])=>`<div class="kpi ${c}" style="cursor:default"><span>${l}</span><b>${esc(n).replace(/^Gs\. /,'<small>Gs.</small>')}</b></div>`).join('');
@@ -748,11 +748,13 @@ function renderRep(){
     <div class="meta">Para ${esc(x.para)} · retiró ${esc(x.tec)} · precio ${gs(x.pre)}</div>
     ${ui.rCob===x.id?`<div class="falla"><div class="f2"><div><label for="rc-m" style="margin-top:0">Monto cobrado (Gs.)</label><input id="rc-m" inputmode="numeric" value="${x.pre}"></div><div><label for="rc-f" style="margin-top:0">Forma</label><select id="rc-f"><option>Efectivo</option><option>Transferencia</option><option>POS</option></select></div><div class="full"><label for="rc-fa">N.º de factura (opcional)</label><input id="rc-fa"></div></div>
       <div class="acts"><button class="pri" data-rcobok="${x.id}">Confirmar cobro</button><button data-rcobno="1">Volver</button></div></div>`:
-     `<div class="acts"><button class="pri sm" data-rcob="${x.id}">Cobrado y facturado</button><button class="sm" data-rdev="${x.id}">Volvió sin usar</button><button class="sm warn" data-rdanq="${x.id}">Se dañó</button></div>`}${ui.rDan===x.id?`<div class="falla"><label for="rd-mot" style="margin-top:0">¿Qué pasó? (queda en el registro de pérdidas)</label><input id="rd-mot" placeholder="Ej.: se rompió el flex al instalar" autocomplete="off"><div class="acts"><button class="warn" data-rdan="${x.id}">Confirmar: dañado / pérdida</button><button data-rdanno="1">Volver</button></div></div>`:''}</div>`};
+     `<div class="acts"><button class="pri sm" data-rcaja="${x.id}">Cobrar en caja</button><button class="sm" data-rdev="${x.id}">Volvió sin usar</button><button class="sm warn" data-rdanq="${x.id}">Se dañó</button></div>`}${ui.rDan===x.id?`<div class="falla"><label for="rd-mot" style="margin-top:0">¿Qué pasó? (queda en el registro de pérdidas)</label><input id="rd-mot" placeholder="Ej.: se rompió el flex al instalar" autocomplete="off"><div class="acts"><button class="warn" data-rdan="${x.id}">Confirmar: dañado / pérdida</button><button data-rdanno="1">Volver</button></div></div>`:''}</div>`};
   document.getElementById('rfuera').innerHTML=RF.length?RF.map(rf).join(''):'<p class="empty">No hay repuestos afuera sin facturar.</p>';
   document.getElementById('pRep').innerHTML=RF.length?RF.map(x=>{const n=diasD(x.f);return `<div class="item ${n>=3?'alarm':'wait'}"><div class="row"><strong>${esc(x.nom)}</strong><span class="pill ${n>=3?'red':'amb'}">${n===0?'Hoy':n===1?'Ayer':'Hace '+n+' días'}</span></div><div class="meta">Para ${esc(x.para)} · ${gs(x.pre)}</div></div>`}).join(''):'<p class="empty">Nada pendiente.</p>';
   const H=S.rsal.filter(x=>x.est!=='fuera').slice().reverse().slice(0,8),lab={cobrado:['Cobrado','grn'],devuelto:['Volvió sin usar',''],danado:['Dañado','red']};
-  document.getElementById('rhist').innerHTML=H.length?H.map(x=>`<div class="item"><div class="row"><strong>${esc(x.nom)}</strong><span class="pill ${lab[x.est][1]}">${lab[x.est][0]}</span></div><div class="meta">${esc(x.para)}${x.cob?' · '+gs(x.cob.m)+' '+esc(x.cob.fo)+(x.cob.fact?' · factura '+esc(x.cob.fact):''):''}</div></div>`).join(''):'<p class="empty">Todavía nada.</p>';
+  document.getElementById('rhist').innerHTML=H.length?H.map(x=>`<div class="item"><div class="row"><strong>${esc(x.nom)}</strong><span class="pill ${lab[x.est][1]}">${lab[x.est][0]}</span></div><div class="meta">${esc(x.para)}${x.cob?' · '+(x.cob.ven?'V-'+x.cob.ven+' · ':'')+gs(x.cob.m)+' '+esc(x.cob.fo)+(x.cob.fact?' · factura '+esc(x.cob.fact):''):''}${x.cob&&x.cob.cos!=null?'<span class="adm"> · costo '+gs(x.cob.cos)+' · ganancia '+gs(x.cob.m-x.cob.cos)+'</span>':''}</div></div>`).join(''):'<p class="empty">Todavía nada.</p>';
+  {const ini=d(-(new Date().getDate()-1)),VS=S.ven.filter(v=>v.f>=ini&&v.reps&&v.reps.length),cob=VS.reduce((a,v)=>a+v.reps.reduce((b,r)=>b+r.pre,0),0),cos=VS.reduce((a,v)=>a+v.reps.reduce((b,r)=>b+(r.cosGs||0),0),0),n=VS.reduce((a,v)=>a+v.reps.length,0),dn=S.rsal.filter(x=>x.est==='danado'&&(x.dan?x.dan.f:x.f)>=ini),pd=dn.reduce((a,x)=>a+(x.dan?x.dan.cos:0),0);
+   document.getElementById('rmes').innerHTML=`<div class="row"><span>Repuestos cobrados</span><strong>${n}</strong></div><div class="row"><span>Cobrado</span><strong class="money">${gs(cob)}</strong></div><div class="row adm"><span>Costo de los repuestos</span><span class="money">${gs(cos)}</span></div><div class="row adm"><span>Pérdida por dañados (${dn.length})</span><span class="money" style="color:var(--coral)">− ${gs(pd)}</span></div><div class="row adm"><span><strong>Ganancia neta</strong></span><strong class="money" style="color:var(--ok)">${gs(cob-cos-pd)}</strong></div>`}
   const DN=S.rsal.filter(x=>x.est==='danado').slice().reverse(),dc=x=>x.dan?x.dan.cos:aC(S.rs.find(r=>r.id===x.rid)||{});
   document.getElementById('rdTot').textContent=DN.length?'Pérdida '+gs(DN.reduce((s,x)=>s+dc(x),0)):'';
   document.getElementById('rdan').innerHTML=DN.length?DN.map(x=>`<div class="item alarm"><div class="row"><strong>${esc(x.nom)}</strong><span class="pill red">${x.dan?fmt(x.dan.f):fmt(x.f)}</span></div><div class="meta">${esc(x.dan?x.dan.mot:'Sin detalle')} · para ${esc(x.para)} · lo sacó ${esc(x.tec)}${x.dan?' · registró '+esc(x.dan.por):''}<span class="adm"> · costo ${gs(dc(x))}</span></div></div>`).join(''):'<p class="empty">Ningún repuesto dañado.</p>';
@@ -876,6 +878,8 @@ function posItems(){
   const out=[];
   for(const e of S.eq)if(['Disponible','Reservado'].includes(e.est)&&!TK.it.some(i=>i.imei===e.imei))out.push({k:'eq:'+e.imei,cat:catEq(e),ini:short(e.mod),t:e.mod+(e.gb?' '+e.gb+'GB':''),sub:[e.col,e.bat?e.bat+'%':'','…'+e.imei.slice(-4)].filter(Boolean).join(' · ')+(e.est==='Reservado'?' · reservado':'')+(e.ver===false?' · a verificar':''),pre:e.precio,txt:norm(e.imei+' '+e.mod+' '+(e.gb?e.gb+'gb ':'')+e.col+' '+e.cond),imei:e.imei});
   for(const a of S.acc)out.push({k:'acc:'+a.id,cat:a.cat||'ACCESORIOS',pic:pic(a),ini:a.nom.split(' ')[0],t:a.nom,sub:'Stock: '+a.st,pre:a.pre,txt:norm(a.nom+' '+(a.cod||'')),dis:!a.st});
+  for(const x of S.rsal)if(x.est==='fuera'&&!TK.it.some(i=>i.t==='rep'&&i.sal===x.id))out.push({k:'rsal:'+x.id,cat:'SERVICIO TECNICO',ini:'ST',t:x.nom,sub:'Para '+x.para+' · retiró '+x.tec,pre:x.pre,txt:norm(x.nom+' '+x.para+' '+x.tec+' servicio tecnico')});
+  for(const r of S.rs)out.push({k:'rs:'+r.id,cat:'REPUESTOS',ini:'R',t:r.nom,sub:'Stock: '+r.st+(r.cal?' · '+r.cal:''),pre:r.pre,txt:norm(r.nom+' '+r.tipo+' '+r.cal+' repuesto'),dis:!r.st||TK.it.filter(i=>i.t==='rep'&&i.rid===r.id&&!i.sal).length>=r.st});
   SRV.forEach((x,i)=>out.push({k:'srv:'+i,cat:'SERVICIO TECNICO',ini:x.nom.split(' ')[0],t:x.nom,sub:'Precio editable',pre:x.pre,txt:norm(x.nom)}));
   return out}
 function posMatches(){const q=norm(document.getElementById('pq2').value).trim(),ws=q.split(/\s+/).filter(Boolean);
@@ -883,6 +887,8 @@ function posMatches(){const q=norm(document.getElementById('pq2').value).trim(),
 function tkAdd(k){const [t,id]=k.split(':');
   if(t==='eq'){const e=eqOf(id);if(!e||TK.it.some(i=>i.imei===id))return;TK.it.push({t:'eq',imei:id,nom:eqName(id),pre:e.precio});if(e.res&&!document.getElementById('tk-cli').value)document.getElementById('tk-cli').value=e.res}
   else if(t==='acc'){const a=S.acc.find(x=>x.id===+id);const ex=TK.it.find(i=>i.t==='acc'&&i.id===a.id);const n=ex?ex.cant:0;if(n>=a.st){toast('No hay más stock de '+a.nom);return}if(ex)ex.cant++;else TK.it.push({t:'acc',id:a.id,nom:a.nom,pre:a.pre,cant:1})}
+  else if(t==='rsal'){const x=S.rsal.find(y=>y.id===+id);if(!x||x.est!=='fuera'||TK.it.some(i=>i.sal===x.id))return;TK.it.push({t:'rep',sal:x.id,rid:x.rid,nom:'Servicio técnico · '+x.nom,pre:x.pre,para:x.para});const c=document.getElementById('tk-cli');if(c&&!c.value)c.value=x.para.split(' · ')[0]}
+  else if(t==='rs'){const r=S.rs.find(y=>y.id===+id);if(!r)return;if(TK.it.filter(i=>i.t==='rep'&&i.rid===r.id&&!i.sal).length>=r.st){toast('No hay más stock de '+r.nom);return}TK.it.push({t:'rep',rid:r.id,nom:r.nom,pre:r.pre})}
   else{const x=SRV[+id];TK.it.push({t:'srv',nom:x.nom,pre:x.pre})}
   renderPOS()}
 function renderPOS(){
@@ -891,7 +897,7 @@ function renderPOS(){
   const M=posMatches();
   document.getElementById('tiles').innerHTML=M.length?M.slice(0,120).map(x=>`<button class="tile" style="--c:${CCOL[x.cat]}" data-add="${esc(x.k)}" ${x.dis?'disabled':''}>${x.pic?`<span class="tim">${x.pic}</span>`:`<span class="ini">${esc(x.ini)}</span>`}<b>${esc(x.t)}</b><small>${esc(x.sub)}</small><span class="tp">${gs(x.pre)}</span></button>`).join(''):'<p class="empty" style="grid-column:1/-1">Nada coincide con la búsqueda.</p>';
   const tot=tkTotal();
-  document.getElementById('tkLines').innerHTML=TK.it.length?TK.it.map((i,n)=>`<div class="tline"><div style="display:flex;gap:10px;align-items:center">${i.t==='acc'?`<span class="ath" style="width:36px;height:36px">${pic(S.acc.find(a=>a.id===i.id)||{nom:i.nom})}</span>`:''}<div><strong>${esc(i.nom)}</strong>${i.t==='eq'?`<div class="meta">IMEI ${esc(i.imei)}</div>`:''}${!i.pre?'<span class="pill grn">regalo</span>':''}</div></div>
+  document.getElementById('tkLines').innerHTML=TK.it.length?TK.it.map((i,n)=>`<div class="tline"><div style="display:flex;gap:10px;align-items:center">${i.t==='acc'?`<span class="ath" style="width:36px;height:36px">${pic(S.acc.find(a=>a.id===i.id)||{nom:i.nom})}</span>`:''}<div><strong>${esc(i.nom)}</strong>${i.t==='eq'?`<div class="meta">IMEI ${esc(i.imei)}</div>`:''}${i.t==='rep'?`<div class="meta">${i.sal?'Repuesto que sacó el técnico · '+esc(i.para||''):'Repuesto del stock'}</div>`:''}${!i.pre?'<span class="pill grn">regalo</span>':''}</div></div>
     ${i.t==='acc'?`<div class="qty"><button type="button" class="sm" data-qty="${n}" data-d="-1" aria-label="Menos">−</button><span class="money">${i.cant}</span><button type="button" class="sm" data-qty="${n}" data-d="1" aria-label="Más">+</button></div>`:'<span></span>'}
     <div class="qty"><input data-tkp="${n}" inputmode="numeric" value="${i.pre}" aria-label="Precio"><button type="button" class="sm warn" data-tkdel="${n}" aria-label="Quitar">✕</button></div></div>`).join('')+`<div class="row" style="padding:10px 0 2px"><strong>Total</strong><strong class="money" style="font-size:18px">${gs(tot)}</strong></div>`:'<p class="empty">Tocá un producto o escaneá un IMEI para empezar.</p>';
   const b=document.getElementById('tkCobrar');b.disabled=!TK.it.length;b.textContent=TK.it.length?'Cobrar '+gs(tot):'Cobrar';
@@ -924,15 +930,19 @@ function ventaCalc(){renderPOS()}
 function finalizeVenta(){
   const v=id=>document.getElementById(id).value.trim(),pagos=TK.pg,tot=tkTotal();
   if(tot!==tkPag()){toast('Falta cobrar '+gs(tot-tkPag()));return}
-  const eqs=TK.it.filter(i=>i.t==='eq').map(i=>({...i,e:eqOf(i.imei)})),accs=TK.it.filter(i=>i.t==='acc').map(i=>{const a=S.acc.find(x=>x.id===i.id);return {id:a.id,nom:a.nom,cant:i.cant,pre:i.pre,cos:a.cos,cosGs:aC(a)}}),srvs=TK.it.filter(i=>i.t==='srv');
+  const eqs=TK.it.filter(i=>i.t==='eq').map(i=>({...i,e:eqOf(i.imei)})),accs=TK.it.filter(i=>i.t==='acc').map(i=>{const a=S.acc.find(x=>x.id===i.id);return {id:a.id,nom:a.nom,cant:i.cant,pre:i.pre,cos:a.cos,cosGs:aC(a)}}),srvs=TK.it.filter(i=>i.t==='srv'),reps=TK.it.filter(i=>i.t==='rep').map(i=>{const r=S.rs.find(x=>x.id===i.rid)||{};return {...i,cosGs:aC(r)}});
+  for(const i of reps)if(!i.sal){const r=S.rs.find(x=>x.id===i.rid);if(!r||r.st<reps.filter(z=>!z.sal&&z.rid===i.rid).length){toast('No hay stock suficiente de '+i.nom);return}}
   for(const a of accs){const s=S.acc.find(x=>x.id===a.id);if(a.cant>s.st){toast('Solo hay '+s.st+' de '+s.nom);return}}
   const fin=pagos.some(p=>FINANC.includes(p.fo)),del=v('tk-ent')==='delivery',cobra=del&&document.getElementById('tk-cobra').checked,cli=v('tk-cli')||'Consumidor final';
   const e=eqs[0]&&eqs[0].e,imei=e?e.imei:'';
-  const desc=[...eqs.map(x=>x.e.mod+(x.e.gb?' '+x.e.gb+'GB':'')),...accs.map(a=>(a.cant>1?a.cant+' × ':'')+a.nom),...srvs.map(s=>s.nom)].join(' + ');
-  const ven={id:NEXT('venta'),f:d(0),h:hhmm(),imei,imeis:eqs.map(x=>x.imei),mod:desc,cond:e?e.cond:accs.length?'Accesorio':'Servicio',costoGs:eqs.reduce((s,x)=>s+eqC(x.e),0)+accs.reduce((s,a)=>s+a.cosGs*a.cant,0),costo:usdOf(eqs.reduce((s,x)=>s+eqC(x.e),0)+accs.reduce((s,a)=>s+a.cosGs*a.cant,0)),cli,ci:v('tk-ci'),tel:v('tk-tel'),vend:v('tk-vend'),precio:tot,pagos:pagos.map(p=>({fo:p.fo,m:p.m})),forma:pagos.length>1?'Combinado':pagos[0].fo,accs,fact:v('tk-fact'),ent:del?'delivery':'tienda',desemb:!fin,vuelto:TK.vuelto||0};
+  const desc=[...eqs.map(x=>x.e.mod+(x.e.gb?' '+x.e.gb+'GB':'')),...accs.map(a=>(a.cant>1?a.cant+' × ':'')+a.nom),...reps.map(r=>r.nom),...srvs.map(s=>s.nom)].join(' + ');
+  const cR=reps.reduce((s,r)=>s+r.cosGs,0);
+  const ven={id:NEXT('venta'),f:d(0),h:hhmm(),imei,imeis:eqs.map(x=>x.imei),mod:desc,cond:e?e.cond:reps.length?'Servicio técnico':accs.length?'Accesorio':'Servicio',costoGs:eqs.reduce((s,x)=>s+eqC(x.e),0)+accs.reduce((s,a)=>s+a.cosGs*a.cant,0)+cR,costo:usdOf(eqs.reduce((s,x)=>s+eqC(x.e),0)+accs.reduce((s,a)=>s+a.cosGs*a.cant,0)+cR),reps:reps.map(r=>({rid:r.rid,sal:r.sal||null,nom:r.nom,pre:r.pre,cosGs:r.cosGs})),cli,ci:v('tk-ci'),tel:v('tk-tel'),vend:v('tk-vend'),precio:tot,pagos:pagos.map(p=>({fo:p.fo,m:p.m})),forma:pagos.length>1?'Combinado':pagos[0].fo,accs,fact:v('tk-fact'),ent:del?'delivery':'tienda',desemb:!fin,vuelto:TK.vuelto||0};
   S.ven.push(ven);
   for(const p of pagos){if(p.fo==='Canje'||FINANC.includes(p.fo))continue;if(cobra&&p.fo==='Efectivo')continue;addMov('in','Venta V-'+ven.id+' · '+cli+(pagos.length>1?' (parte)':''),p.fo,p.m)}
   for(const a of accs)S.acc.find(x=>x.id===a.id).st-=a.cant;
+  for(const i of reps){const r=S.rs.find(x=>x.id===i.rid);let x;if(i.sal){x=S.rsal.find(y=>y.id===i.sal)}else{x={id:NEXT('repuesto_salida'),rid:i.rid,nom:r?r.nom:i.nom,para:cli,tec:ven.vend||quien(),f:d(0),h:hhmm(),pre:i.pre};S.rsal.push(x);if(r)r.st--}
+    if(x){x.est='cobrado';x.cob={f:d(0),m:i.pre,fo:ven.forma,fact:ven.fact,ven:ven.id,cos:i.cosGs}}if(r)(r.log=r.log||[]).push({f:ahora(),t:'Vendido en V-'+ven.id+' a '+cli+' · '+gs(i.pre)+(i.sal?' (lo había sacado '+(x?x.tec:'')+')':' (venta directa)')})}
   for(const p of pagos.filter(p=>p.fo==='Canje')){const c=p.c;S.eq.push({imei:c.imei,mod:c.mod,gb:num(c.gb)||'',col:c.col||'—',cond:c.cond,bat:num(c.bat)||0,prov:'Canje · '+cli,costo:usdOf(p.m),costoGs:p.m,precio:0,gar:GAR[c.cond]||4,ing:d(0),est:'En revisión',det:c.det,hist:[{f:ahora(),t:'Recibido en canje de '+cli+' por '+gs(p.m)+' en la venta V-'+ven.id+(c.det?' · '+c.det:'')}]})}
   for(const x of eqs)addHist(x.imei,'Venta V-'+ven.id+' a '+cli+' ('+ven.vend+') · '+formasTxt(ven)+' · '+gs(x.pre)+(ven.fact?' · factura '+ven.fact:''));
   if(del){const ef=cobra?pagos.filter(p=>p.fo==='Efectivo').reduce((s,p)=>s+p.m,0):0,finN=pagos.find(p=>FINANC.includes(p.fo));
@@ -965,6 +975,7 @@ document.addEventListener('click',ev=>{if(!ev.target.closest('.pick'))document.q
   if(D.go){if(D.f){ui.eqF=D.f;renderStock()}if(D.r){ui.rep2=D.r;renderRuta()}location.hash=D.go;return}
   if(D.seg){ui[D.seg]=D.val;D.seg==='eqF'?renderStock():D.seg==='per'?renderPanel():D.seg==='rTipo'?renderRep():D.seg==='cat'?renderPOS():D.seg==='rep2'?(ui.falla=null,renderRuta()):renderOrd();return}
   if(D.eq){ui.ficha=D.eq;renderStock();return}
+  if(D.rcaja){location.hash='vender';setTimeout(()=>tkAdd('rsal:'+D.rcaja),50);return}
   if(D.edit){openEdit(D.edit);return}
   if(D.med!==undefined){if(!document.body.classList.contains('admin')){toast('Solo las encargadas pueden corregir gastos');return}ui.mEd=+D.med;renderCaja();return}
   if(D.medno){ui.mEd=null;renderCaja();return}

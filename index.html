@@ -424,6 +424,11 @@ tr.click{cursor:pointer}tr.click:hover td,tr.sel td{background:var(--soft)}
       <p class="note">Todo equipo que salió a garantía o a un técnico y todavía no volvió a la tienda.</p>
       <div id="gpend"></div>
     </div>
+    <div class="panel adm">
+      <div class="ph"><h2>Proveedores y técnicos</h2><button class="sm" data-cnew="1">+ Agregar</button></div>
+      <p class="note">Sus datos se cargan solos al crear una garantía o un envío al técnico, y sirven para mandarles el resumen por WhatsApp.</p>
+      <div id="clist2"></div>
+    </div>
     <div class="panel">
       <div class="ph"><h2>Movimientos de equipos</h2></div>
       <p class="note">Tocá un movimiento para ver todo el detalle, asignar repartidor o cargar la guía.</p>
@@ -440,6 +445,7 @@ tr.click{cursor:pointer}tr.click:hover td,tr.sel td{background:var(--soft)}
         <div class="f2">
           <div><label for="n-tipo">Tipo</label><select id="n-tipo" required></select></div>
           <div class="full"><label for="n-q">Equipo</label><input type="hidden" id="n-imei"><div class="pick"><input id="n-q" data-pk="n" placeholder="IMEI, últimos 4, modelo o color… vacío si es un equipo a recibir" autocomplete="off"><div class="pres" id="n-res"></div></div><div id="n-chosen"></div></div>
+          <div class="full ncont" style="display:none"><label for="n-cont">Proveedor o técnico</label><select id="n-cont"></select></div>
           <div><label for="n-cli">Cliente o destino</label><input id="n-cli" required placeholder="Ej.: Proveedor José Cel"></div>
           <div><label for="n-tel">Teléfono</label><input id="n-tel" inputmode="tel" placeholder="0981 000 000"></div>
           <div class="full"><label for="n-dir">Dirección</label><input id="n-dir" placeholder="Calle, número, barrio, ciudad"></div>
@@ -450,7 +456,8 @@ tr.click{cursor:pointer}tr.click:hover td,tr.sel td{background:var(--soft)}
           <div><label for="n-resp">Responsable</label><select id="n-resp"></select></div>
           <div><label for="n-lim">Fecha límite</label><input id="n-lim" type="date" required></div>
           <div><label for="n-dlv">Costo de delivery (Gs.)</label><input id="n-dlv" inputmode="numeric" placeholder="0"></div>
-          <div class="full"><label for="n-not">Notas</label><textarea id="n-not" rows="2" placeholder="Ej.: llevar pagaré y cédula, firmar en 2 copias"></textarea></div>
+          <div class="full ncont adm" style="display:none"><label class="chk"><input type="checkbox" id="n-savec" checked> Guardar o actualizar los datos de este proveedor / técnico para la próxima</label></div>
+          <div class="full"><label for="n-not">Detalle / falla <span class="meta">(va en el resumen de WhatsApp)</span></label><textarea id="n-not" rows="2" placeholder="Ej.: llevar pagaré y cédula, firmar en 2 copias"></textarea></div>
         </div>
         <div class="acts"><button class="pri" type="submit">Crear movimiento</button></div>
       </form>
@@ -478,12 +485,17 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const hhmm=()=>new Date().toTimeString().slice(0,5);
 const ahora=()=>fmt(d(0))+' '+hhmm();
-const wa=t=>{const n=String(t||'').replace(/\D/g,'').replace(/^0/,'');return n?'https://wa.me/595'+n:''};
+const wa=t=>{let n=String(t||'').replace(/\D/g,'');if(!n)return '';if(!/^595/.test(n))n='595'+n.replace(/^0/,'');return 'https://wa.me/'+n};
+const CONT0=[['Montreal (GENZ)','proveedor'],['Hussein Hammadi (José Cel)','proveedor'],['Luchocell','proveedor'],['Cristhian Soa','proveedor'],['Dani','proveedor'],['Hanan Sueidan','proveedor'],['Good Cel','proveedor'],['Sr Phone','proveedor'],['Sr iPhone','proveedor'],['Rapid Compras','proveedor'],['MG Store','proveedor'],['Red Store','proveedor'],['Hightech','proveedor'],['Carlos Ramón Apple House','proveedor'],['Sebastián Benítez','proveedor'],['iPhone Boutique','proveedor'],['Sapo Cell','proveedor'],['JM Shop (Marcelo Otnho)','proveedor'],['Mobilesentrix','proveedor'],['IFIXIT','tecnico'],['Dr. Fone (Mauricio Rojas)','tecnico'],['Paz Reyes (Beltec)','tecnico']].map(([nom,tipo])=>({nom,tipo,tel:'',dir:'',maps:'',transp:'',nota:''}));
+const conts=()=>{if(!S.cont||!S.cont.length)S.cont=JSON.parse(JSON.stringify(CONT0));return S.cont};
+function waResumen(o){const c=conts().find(x=>x.nom===o.cli),tel=o.tel||(c&&c.tel);if(!wa(tel))return '';const e=o.imei&&eqOf(o.imei);
+  const t=['Hola '+o.cli+', te escribimos de *Tío Iphonero*.',(o.tipo==='garantia'?'Te enviamos un equipo en *garantía*:':o.tipo==='tecnico'?'Te enviamos un equipo para *servicio técnico*:':'Resumen del envío:'),'• Equipo: '+oName(o)+(e&&e.col?' '+e.col:''),o.imei?'• IMEI / serie: '+o.imei:'',o.notas?'• Detalle: '+o.notas:'',o.transp?'• Envío: por '+o.transp+(o.guia?' · guía N.º '+o.guia:''):'• Lo lleva: '+o.resp,'• Referencia: movimiento #'+o.id,'Cualquier novedad avisanos por acá. ¡Gracias!'].filter(Boolean).join('\n');
+  return wa(tel)+'?text='+encodeURIComponent(t)}
 const TIPOS={venta:'Entrega de venta',firma:'Firma de documentos',tecnico:'Envío a técnico',garantia:'Garantía a proveedor',canje:'Retiro de canje',devol:'Devolución'};
 const REPARTO=['Matías','Rodrigo','Nahuel'];
 const PA='Por asignar';
 const RESP=[PA,...REPARTO,'Juan (técnico)'];
-const VEND=['Leila','Lariza','Aida','Rocío','Jimena'];
+const VEND=['Leila','Lariza','Aida','Rocío','Ximena'];
 const TRANSP=['AEX','Transportadora MC','Transportadora Aguirre','Transportadora TSI','NASA / Golondrina','Paraná Express','La Sampedrana'];
 const FORMAS=['Efectivo','Transferencia','POS','Pagopar','Pira Pire','Paraguayo Japonesa','Tienda Naranja','Conti Market'];
 const FINANC=['Pira Pire','Paraguayo Japonesa','Tienda Naranja','Conti Market','Pagopar'];
@@ -499,7 +511,7 @@ function pastSales(){let s=11,R=()=>(s=s*16807%2147483647)/2147483647;const pick
    for(let j=0;j<n;j++){const c=CATAL[Math.floor(R()*CATAL.length)],fo=pick(['Efectivo','Transf. Continental','T. Crédito','Pira Pire','Paraguayo Japonesa','Tienda Naranja','Conti Market','T. Débito'],[.3,.3,.12,.1,.06,.05,.04,.03]);
     out.push({f:d(k),h:String(10+Math.floor(R()*8)).padStart(2,'0')+':'+String(Math.floor(R()*60)).padStart(2,'0'),imei:'',mod:c[0],cond:c[1],costo:c[3],precio:c[2],cli:CLIS[Math.floor(R()*CLIS.length)],ci:'',tel:'',vend:pick(['Leila','Rocío','Lariza','Aida'],[.32,.3,.2,.18]),forma:fo,fact:'',acc:'',ent:R()<.4?'delivery':'tienda',desemb:!(FINANC.includes(fo)&&k>-4)})}}
   out.sort((a,b)=>a.f<b.f?-1:a.f>b.f?1:a.h<b.h?-1:1);out.forEach((v,i)=>v.id=2040-out.length+i);return out}
-function seed(){return{n:109,vn:2045,tc:6500,eq:[
+function seed(){return{cont:[],n:109,vn:2045,tc:6500,eq:[
  {imei:'356789104521',mod:'iPhone 12 Pro Max',gb:256,col:'Blanco',cond:'Seminuevo verificado',bat:86,prov:'José Cel',costo:390,precio:3950000,gar:6,ing:d(-11),est:'En delivery',hist:[H(-12,'10:20 Comprado a José Cel, a crédito 15 días'),H(-11,'09:40 Ingresó a stock'),H(0,'09:15 Venta V-2041 a María Benítez (Leila) · Pira Pire'),H(0,'09:40 Salió con Matías a firmar documentos')]},
  {imei:'353211087734',mod:'iPhone 13',gb:128,col:'Medianoche',cond:'Seminuevo reacondicionado',bat:91,prov:'Rapid Compras',costo:360,precio:3650000,gar:6,ing:d(-6),est:'Reservado',res:'Diego Ruiz',hist:[H(-6,'11:00 Comprado a Rapid Compras, contado'),H(-6,'15:30 Ingresó a stock'),H(0,'09:30 Venta V-2042 a Diego Ruiz (Rocío) · delivery con Matías')]},
  {imei:'358842119087',mod:'iPhone 14 Pro',gb:256,col:'Morado',cond:'Seminuevo verificado',bat:88,prov:'José Cel',costo:610,precio:6100000,gar:6,ing:d(-45),est:'En garantía',hist:[H(-30,'15:10 Vendido a Carlos Giménez'),H(-11,'10:05 Cliente reclamó: Face ID no funciona'),H(-10,'14:00 Enviado en garantía a José Cel')]},
@@ -837,14 +849,16 @@ function renderOrd(){
   const L=S.ord.filter(F[f]).sort((a,b)=>a.lim<b.lim?-1:a.lim>b.lim?1:a.id-b.id);
   document.getElementById('tord').innerHTML=L.map(o=>{const [el,ec]=EST_O[o.est],op=ui.oOpen===o.id,v=o.venta&&S.ven.find(x=>x.id===o.venta);return `<tr class="click ${op?'sel':''}" data-ordo="${o.id}"><td>${o.id}</td><td>${esc(TIPOS[o.tipo])}</td><td>${esc(oName(o))}</td><td>${esc(o.cli)}</td><td>${esc(o.vend||'—')}</td><td>${o.resp===PA?'<span class="pill red">Por asignar</span>':esc(o.resp)}</td><td style="white-space:nowrap">${fmt(o.lim)}${atrasada(o)?' <span class="pill red">atrasado</span>':''}</td><td>${cobroTxt(o)}${o.cob?(efectivo(o)&&!o.rend?' <span class="pill amb">sin rendir</span>':' <span class="pill grn">cobrado</span>'):''}</td><td><span class="pill ${ec}">${el}</span></td></tr>`+(op?`<tr><td colspan="9"><div class="falla" style="margin:0">
      <div class="specs"><div><span>Tipo</span><b>${esc(TIPOS[o.tipo])}</b></div><div><span>Equipo</span><b>${esc(oName(o))}</b></div><div><span>Cliente / destino</span><b>${esc(o.cli)}</b></div><div><span>Teléfono</span><b>${esc(o.tel||'—')}</b></div><div style="grid-column:1/-1"><span>Dirección</span><b>${esc(o.dir||'—')}</b></div>${v?`<div style="grid-column:1/-1"><span>Venta V-${v.id}</span><b>${esc(v.mod)} · ${gs(v.precio)} · ${esc(formasTxt(v))}</b></div>`:''}<div><span>A cobrar</span><b>${cobroTxt(o)}</b></div><div><span>Delivery</span><b>${o.dlv?gs(o.dlv)+' · '+esc(o.dlvf):'—'}</b></div>${o.notas?`<div style="grid-column:1/-1"><span>Notas</span><b>${esc(o.notas)}</b></div>`:''}</div>
-     <div class="row" style="justify-content:flex-start;gap:8px;margin-top:8px;flex-wrap:wrap">${abierta(o)&&!esDelivery()?`<label class="meta" for="ra-${o.id}">Responsable</label><select id="ra-${o.id}" class="sm" style="width:auto;min-height:34px" data-reasig="${o.id}"><option value="">${o.resp===PA?'Asignar a…':'Cambiar a…'}</option>${[...REPARTO,'Juan (técnico)',PA].filter(r=>r!==o.resp).map(r=>`<option>${esc(r)}</option>`).join('')}</select>`:''}${mapsBtns(o)}${wa(o.tel)?`<a class="btn sm" href="${wa(o.tel)}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div>
+     <div class="row" style="justify-content:flex-start;gap:8px;margin-top:8px;flex-wrap:wrap">${abierta(o)&&!esDelivery()?`<label class="meta" for="ra-${o.id}">Responsable</label><select id="ra-${o.id}" class="sm" style="width:auto;min-height:34px" data-reasig="${o.id}"><option value="">${o.resp===PA?'Asignar a…':'Cambiar a…'}</option>${[...REPARTO,'Juan (técnico)',PA].filter(r=>r!==o.resp).map(r=>`<option>${esc(r)}</option>`).join('')}</select>`:''}${mapsBtns(o)}${['tecnico','garantia'].includes(o.tipo)&&waResumen(o)?`<a class="btn sm pri" href="${waResumen(o)}" target="_blank" rel="noopener" data-waenv="${o.id}">Mandar resumen por WhatsApp</a>`:wa(o.tel)?`<a class="btn sm" href="${wa(o.tel)}" target="_blank" rel="noopener">WhatsApp</a>`:''}${['tecnico','garantia'].includes(o.tipo)&&!wa(o.tel)?'<span class="meta">Cargá el teléfono del proveedor para mandar el resumen por WhatsApp</span>':''}</div>
      ${['tecnico','garantia'].includes(o.tipo)?`<div class="f2" style="margin-top:8px"><div><label for="ot-${o.id}" style="margin-top:0">Transportadora</label><select id="ot-${o.id}"><option value="">No, va directo</option>${[...new Set([...TRANSP,o.transp].filter(Boolean))].map(t=>`<option ${t===o.transp?'selected':''}>${esc(t)}</option>`).join('')}</select></div><div><label for="og-${o.id}" style="margin-top:0">N.º de guía</label><input id="og-${o.id}" value="${esc(o.guia||'')}"></div></div><div class="acts"><button class="sm" data-guiaok="${o.id}">Guardar transportadora y guía</button>${abierta(o)&&!o.llevado?`<button class="sm" data-llevado="${o.id}">Marcar: ya se entregó${o.transp?' en la transportadora':''}</button>`:''}${abierta(o)?`<button class="pri sm" data-volvio="${o.id}">Volvió a la tienda</button>`:''}</div>`:''}
      <h3 style="font-size:14px;margin-top:10px">Registro</h3><ul class="hist">${o.log.slice().reverse().map(l=>`<li>${esc(l.t)}<small>${esc(l.f)}</small></li>`).join('')||'<li>Sin movimientos.</li>'}</ul></div></td></tr>`:'')}).join('')||'<tr><td colspan="9">Nada para mostrar.</td></tr>';
+  {const L=conts();document.getElementById('clist2').innerHTML=L.map((c,k)=>ui.cEd===k?`<div class="item"><div class="f2"><div><label for="ce-nom" style="margin-top:0">Nombre</label><input id="ce-nom" value="${esc(c.nom)}"></div><div><label for="ce-tipo" style="margin-top:0">Es</label><select id="ce-tipo"><option value="proveedor" ${c.tipo==='proveedor'?'selected':''}>Proveedor</option><option value="tecnico" ${c.tipo==='tecnico'?'selected':''}>Técnico</option></select></div><div><label for="ce-tel">WhatsApp / teléfono</label><input id="ce-tel" inputmode="tel" value="${esc(c.tel)}" placeholder="0981 000 000"></div><div><label for="ce-transp">Transportadora habitual</label><select id="ce-transp"><option value="">Ninguna (va directo)</option>${[...new Set([...TRANSP,c.transp].filter(Boolean))].map(t=>`<option ${t===c.transp?'selected':''}>${esc(t)}</option>`).join('')}</select></div><div class="full"><label for="ce-dir">Dirección</label><input id="ce-dir" value="${esc(c.dir)}"></div><div class="full"><label for="ce-maps">Link de Google Maps</label><input id="ce-maps" value="${esc(c.maps)}"></div></div><div class="acts"><button class="pri sm" data-cok="${k}">Guardar</button><button class="sm" data-cno="1">Volver</button><button class="sm warn" data-cdel="${k}">Quitar</button></div></div>`:
+    `<div class="rrow"><div><strong>${esc(c.nom)}</strong><span class="pill" style="margin-left:6px">${c.tipo==='tecnico'?'Técnico':'Proveedor'}</span><div class="meta">${esc(c.tel||'sin teléfono')}${c.transp?' · '+esc(c.transp):''}${c.dir?' · '+esc(c.dir):''}</div></div><button class="sm" data-ced="${k}">Editar</button></div>`).join('')}
   const GP=S.ord.filter(o=>['tecnico','garantia'].includes(o.tipo)&&abierta(o)).sort((a,b)=>(a.log[0]?.f||'')<(b.log[0]?.f||'')?-1:1),dias=o=>{const sl=o.log.find(l=>l.dt);return sl?diasD(sl.dt):null};
   document.getElementById('gpCnt').textContent=GP.length?GP.length+' afuera':'';
   document.getElementById('gpend').innerHTML=GP.length?GP.map(o=>{const n=dias(o);return `<div class="item ${n>=7?'alarm':'wait'}"><div class="row"><strong>${esc(oName(o))}</strong><span class="pill ${n>=7?'red':'amb'}">${n==null?'Afuera':n===0?'Salió hoy':'Hace '+n+' días'}</span></div>
     <div class="meta">${esc(TIPOS[o.tipo])} · #${o.id} → ${esc(o.cli)} · lleva ${o.resp===PA?'<b>sin asignar</b>':esc(o.resp)}${o.transp?' · por '+esc(o.transp)+(o.guia?' (guía '+esc(o.guia)+')':''):''} · ${o.llevado?'ya entregado, esperando que vuelva':'todavía no se despachó'}</div>
-    <div class="acts"><button class="sm" data-ordo="${o.id}">Ver detalle</button><button class="pri sm" data-volvio="${o.id}">Volvió a la tienda</button></div></div>`}).join(''):'<p class="empty">No hay equipos afuera en garantía ni en técnico.</p>';
+    <div class="acts"><button class="sm" data-ordo="${o.id}">Ver detalle</button>${waResumen(o)?`<a class="btn sm" href="${waResumen(o)}" target="_blank" rel="noopener">WhatsApp al ${o.tipo==='tecnico'?'técnico':'proveedor'}</a>`:''}<button class="pri sm" data-volvio="${o.id}">Volvió a la tienda</button></div></div>`}).join(''):'<p class="empty">No hay equipos afuera en garantía ni en técnico.</p>';
 }
 function renderStock(){
   const F={ver:e=>e.ver===false&&['Disponible','Reservado','En revisión'].includes(e.est),rev:e=>e.est==='En revisión',todos:()=>true,fuera:e=>FUERA.includes(e.est),disp:e=>e.est==='Disponible',res:e=>e.est==='Reservado',vend:e=>e.est==='Vendido'};
@@ -985,12 +999,19 @@ function finalizeVenta(){
   const vu=TK.vuelto;document.getElementById('payM').classList.remove('on');document.getElementById('pq2').value='';save();renderVentaForm();all();
   toast('Venta V-'+ven.id+' registrada'+(vu?' · vuelto '+gs(vu):'')+(pagos.some(p=>p.fo==='Canje')?' · canje en stock (en revisión)':'')+(del?' · delivery creado':''));
 }
+function contSel(){const tp=document.getElementById('n-tipo').value,ok=['garantia','tecnico'].includes(tp),want=tp==='tecnico'?'tecnico':'proveedor';
+  document.querySelectorAll('#fnueva .ncont').forEach(x=>x.style.display=ok?'':'none');if(!ok)return;
+  const L=conts().slice().sort((a,b)=>(a.tipo===want?0:1)-(b.tipo===want?0:1)||a.nom.localeCompare(b.nom));
+  document.getElementById('n-cont').innerHTML='<option value="">— Elegí '+(want==='tecnico'?'el técnico':'el proveedor')+' —</option>'+`<optgroup label="${want==='tecnico'?'Técnicos':'Proveedores'}">`+L.filter(c=>c.tipo===want).map(c=>`<option>${esc(c.nom)}</option>`).join('')+`</optgroup><optgroup label="${want==='tecnico'?'Proveedores':'Técnicos'}">`+L.filter(c=>c.tipo!==want).map(c=>`<option>${esc(c.nom)}</option>`).join('')+'</optgroup><option value="__otro">+ Otro (escribir abajo)</option>'}
+function contFill(){const n=document.getElementById('n-cont').value,c=conts().find(x=>x.nom===n),g=id=>document.getElementById(id);if(n==='__otro'){g('n-cli').value='';g('n-cli').focus();return}if(!c)return;
+  g('n-cli').value=c.nom;g('n-tel').value=c.tel||'';g('n-dir').value=c.dir||'';g('n-maps').value=c.maps||'';g('n-transp').value=c.transp||'';if(c.nota&&!g('n-not').value)g('n-not').value=''}
 function renderForm(){
   document.getElementById('n-tipo').innerHTML=Object.entries(TIPOS).filter(([k])=>k!=='venta').map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
   document.getElementById('n-resp').innerHTML=RESP.map(r=>`<option>${esc(r)}</option>`).join('');
   document.getElementById('n-vend').innerHTML='<option value="">— Sin vendedora —</option>'+VEND.map(r=>`<option>${esc(r)}</option>`).join('');
   pkSet('n','');
   document.getElementById('n-lim').value=d(0);
+  contSel();
   document.getElementById('n-transp').innerHTML='<option value="">No, va directo</option>'+TRANSP.map(t=>`<option>${esc(t)}</option>`).join('');
 }
 const TITLES={usuarios:'Usuarios',repuestos:'Repuestos',compras:'Compras',caja:'Caja del día',pendientes:'Pendientes',ventas:'Panel de ventas',vender:'Nueva venta',stock:'Stock',delivery:'Delivery',ordenes:'Movimientos',nueva:'Nuevo movimiento'};
@@ -1016,6 +1037,11 @@ document.addEventListener('click',ev=>{if(!ev.target.closest('.pick'))document.q
   if(D.ordo!==undefined){ui.oOpen=ui.oOpen===+D.ordo?null:+D.ordo;renderOrd();return}
   if(D.rendo!==undefined){ui.rdOpen=ui.rdOpen===+D.rendo?null:+D.rendo;renderPend();return}
   if(D.guiaok){const o=O(D.guiaok),g=document.getElementById('og-'+o.id),t=document.getElementById('ot-'+o.id),ch=[];if(t&&t.value!==(o.transp||'')){ch.push('Transportadora: '+(t.value||'ninguna'));o.transp=t.value}if(g&&g.value.trim()!==(o.guia||'')){o.guia=g.value.trim();ch.push('Guía: '+(o.guia||'—'))}if(ch.length){o.log.push({f:ahora(),t:ch.join(' · ')+' · por '+quien()});save();all();toast('Guardado')}return}
+  if(D.ced!==undefined){ui.cEd=+D.ced;renderOrd();return}
+  if(D.cno){ui.cEd=null;renderOrd();return}
+  if(D.cnew){conts().unshift({nom:'Nuevo contacto',tipo:'proveedor',tel:'',dir:'',maps:'',transp:'',nota:''});ui.cEd=0;renderOrd();setTimeout(()=>{const n=document.getElementById('ce-nom');if(n){n.select();n.focus()}},30);return}
+  if(D.cok!==undefined){const c=conts()[+D.cok],g=id=>document.getElementById(id).value.trim();if(!g('ce-nom')){toast('Poné el nombre');return}Object.assign(c,{nom:g('ce-nom'),tipo:g('ce-tipo'),tel:g('ce-tel'),dir:g('ce-dir'),maps:g('ce-maps'),transp:g('ce-transp')});ui.cEd=null;save();all();toast('Guardado');return}
+  if(D.cdel!==undefined){conts().splice(+D.cdel,1);ui.cEd=null;save();all();toast('Quitado de la lista');return}
   if(D.edit){openEdit(D.edit);return}
   if(D.med!==undefined){if(!document.body.classList.contains('admin')){toast('Solo las encargadas pueden corregir gastos');return}ui.mEd=+D.med;renderCaja();return}
   if(D.medno){ui.mEd=null;renderCaja();return}
@@ -1111,6 +1137,8 @@ document.addEventListener('change',ev=>{
   if(t.dataset&&t.dataset.accimg&&t.files[0]){const a=S.acc.find(x=>x.id===+t.dataset.accimg);readImg(t.files[0],u=>{if(!u){toast('No se pudo leer la imagen');return}a.img=u;save();all();toast('Foto de '+a.nom+' guardada')})}
   if(t.id==='r-sel')renderRep();
   if(t.id==='a-sel')renderAcc();
+  if(t.id==='n-tipo')contSel();
+  if(t.id==='n-cont')contFill();
   if(t.dataset&&t.dataset.a){const a=S.acc.find(x=>x.id===+t.value),pr=t.parentElement.querySelector('[data-ap]');if(a)pr.value=a.pre}
   if(t.dataset&&t.dataset.reasig&&t.value){const o=O(t.dataset.reasig),de=o.resp;o.resp=t.value;o.log.push({f:ahora(),t:de===PA?'Asignado a '+o.resp:'Reasignado de '+de+' a '+o.resp});if(o.imei)addHist(o.imei,'Delivery #'+o.id+': '+(de===PA?'asignado a ':'pasa de '+de+' a ')+o.resp);save();all();toast(o.resp===PA?'Quedó por asignar':'Ahora lo lleva '+o.resp)}
   if(t.id==='admin'){document.body.classList.toggle('admin',t.checked);renderVentas();renderStock();renderPanel()}
@@ -1153,10 +1181,11 @@ document.getElementById('fnueva').addEventListener('submit',ev=>{
   const o={id:NEXT('orden'),tipo,imei:v('n-imei'),cli:v('n-cli'),tel:v('n-tel'),dir:v('n-dir'),maps:v('n-maps'),transp:v('n-transp'),guia:v('n-guia'),vend:v('n-vend'),monto:0,forma:'No se cobra',dlv:num(v('n-dlv')),dlvf:num(v('n-dlv'))?'Efectivo':'Gratis',resp:v('n-resp'),lim:v('n-lim'),est:fuera?'en camino':'pendiente',cob:false,rend:false,notas:v('n-not'),log:[]};
   if(fuera)o.log.push({f:ahora(),t:'Salió de la tienda'+(o.transp?' · va por '+o.transp+(o.guia?' (guía '+o.guia+')':''):''),dt:d(0)});
   o.log.push({f:ahora(),t:'Creado por '+quien()+(o.resp?' · responsable '+o.resp:'')});
+  if(fuera&&document.body.classList.contains('admin')&&document.getElementById('n-savec').checked&&o.cli){const L=conts();let c=L.find(x=>x.nom.toLowerCase()===o.cli.toLowerCase());if(!c){c={nom:o.cli,tipo:tipo==='tecnico'?'tecnico':'proveedor',tel:'',dir:'',maps:'',transp:'',nota:''};L.push(c)}Object.assign(c,{tel:o.tel||c.tel,dir:o.dir||c.dir,maps:o.maps||c.maps,transp:o.transp||c.transp})}
   S.ord.push(o);
   if(o.imei){const e=eqOf(o.imei);if(fuera)e.est=tipo==='tecnico'?'En técnico':'En garantía';
     addHist(o.imei,TIPOS[tipo]+' → '+o.cli+' ('+o.resp+')')}
-  save();all();ev.target.reset();renderForm();toast('Movimiento #'+o.id+' creado');ui.ordF='abiertas';location.hash='ordenes';
+  save();all();ev.target.reset();renderForm();toast('Movimiento #'+o.id+' creado'+(fuera&&waResumen(o)?' · mandá el resumen por WhatsApp':''));ui.ordF='abiertas';ui.oOpen=o.id;renderOrd();location.hash='ordenes';
 });
 document.getElementById('tk-vend').innerHTML='<option value="">— Vendedora —</option>'+VEND.map(x=>`<option>${esc(x)}</option>`).join('');
 document.getElementById('tk-resp').innerHTML=[PA,...REPARTO].map(x=>`<option>${esc(x)}</option>`).join('');

@@ -82,7 +82,7 @@
 
   function desdeDocs(rows) {
     const f = hoy(), priv = {};
-    const S = { tc: 6500, eq: [], ven: [], ord: [], com: [], acc: [], rs: [], rsal: [], caja: { f, ini: null, h: '', cerr: null, movs: [] }, cierres: [] };
+    const S = { tc: 6500, cont: [], eq: [], ven: [], ord: [], com: [], acc: [], rs: [], rsal: [], caja: { f, ini: null, h: '', cerr: null, movs: [] }, cierres: [] };
     rows.filter(r => r.col === 'priv').forEach(r => { priv[r.id] = r.data; });
     for (const r of rows) {
       const d = r.data;
@@ -90,6 +90,7 @@
       else if (r.col === 'caja' && r.id === f) S.caja = Object.assign({ movs: [] }, d, { movs: [] });
       else if (r.col === 'cierres') S.cierres.push(d);
       else if (r.col === 'cfg' && r.id === 'main' && d.tc) S.tc = d.tc;
+      else if (r.col === 'cfg' && r.id === 'contactos') S.cont = d.list || [];
     }
     S.caja.movs = rows.filter(r => r.col === 'cmov' && r.data.f === f).map(r => r.data).sort((a, b) => (a.h || '') < (b.h || '') ? -1 : 1);
     const num = x => +x || 0;
@@ -110,6 +111,7 @@
     for (const m of (S.caja && S.caja.movs) || []) { if (!m.id) m.id = uid(); put('cmov', m.id, Object.assign({}, m, { f: S.caja.f })); }
     for (const c of S.cierres || []) put('cierres', c.f, c);
     if (puedePriv) put('cfg', 'main', { tc: S.tc });
+    if (puedePriv && S.cont && S.cont.length) put('cfg', 'contactos', { list: S.cont });
     return out;
   }
 
@@ -174,6 +176,7 @@
     else if (r.col === 'cmov' && d.f === S.caja.f && !S.caja.movs.some(m => m.id === d.id)) S.caja.movs.push(d);
     else if (r.col === 'cierres') { const i = S.cierres.findIndex(c => c.f === d.f); if (i >= 0) S.cierres[i] = d; else S.cierres.unshift(d); }
     else if (r.col === 'cfg' && r.id === 'main' && d.tc) S.tc = d.tc;
+    else if (r.col === 'cfg' && r.id === 'contactos') S.cont = d.list || [];
     clearTimeout(aplicar.t); aplicar.t = setTimeout(() => window.APP.all(), 120);
   }
 

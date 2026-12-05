@@ -1577,11 +1577,12 @@ document.getElementById('fnueva').addEventListener('submit',ev=>{
 document.getElementById('tk-vend').innerHTML='<option value="">— Vendedora —</option>'+VEND.map(x=>`<option>${esc(x)}</option>`).join('');
 document.getElementById('tk-resp').innerHTML=[PA,...REPARTO].map(x=>`<option>${esc(x)}</option>`).join('');
 renderVentaForm();
+document.querySelectorAll('.mbg').forEach(m=>{if(m.parentElement!==document.body)document.body.appendChild(m)});
 window.addEventListener('hashchange',show);
 all();show();
 window.APP={get S(){return S},all,show,toast,save};
 };
 </script>
-<script src="sync.js?v=1796442126"></script>
+<script src="sync.js?v=1796444690"></script>
 </body>
 </html>

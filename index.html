@@ -1097,14 +1097,20 @@ function code128(txt){txt=String(txt||'').replace(/[^\x20-\x7e]/g,'');let codes;
   const w=codes.map(c=>C128[c]).join('')+'2331112';let x=10,bars='';[...w].forEach((n,k)=>{n=+n;if(k%2===0)bars+=`<rect x="${x}" y="0" width="${n}" height="50"/>`;x+=n});
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${x+10} 50" preserveAspectRatio="none" style="width:100%;height:100%;display:block">${bars}</svg>`}
 const ETQ={'50x25':[50,25],'40x30':[40,30],'60x40':[60,40],'58x30':[58,30],'38x25':[38,25]};
-function etqHtml(L){const T=tkt(),[W,H]=ETQ[T.etq||'50x25']||[50,25],small=H<=25;
-  return `<!doctype html><html><head><meta charset="utf-8"><title>Etiqueta<\/title><style>@page{size:${W}mm ${H}mm;margin:0}*{box-sizing:border-box}body{margin:0;font-family:"Helvetica Neue",Arial,sans-serif;color:#000}.e{width:${W}mm;height:${H}mm;padding:1.2mm 1.8mm;display:flex;flex-direction:column;overflow:hidden;page-break-after:always}.h{display:flex;justify-content:space-between;align-items:flex-start;gap:1mm}.n{font-weight:800;font-size:${small?7.5:9}pt;line-height:1.1;max-height:2.3em;overflow:hidden}.s{font-size:${small?6:7}pt;line-height:1.15}.p{font-weight:800;font-size:${small?9:11}pt;white-space:nowrap}.b{flex:1;min-height:${small?6:9}mm;margin-top:.6mm}.c{text-align:center;font-size:${small?6:7}pt;letter-spacing:.3px;font-family:monospace}.lg{height:${small?3:4}mm;filter:invert(1)}<\/style><\/head><body>${L.map(x=>`<div class="e"><div class="h"><div style="min-width:0"><div class="n">${esc(x.t)}</div>${x.s?`<div class="s">${esc(x.s)}</div>`:''}</div>${x.p&&T.etqPrecio!==false?`<div class="p">${esc(x.p)}</div>`:T.logo&&LOGO_TK()?`<img class="lg" src="${LOGO_TK()}">`:''}</div><div class="b">${code128(x.c)}</div><div class="c">${esc(x.c)}</div></div>`).join('')}<\/body><\/html>`}
+function etqHtml(L){const T=tkt(),[W,H]=ETQ[T.etq||'50x25']||[50,25],small=H<=25,lg=LOGO_TK();
+  return `<!doctype html><html><head><meta charset="utf-8"><title>Etiqueta<\/title><style>@page{size:${W}mm ${H}mm;margin:0}*{box-sizing:border-box}body{margin:0;font-family:"Helvetica Neue",Arial,sans-serif;color:#000}
+.e{width:${W}mm;height:${H}mm;padding:1.3mm 2mm 1mm;display:flex;flex-direction:column;overflow:hidden;page-break-after:always}
+.h{display:grid;grid-template-columns:minmax(0,1fr) ${small?12:15}mm;align-items:center;column-gap:1.6mm;padding-bottom:.7mm;border-bottom:.25mm solid #000}
+.n{font-weight:800;font-size:${small?7.6:9}pt;line-height:1.08;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s{font-size:${small?6.1:7}pt;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.s2{font-size:${small?5.6:6.5}pt;line-height:1.15;font-weight:600;text-transform:uppercase;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lg{width:100%;max-height:${small?8:10}mm;object-fit:contain;filter:invert(1);justify-self:end}
+.b{flex:1;min-height:${small?6:9}mm;margin-top:.8mm}.c{text-align:center;font-size:${small?6:7}pt;letter-spacing:.4px;font-family:monospace;margin-top:.3mm}<\/style><\/head><body>${L.map(x=>`<div class="e"><div class="h"><div style="min-width:0"><div class="n">${esc(x.t)}</div>${x.s?`<div class="s">${esc(x.s)}</div>`:''}${x.s2?`<div class="s2">${esc(x.s2)}</div>`:''}</div>${lg?`<img class="lg" src="${lg}" alt="">`:'<div></div>'}</div><div class="b">${code128(x.c)}</div><div class="c">${esc(x.c)}</div></div>`).join('')}<\/body><\/html>`}
 function etqPrint(L){let f=document.getElementById('tkFrame');if(!f){f=document.createElement('iframe');f.id='tkFrame';f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f)}
   f.srcdoc=etqHtml(L);f.onload=()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){toast('No se pudo abrir la impresión')}}}
 function etqDe(k){const i=k.indexOf(':'),t=k.slice(0,i),id=k.slice(i+1);
-  if(t==='eq'){const e=eqOf(id);if(!e)return null;return {t:e.mod+' '+gbT(e),s:[e.col,e.bat?'Bat. '+e.bat+'%':'',e.cond].filter(Boolean).join(' · '),p:e.precio?gs(e.precio):'',c:e.imei}}
-  if(t==='acc'){const a=S.acc.find(x=>x.id===+id);if(!a)return null;return {t:a.nom,s:CLAB[a.cat]||'',p:a.pre?gs(a.pre):'',c:a.cod&&a.cod.length>3&&a.cod!=='-'?a.cod:'A'+a.id}}
-  if(t==='ot'){const o=(S.sto||[]).find(x=>x.id===+id);if(!o)return null;return {t:otNum(o)+' · '+o.cli,s:o.mod+' · '+fmt(o.f)+(o.tel?' · '+o.tel:''),p:'',c:otNum(o)}}
+  if(t==='eq'){const e=eqOf(id);if(!e)return null;return {t:e.mod,s:[gbT(e),e.col,e.bat?'Bat. '+e.bat+'%':''].filter(Boolean).join(' · '),s2:e.cond||'',c:e.imei}}
+  if(t==='acc'){const a=S.acc.find(x=>x.id===+id);if(!a)return null;return {t:a.nom,s:CLAB[a.cat]||'',c:a.cod&&a.cod.length>3&&a.cod!=='-'?a.cod:'A'+a.id}}
+  if(t==='ot'){const o=(S.sto||[]).find(x=>x.id===+id);if(!o)return null;return {t:otNum(o)+' · '+o.cli,s:o.mod,s2:'Recibido '+fmt(o.f)+(o.tel?' · '+o.tel:''),c:otNum(o)}}
   return null}
 
 /* ================= TICKETS ================= */
@@ -1134,12 +1140,12 @@ function renderAjustes(){const box=document.getElementById('tkCfg');if(!box)retu
    box.innerHTML=`<div><label for="tkc-ancho">Papel</label><select id="tkc-ancho" data-tkc="ancho"><option value="80" ${T.ancho==='80'?'selected':''}>Ticketera 80 mm</option><option value="58" ${T.ancho==='58'?'selected':''}>Ticketera 58 mm</option><option value="A4" ${T.ancho==='A4'?'selected':''}>Hoja A4</option></select></div><div><label for="tkc-letra">Tamaño de letra</label><input id="tkc-letra" data-tkc="letra" type="number" min="9" max="16" value="${T.letra}"></div>
    ${ta('head','Encabezado (nombre, dirección, contacto)',5)}<div class="full"><label for="tkc-razon">Razón social / RUC</label><input id="tkc-razon" data-tkc="razon" value="${esc(T.razon)}"></div><div class="full"><label for="tkc-aviso">Aviso al pie</label><input id="tkc-aviso" data-tkc="aviso" value="${esc(T.aviso)}"></div>
    ${ta('condV','Condiciones en el ticket de venta',3)}${ta('pieV','Mensaje final del ticket de venta',2)}${ta('condOt','Condiciones en la orden de servicio técnico',5)}${ta('pieOt','Mensaje final de la orden',2)}
-   <div><label for="tkc-etq">Etiqueta adhesiva (código de barras)</label><select id="tkc-etq" data-tkc="etq">${Object.keys(ETQ).map(k=>`<option ${T.etq===k?'selected':''}>${k}</option>`).join('')}</select><div class="meta">Ancho × alto en milímetros</div></div><div style="display:flex;align-items:end">${ck('etqPrecio','Precio en la etiqueta')}</div>
+   <div><label for="tkc-etq">Etiqueta adhesiva (código de barras)</label><select id="tkc-etq" data-tkc="etq">${Object.keys(ETQ).map(k=>`<option ${T.etq===k?'selected':''}>${k}</option>`).join('')}</select><div class="meta">Ancho × alto en milímetros</div></div>
    <div class="full"><label>Mostrar en el ticket</label><div class="chks">${ck('logo','Logo')}${ck('verCli','Cliente')}${ck('verVend','Quién atendió')}${ck('verImei','IMEI')}${ck('verPagos','Formas de pago')}${ck('verFirma','Línea de firma en la orden')}</div></div>`}
   seg('segTkPrev',[['venta','Venta'],['ot','Orden de servicio'],['etq','Etiqueta']],ui.tkPrev||'ot','tkPrev');tkPreview()}
 function tkDraft(){const T=tkt();document.querySelectorAll('[data-tkc]').forEach(el=>{const k=el.dataset.tkc;T[k]=el.type==='checkbox'?el.checked:k==='letra'?(+el.value||12):el.value});return T}
 function tkPreview(){const f=document.getElementById('tkPrev');if(!f)return;const keep=S.tkt;S.tkt=tkDraft();const k=ui.tkPrev||'ot',T=tkDraft();
-  if(k==='etq'){const [W,H]=ETQ[T.etq]||[50,25],e=S.eq.find(x=>x.est==='Disponible')||{mod:'iPhone 15 Pro',gb:256,col:'Negro',bat:100,cond:'Seminuevo',precio:4240000,imei:'352772250067889'};f.srcdoc=etqHtml([{t:e.mod+' '+gbT(e),s:[e.col,e.bat?'Bat. '+e.bat+'%':''].filter(Boolean).join(' · '),p:gs(e.precio),c:e.imei}]).replace('<body>','<body style="zoom:3">');S.tkt=keep;f.style.width=Math.round(W*3*3.78+8)+'px';f.style.height=Math.round(H*3*3.78+8)+'px';return}
+  if(k==='etq'){const [W,H]=ETQ[T.etq]||[50,25],e=S.eq.find(x=>x.est==='Disponible')||{mod:'iPhone 15 Pro',gb:256,col:'Negro',bat:100,cond:'Seminuevo',precio:4240000,imei:'352772250067889'};f.srcdoc=etqHtml([{t:e.mod,s:[gbT(e),e.col,e.bat?'Bat. '+e.bat+'%':''].filter(Boolean).join(' · '),s2:e.cond||'',c:e.imei}]).replace('<body>','<body style="zoom:3">');S.tkt=keep;f.style.width=Math.round(W*3*3.78+8)+'px';f.style.height=Math.round(H*3*3.78+8)+'px';return}
   f.srcdoc=tkHtml(k,TK_DEMO[k]());S.tkt=keep;f.style.width=T.ancho==='58'?'240px':T.ancho==='A4'?'100%':'320px';f.style.height='560px'}
 
 function renderRuta(){
@@ -1583,6 +1589,6 @@ all();show();
 window.APP={get S(){return S},all,show,toast,save};
 };
 </script>
-<script src="sync.js?v=1796444690"></script>
+<script src="sync.js?v=1796489154"></script>
 </body>
 </html>

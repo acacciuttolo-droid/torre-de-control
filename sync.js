@@ -231,7 +231,7 @@
   async function cargarTodo() {
     const rows = [];
     for (let from = 0; ; from += 1000) {
-      const { data, error } = await SB.from('docs').select('col,id,data').range(from, from + 999);
+      const { data, error } = await SB.from('docs').select('col,id,data').neq('col', 'gps').range(from, from + 999);
       if (error) throw error;
       rows.push(...data);
       if (data.length < 1000) break;
@@ -253,6 +253,7 @@
       meta: async obj => { const { data, error } = await SB.auth.updateUser({ data: obj }); if (error) throw error; Object.assign(ME.meta, (data.user && data.user.user_metadata) || obj); return true; },
       pass: async pw => { const { error } = await SB.auth.updateUser({ password: pw }); if (error) throw error; return true; },
       check: async pw => { const { error } = await SB.auth.signInWithPassword({ email: ME.email, password: pw }); return !error; },
+      gps: null,
       movs: async f => { const { data, error } = await SB.from('docs').select('data').eq('col', 'cmov').eq('data->>f', f); if (error) throw error; return data.map(r => r.data).sort((a, b) => (a.h || '') < (b.h || '') ? -1 : 1); }
     };
     let rows;
@@ -278,7 +279,12 @@
       if (v === 'usuarios') renderUsuarios();
     });
 
+    window.GPS = {
+      save: async (id, data) => { const { error } = await SB.from('docs').upsert({ col: 'gps', id, data }); if (error) throw error; },
+      get: async id => { const { data, error } = await SB.from('docs').select('data').eq('col', 'gps').eq('id', id).maybeSingle(); if (error) throw error; return data && data.data; }
+    };
     window.BOOT();
+    setTimeout(() => window.dispatchEvent(new Event('torre:listo')), 300);
     if (location.hash === '#usuarios') renderUsuarios();
     $('gate').classList.remove('on');
 

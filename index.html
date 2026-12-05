@@ -25,6 +25,10 @@
 .txtot{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.txtot span{background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:13px}
 .vfil{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr 1fr;gap:8px;margin-top:8px}@media(max-width:900px){.vfil{grid-template-columns:1fr 1fr}}.vfil label{font-size:12px;margin:0 0 2px}
 tr[data-vo]{cursor:pointer}tr[data-vo]:hover td{background:var(--soft)}.vdet td{background:var(--soft)}
+.cre{font-size:12px;color:var(--mut);white-space:nowrap}.cre b{color:var(--ink);font-weight:600}
+.cebox{margin-top:10px;padding:12px;border-radius:10px;border:1px solid var(--acc);background:var(--acc2)}.celine{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:8px;align-items:center;margin-top:8px}.celine .chk{grid-column:1/-1;margin:0}
+.gpsb{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:6px 12px;border-radius:99px;width:fit-content;margin-bottom:10px}.gpsb.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}.gpsb.bad{background:color-mix(in srgb,var(--coral) 13%,transparent);color:var(--coral)}.gpsb i{width:8px;height:8px;border-radius:50%;background:currentColor}
+#gpsMap{height:380px;border-radius:12px;margin-top:10px;background:var(--soft)}
 .ctag{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
@@ -320,7 +324,7 @@ tr.click{cursor:pointer}tr.click:hover td,tr.sel td{background:var(--soft)}
           <div class="dl full"><label for="tk-dir">Dirección</label><input id="tk-dir" placeholder="Calle, número, barrio, ciudad"></div>
           <div class="dl full"><label for="tk-maps">Ubicación de Google Maps <span class="meta">(pegá el link que manda el cliente)</span></label><input id="tk-maps" inputmode="url" placeholder="https://maps.app.goo.gl/…" autocomplete="off"></div>
           <div class="dl"><label for="tk-dlvf">Cómo se cobra el delivery</label><select id="tk-dlvf"><option value="Efectivo">Efectivo aparte</option><option value="Junto">Junto con el producto</option><option value="Gratis">Gratis (miércoles)</option></select></div>
-          <div class="dl" style="display:flex;align-items:end"><label class="chk"><input type="checkbox" id="tk-cobra" checked> El repartidor cobra el efectivo</label></div>
+          <div class="dl" style="display:flex;align-items:end"><label class="chk"><input type="checkbox" id="tk-cobra" checked> Contra entrega: paga al recibir (el repartidor cobra y confirma)</label></div>
         </div>
         <button class="cobrar" id="tkCobrar" data-cobrarpos="1">Cobrar</button>
       </div>
@@ -455,6 +459,10 @@ tr.click{cursor:pointer}tr.click:hover td,tr.sel td{background:var(--soft)}
       <p class="note">Vista del celular del repartidor: Salí, Cobrado, Foto, Entregado o No se pudo, en cada parada.</p>
       <div id="ruta"></div>
     </div>
+    <div class="panel adm"><div class="ph"><h2>Recorrido de los repartidores</h2><span class="meta" id="gpsSt"></span></div>
+      <p class="note">Por dónde anduvo cada repartidor y dónde marcó cada paso (salí, cobrado, entregado). El GPS registra mientras tienen el sistema abierto en el celular.</p>
+      <div class="f2"><div><label for="gp-r" style="margin-top:0">Repartidor</label><select id="gp-r"></select></div><div><label for="gp-f" style="margin-top:0">Día</label><input type="date" id="gp-f"></div></div>
+      <div class="acts"><button class="pri" data-gpsver="1">Ver recorrido</button></div><div id="gpsInfo"></div><div id="gpsMap" style="display:none"></div></div>
   </section>
 
   <section class="view" id="v-ordenes">
@@ -472,7 +480,7 @@ tr.click{cursor:pointer}tr.click:hover td,tr.sel td{background:var(--soft)}
       <div class="ph"><h2>Movimientos de equipos</h2></div>
       <p class="note">Tocá un movimiento para ver todo el detalle, asignar repartidor o cargar la guía.</p>
       <div class="seg" id="segOrd"></div>
-      <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Tipo</th><th>Equipo</th><th>Cliente / destino</th><th>Vendedora</th><th>Responsable</th><th>Límite</th><th>A cobrar</th><th>Estado</th></tr></thead><tbody id="tord"></tbody></table></div>
+      <div class="scroll"><table class="stack"><thead><tr><th># · creado</th><th>Tipo</th><th>Equipo</th><th>Cliente / destino</th><th>Vendedora</th><th>Responsable</th><th>Límite</th><th>A cobrar</th><th>Estado</th></tr></thead><tbody id="tord"></tbody></table></div>
     </div>
   </section>
 
@@ -658,10 +666,14 @@ const viaje=o=>['tecnico','garantia'].includes(o.tipo)&&abierta(o)&&!o.llevado&&
 const abierta=o=>['pendiente','en camino','reprogramar'].includes(o.est);
 const atrasada=o=>abierta(o)&&o.lim<d(0);
 const diasFuera=o=>{const l=o.log.find(x=>x.dt);return l?Math.round((new Date(d(0))-new Date(l.dt))/DAY):0};
-const prodCobra=o=>['Efectivo','Transferencia','POS'].includes(o.forma)?o.monto:0;
+const ceL=o=>o.cobro||o.ce||null;
+const prodCobra=o=>ceL(o)?ceL(o).reduce((a,l)=>a+l.m,0):['Efectivo','Transferencia','POS'].includes(o.forma)?o.monto:0;
 const dlvCobra=o=>o.dlvf==='Gratis'?0:o.dlv;
 const aCobrar=o=>prodCobra(o)+dlvCobra(o);
-const efectivo=o=>(o.forma==='Efectivo'?o.monto:0)+((o.dlvf==='Efectivo'||(o.dlvf==='Junto'&&o.forma==='Efectivo'))?dlvCobra(o):0);
+const efectivo=o=>{const L=ceL(o);if(L){const c=L.filter(l=>l.fo==='Efectivo').reduce((a,l)=>a+l.m,0);return c+((o.dlvf==='Efectivo'||(o.dlvf==='Junto'&&c))?dlvCobra(o):0)}return (o.forma==='Efectivo'?o.monto:0)+((o.dlvf==='Efectivo'||(o.dlvf==='Junto'&&o.forma==='Efectivo'))?dlvCobra(o):0)};
+const creTxt=o=>{const c=o.creado||(o.log&&o.log.find(l=>/^Creado/.test(l.t))?{f:o.log.find(l=>/^Creado/.test(l.t)).f,por:(o.log.find(l=>/^Creado/.test(l.t)).t.match(/Creado por ([^·]+)/)||[])[1]}:null);return c?`<span class="cre">🕒 Creado <b>${esc(c.f)}</b>${c.por?' por '+esc(String(c.por).trim()):''}</span>`:''};
+const llA=ll=>ll?` <a href="https://maps.google.com/?q=${ll[0]},${ll[1]}" target="_blank" rel="noopener" title="Dónde estaba">📍</a>`:'';
+const logLi=l=>`<li>${esc(l.t)}<small>${esc(l.f)}${llA(l.ll)}</small></li>`;
 const COM={'Tienda Naranja':.103,'Conti Market':.088,'Pagopar':.066};
 const PAGOS=['Efectivo','T. Crédito','T. Débito','Transf. Continental','Transf. Ueno','Bancard','Dinelco','PIK','Tienda Naranja','Conti Market','Pira Pire','Paraguayo Japonesa','USDT','Cheque','Gift card','Canje'];
 const KEYS={a:'Efectivo',s:'T. Crédito',d:'T. Débito',f:'Cheque'};
@@ -727,7 +739,7 @@ function saveEdit(){const [t,o]=edObj(ui.ed);if(!o)return;const g=id=>document.g
   g('edM').classList.remove('on');ui.ed=null;save();all();toast('Cambios guardados'+(stCh?' (stock ajustado)':''))}
 function addHist(imei,t){const e=eqOf(imei);if(e)e.hist.push({f:ahora(),t})}
 function cobroTxt(o){const a=aCobrar(o);if(!a)return FINANC.includes(o.forma)?esc(o.forma):o.forma==='Ya pagado'?'Ya pagado':'—';
-  const p=prodCobra(o),dl=dlvCobra(o);return `<span class="money">${gs(a)}</span><div class="meta">${p?'Producto '+gs(p)+' ('+esc(o.forma)+')':''}${p&&dl?' + ':''}${dl?'Delivery '+gs(dl):''}</div>`}
+  const p=prodCobra(o),dl=dlvCobra(o),L=ceL(o);return `<span class="money">${gs(a)}</span><div class="meta">${L?L.map(l=>esc(fl(l.fo))+' '+gs(l.m)).join(' + ')+(o.cob?'':' · <b>contra entrega</b>'):p?'Producto '+gs(p)+' ('+esc(o.forma)+')':''}${p&&dl?' + ':''}${dl?'Delivery '+gs(dl)+(o.dlvf==='Junto'?' (junto)':' (efectivo)'):''}</div>`}
 const pcEq=e=>e.est==='En revisión'?'red':e.est==='Disponible'?'grn':e.est==='Reservado'?'blu':FUERA.includes(e.est)?'amb':'';
 
 function alarmas(){
@@ -758,7 +770,7 @@ function kpis(){
 function renderPend(){
   const a=alarmas();
   document.getElementById('alarmas').innerHTML=a.length?a.map(x=>`<div class="item ${x.lvl==='red'?'alarm':'wait'}"><div class="row"><strong>#${x.o.id} · ${esc(TIPOS[x.o.tipo])}</strong><span class="pill ${x.lvl}">${esc(x.t)}</span></div>
-  <div>${esc(oName(x.o))} → ${esc(x.o.cli)}</div><div class="meta">Responsable: ${esc(x.o.resp)}${x.o.vend?' · Vendedora: '+esc(x.o.vend):''}${x.o.notas?' · '+esc(x.o.notas):''}</div>
+  <div>${esc(oName(x.o))} → ${esc(x.o.cli)}</div><div class="meta">Responsable: ${esc(x.o.resp)}${x.o.vend?' · Vendedora: '+esc(x.o.vend):''}${x.o.notas?' · '+esc(x.o.notas):''}</div><div>${creTxt(x.o)}</div>
   ${x.btn==='asig'?`<div class="acts"><button class="sm pri" data-go="delivery" data-r="Por asignar">Asignar repartidor</button></div>`:''}
   ${x.btn==='volvio'?`<div class="acts"><button class="pri" data-volvio="${x.o.id}">Volvió a la tienda</button></div>`:''}
   ${x.btn==='reprog'?`<div class="acts"><button class="pri" data-reprog="${x.o.id}">Reprogramar para mañana</button>${x.o.vuelta?'':`<button data-cancel="${x.o.id}">Cancelar</button>`}</div>`:''}</div>`).join(''):'<p class="empty">Sin alarmas. Todo en orden.</p>';
@@ -767,12 +779,12 @@ function renderPend(){
    <div class="meta">Movimiento #${o.id} · ${esc(o.cli)} · ${esc(o.motivo||'')}</div><div class="acts"><button class="pri" data-recibido="${o.id}">Recibido en tienda</button></div></div>`).join(''):'<p class="empty">Ningún equipo en camino de vuelta.</p>';
   const r=S.ord.filter(o=>o.cob&&!o.rend&&efectivo(o)>0);
   document.getElementById('rendir').innerHTML=r.length?r.map(o=>{const v=o.venta&&S.ven.find(x=>x.id===o.venta),cl=o.log.slice().reverse().find(l=>/^Cobrado/.test(l.t)),op=ui.rdOpen===o.id;return `<div class="item" data-rendo="${o.id}" style="cursor:pointer"><div class="row"><strong>${esc(o.resp)} · ${esc(o.cli)}</strong><span class="money">${gs(efectivo(o))}</span></div>
-  <div class="meta">#${o.id}${v?' · Venta V-'+v.id:''}${cl?' · cobrado '+esc(cl.f):''} · <u>${op?'ocultar detalle':'ver detalle'}</u></div>
+  <div class="meta">#${o.id}${v?' · Venta V-'+v.id:''}${cl?' · cobrado '+esc(cl.f):''} · ${creTxt(o)} · <u>${op?'ocultar detalle':'ver detalle'}</u></div>
   ${op?`<div class="specs" style="margin-top:8px"><div><span>Cliente</span><b>${esc(o.cli)}</b></div><div><span>Teléfono</span><b>${esc(o.tel||'—')}</b></div><div><span>Repartidor</span><b>${esc(o.resp)}</b></div><div><span>Tipo</span><b>${esc(TIPOS[o.tipo])}</b></div>
    <div style="grid-column:1/-1"><span>Qué llevó</span><b>${esc(v?v.mod:oName(o))}</b></div>${v?`<div><span>Total de la venta</span><b class="money">${gs(v.precio)}</b></div><div><span>Formas de pago</span><b>${esc(formasTxt(v))}</b></div><div><span>Vendedora</span><b>${esc(v.vend||'—')}</b></div><div><span>Factura</span><b>${esc(v.fact||'sin número')}</b></div>`:''}
    <div><span>Efectivo a rendir</span><b class="money">${gs(efectivo(o))}</b></div><div><span>Delivery</span><b>${o.dlv?gs(o.dlv)+' · '+esc(o.dlvf):'—'}</b></div><div style="grid-column:1/-1"><span>Dirección</span><b>${esc(o.dir||'—')}</b></div></div>
    <div class="row" style="justify-content:flex-start;gap:8px;margin-top:6px">${mapsBtns(o)}${wa(o.tel)?`<a class="btn sm" href="${wa(o.tel)}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div>
-   <ul class="hist">${o.log.map(l=>`<li>${esc(l.t)}<small>${esc(l.f)}</small></li>`).join('')}</ul>`:''}
+   <ul class="hist">${o.log.map(logLi).join('')}</ul>`:''}
   <div class="acts"><button class="pri" data-rend="${o.id}">Rendido en caja</button></div></div>`}).join(''):'<p class="empty">Nada pendiente de rendir.</p>';
   const da=deudasAlerta();
   document.getElementById('pPag').innerHTML=da.length?da.map(c=>{const n=diasA(c.vence);return `<div class="item ${n<0?'alarm':'wait'}"><div class="row"><strong>${esc(c.prov)}</strong><span class="money">${usd(saldoC(c))}</span></div>
@@ -887,6 +899,50 @@ function renderCaja(){
 const llTry={};
 function resolverMaps(L){if(!window.MAPS_LL)return;for(const o of L){if(!o.maps||o.ll||llTry[o.id]||coordsOf(o))continue;llTry[o.id]=1;window.MAPS_LL(o.maps).then(ll=>{if(ll){o.ll=ll;save();all()}}).catch(()=>{})}}
 
+
+
+/* ================= COBRO CONTRA ENTREGA ================= */
+const CEFO=['Efectivo','Transf. Continental','Transf. Ueno','T. Débito','T. Crédito','Bancard','Dinelco','PIK'];
+function cobBox(o){return `<div class="cebox"><b>Cobrar a ${esc(o.cli)}</b><p class="meta" style="margin:2px 0 0">Si el cliente cambia la forma de pago, cambiala acá. Las transferencias y tarjetas se confirman antes de entregar.</p>
+  ${o.ce.map((l,i)=>`<div class="celine"><div><b class="money">${gs(l.m)}</b></div><select id="ce-fo-${i}" aria-label="Forma de pago">${[...new Set([l.fo,...CEFO])].map(f=>`<option value="${esc(f)}" ${f===l.fo?'selected':''}>${esc(fl(f))}</option>`).join('')}</select>
+  <label class="chk"><input type="checkbox" id="ce-ok-${i}"> Confirmé que la transferencia llegó / la tarjeta fue aprobada <span class="meta">(no hace falta si es efectivo)</span></label></div>`).join('')}
+  ${dlvCobra(o)?`<div class="meta" style="margin-top:8px">+ Delivery ${gs(dlvCobra(o))} ${o.dlvf==='Junto'?'(junto con el producto)':'(en efectivo aparte)'}</div>`:''}
+  <div class="acts"><button class="pri" data-cobok="${o.id}">Confirmar cobro ${gs(aCobrar(o))}</button><button data-cobrar="${o.id}">Cancelar</button></div></div>`}
+
+/* ================= GPS DEL DELIVERY ================= */
+const GPSX={on:false,err:'',last:null,doc:null,dirty:false,wid:null};
+const gpsNow=()=>GPSX.last&&Date.now()/1000-GPSX.last[2]<600?[GPSX.last[0],GPSX.last[1]]:undefined;
+function gpsBadge(){if(!esDelivery())return '';if(GPSX.err)return `<div class="panel" style="border-color:var(--coral)"><div class="gpsb bad"><i></i>GPS apagado</div><p>Para usar la hoja de ruta tenés que activar la ubicación. ${esc(GPSX.err)}</p><div class="acts"><button class="pri" data-gpson="1">Activar GPS</button></div><p class="meta">Si no aparece el aviso: en el celular entrá a Ajustes → Privacidad/Ubicación → navegador → "Permitir" y recargá la página.</p></div>`;
+  return `<div class="gpsb ${GPSX.last?'ok':''}"><i></i>${GPSX.last?'GPS activo · última señal '+new Date(GPSX.last[2]*1000).toTimeString().slice(0,5):'Buscando señal GPS…'}</div>`}
+function gpsStart(){if(!esDelivery()||!navigator.geolocation){if(esDelivery()){GPSX.err='Este navegador no tiene GPS.';renderRuta()}return}
+  if(GPSX.wid!=null)navigator.geolocation.clearWatch(GPSX.wid);GPSX.err='';
+  const id=window.ME.nombre+'|'+d(0);
+  if(!GPSX.doc||GPSX.doc.f!==d(0)){GPSX.doc={resp:window.ME.nombre,f:d(0),pts:[]};if(window.GPS)window.GPS.get(id).then(x=>{if(x&&x.pts){GPSX.doc.pts=[...x.pts,...GPSX.doc.pts]}}).catch(()=>{})}
+  GPSX.wid=navigator.geolocation.watchPosition(p=>{const c=p.coords,pt=[+c.latitude.toFixed(6),+c.longitude.toFixed(6),Math.round(p.timestamp/1000),Math.round(c.accuracy)];const had=!!GPSX.last,errd=GPSX.err;GPSX.err='';
+    const L=GPSX.doc.pts[GPSX.doc.pts.length-1];if(!L||distKm(L,pt)/1.3>0.04||pt[2]-L[2]>120){if(pt[3]<150){GPSX.doc.pts.push(pt);GPSX.dirty=true}}GPSX.last=pt;if(!had||errd)renderRuta()},
+   e=>{GPSX.err=e.code===1?'Le negaste el permiso de ubicación al navegador.':'No se pudo obtener la ubicación ('+e.message+').';renderRuta()},{enableHighAccuracy:true,maximumAge:15000,timeout:45000})}
+function gpsFlush(){if(!GPSX.dirty||!window.GPS||!GPSX.doc)return;GPSX.dirty=false;window.GPS.save(GPSX.doc.resp+'|'+GPSX.doc.f,GPSX.doc).catch(()=>{GPSX.dirty=true})}
+setInterval(gpsFlush,60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')gpsFlush();else if(esDelivery()&&GPSX.wid==null)gpsStart()});
+window.addEventListener('torre:listo',()=>{if(esDelivery())gpsStart()});
+function gpsPanel(){const r=document.getElementById('gp-r');if(!r||r.options.length)return;r.innerHTML=REPARTO.map(x=>`<option>${esc(x)}</option>`).join('');document.getElementById('gp-f').value=d(0);document.getElementById('gp-f').max=d(0)}
+let LEAF=null;function leaflet(){if(window.L)return Promise.resolve(window.L);if(LEAF)return LEAF;LEAF=new Promise((ok,ko)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(c);const s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';s.onload=()=>ok(window.L);s.onerror=ko;document.head.appendChild(s)});return LEAF}
+let GMAP=null;
+async function gpsVer(){const r=document.getElementById('gp-r').value,f=document.getElementById('gp-f').value||d(0),info=document.getElementById('gpsInfo'),box=document.getElementById('gpsMap');
+  info.innerHTML='<p class="meta">Cargando…</p>';let doc=null;try{doc=window.GPS?await window.GPS.get(r+'|'+f):null}catch(e){info.innerHTML='<p class="empty">No se pudo leer el GPS: '+esc(e.message||e)+'</p>';return}
+  const pts=(doc&&doc.pts||[]).filter(p=>p[3]<150),dd=fmt(f);
+  const ev=S.ord.flatMap(o=>(o.log||[]).filter(l=>l.ll&&l.f.startsWith(dd)&&(o.resp===r||new RegExp(r).test(l.t))).map(l=>({o,l})));
+  if(!pts.length&&!ev.length){info.innerHTML=`<p class="empty">Sin datos de GPS de ${esc(r)} ese día. El repartidor tiene que entrar al sistema desde su celular con la ubicación activada.</p>`;box.style.display='none';return}
+  let km=0;for(let i=1;i<pts.length;i++)km+=distKm(pts[i-1],pts[i])/1.3;
+  const hh=t=>new Date(t*1000).toTimeString().slice(0,5),ent=S.ord.filter(o=>o.resp===r&&(o.log||[]).some(l=>l.f.startsWith(dd)&&/^Entregado|^Documentos firmados|^Equipo retirado/.test(l.t))).length;
+  info.innerHTML=`<div class="txtot"><span>Recorrido ≈ <b>${kmTxt(km)} km</b></span>${pts.length?`<span>Primera señal <b>${hh(pts[0][2])}</b></span><span>Última señal <b>${hh(pts[pts.length-1][2])}</b></span>`:''}<span>Entregas ese día <b>${ent}</b></span><span>Pasos marcados <b>${ev.length}</b></span></div>`;
+  box.style.display='block';let Lf;try{Lf=await leaflet()}catch(e){box.innerHTML='<p class="empty">No se pudo cargar el mapa.</p>';return}
+  if(GMAP){GMAP.remove();GMAP=null}GMAP=Lf.map(box);Lf.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(GMAP);
+  const ll=pts.map(p=>[p[0],p[1]]),b=[TIENDA,...ll,...ev.map(x=>x.l.ll)];
+  if(ll.length)Lf.polyline(ll,{color:'#1f4bff',weight:4,opacity:.8}).addTo(GMAP);
+  Lf.circleMarker(TIENDA,{radius:8,color:'#0b0c10',fillOpacity:1}).bindPopup('Tío Iphonero').addTo(GMAP);
+  if(ll.length){Lf.circleMarker(ll[ll.length-1],{radius:7,color:'#1f4bff',fillOpacity:1}).bindPopup('Última señal '+hh(pts[pts.length-1][2])).addTo(GMAP)}
+  ev.forEach(({o,l})=>Lf.circleMarker(l.ll,{radius:7,color:/^Entregado|firmados|retirado/.test(l.t)?'#0a7a55':/No se pudo/.test(l.t)?'#e5483a':'#a86400',fillOpacity:.9}).bindPopup(`#${o.id} ${esc(o.cli)}<br>${esc(l.t)}<br>${esc(l.f)}`).addTo(GMAP));
+  GMAP.fitBounds(b,{padding:[30,30],maxZoom:16});setTimeout(()=>GMAP.invalidateSize(),100)}
 
 /* ================= TRANSACCIONES DE CAJA ================= */
 const TXC={};
@@ -1100,7 +1156,7 @@ function renderRuta(){
   const dirs=st.filter(o=>['pendiente','en camino'].includes(o.est)).map(mapsPt).filter(Boolean);
   const origin=TIENDA.join(',');
   const url=uno&&dirs.length?'https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+encodeURIComponent(origin)+'&destination='+encodeURIComponent(dirs[dirs.length-1])+(dirs.length>1?'&waypoints='+encodeURIComponent(dirs.slice(0,-1).join('|')):''):'';
-  document.getElementById('ruta').innerHTML=(url?`<div class="acts" style="margin:0 0 14px"><a class="btn pri" href="${url}" target="_blank" rel="noopener">Abrir ruta en Google Maps · ${dirs.length} paradas</a>${ui.kmN>1?`<button class="sm ${ui.near?'pri':''}" data-near="1">${ui.near?'✓ Ordenado por cercanía':'Ordenar por cercanía'}</button>`:''}${ui.kmTot?`<span class="kmtag">≈ ${kmTxt(ui.kmTot)} km de recorrido</span>`:''}</div>`:'')+
+  document.getElementById('ruta').innerHTML=gpsBadge()+(url?`<div class="acts" style="margin:0 0 14px"><a class="btn pri" href="${url}" target="_blank" rel="noopener">Abrir ruta en Google Maps · ${dirs.length} paradas</a>${ui.kmN>1?`<button class="sm ${ui.near?'pri':''}" data-near="1">${ui.near?'✓ Ordenado por cercanía':'Ordenar por cercanía'}</button>`:''}${ui.kmTot?`<span class="kmtag">≈ ${kmTxt(ui.kmTot)} km de recorrido</span>`:''}</div>`:'')+
   (st.length?st.map((o,i)=>{const done=!abierta(o),fail=o.est==='reprogramar'||o.est==='cancelada',[el,ec]=EST_O[o.est];return `<div class="item stop"><div class="num ${fail?'fail':done?'done':''}">${fail?'!':done?'✓':i+1}</div><div>
    <div class="row"><strong>${esc(o.cli)}</strong><span class="pill ${ec}">${el}</span></div>
    <div class="meta">${esc(TIPOS[o.tipo])} · ${esc(oName(o))}${o.lim>d(0)?' · para el '+fmt(o.lim):''}</div>
@@ -1110,12 +1166,14 @@ function renderRuta(){
    ${o.maps||o.dir?`<div class="row" style="justify-content:flex-start;gap:8px;margin-top:6px;flex-wrap:wrap">${coordsOf(o)?`<span class="kmtag">≈ ${kmTxt(distKm(TIENDA,coordsOf(o)))} km del local</span>`:''}${mapsBtns(o)}</div>${abierta(o)?miniMap(o):''}${o.maps&&!coordsOf(o)?'<div class="meta">Este link no trae coordenadas: el mapa usa la dirección escrita.</div>':''}`:''}
    ${o.notas?`<div style="margin-top:4px;font-size:14px">${esc(o.notas)}</div>`:''}
    <div style="margin-top:6px">A cobrar: ${cobroTxt(o)} ${o.cob?'<span class="pill grn">cobrado</span>':''}</div>
-   ${o.log.length?`<ul class="hist">${o.log.map(l=>`<li>${esc(l.t)}<small>${esc(l.f)}</small></li>`).join('')}</ul>`:''}
+   ${ui.cobO===o.id&&!o.cob?cobBox(o):''}
+   <div style="margin-top:4px">${creTxt(o)}</div>
+   ${o.log.length?`<ul class="hist">${o.log.map(logLi).join('')}</ul>`:''}
    ${o.foto?`<img class="thumb" src="${o.foto}" alt="Foto del movimiento ${o.id}">`:''}
    ${viaje(o)&&o.resp!==PA?`<div class="acts"><button class="pri" data-llevado="${o.id}">Entregado ${o.transp?'en '+esc(o.transp):'a '+esc(o.cli)}</button></div>`:''}
    ${['pendiente','en camino'].includes(o.est)&&!['tecnico','garantia'].includes(o.tipo)&&!(esDelivery()&&o.resp===PA)?`<div class="acts">
      ${o.est==='pendiente'?`<button data-salir="${o.id}">Salí</button>`:''}
-     ${aCobrar(o)&&!o.cob?`<button data-cobrar="${o.id}">Cobrado ${gs(aCobrar(o))}</button>`:''}
+     ${aCobrar(o)&&!o.cob?`<button class="${o.ce?'pri':''}" data-cobrar="${o.id}">${o.ce?'Cobrar '+gs(aCobrar(o)):'Cobrado '+gs(aCobrar(o))}</button>`:''}
      <label class="btn" style="margin:0">Foto<input type="file" accept="image/*" capture="environment" data-foto="${o.id}" hidden></label>
      ${wa(o.tel)?`<a class="btn" href="${waDlv(o)}" target="_blank" rel="noopener">WhatsApp al cliente</a>`:''}
      <button class="pri" data-entregar="${o.id}">${o.tipo==='firma'?'Firmado':o.tipo==='canje'?'Retirado':'Entregado'}</button>
@@ -1129,11 +1187,11 @@ function renderOrd(){
   const f=ui.ordF,F={abiertas:abierta,todas:()=>true,cerradas:o=>!abierta(o)};
   seg('segOrd',[['abiertas','Abiertos',S.ord.filter(abierta).length],['cerradas','Cerrados',S.ord.filter(o=>!abierta(o)).length],['todas','Todos',S.ord.length]],f,'ordF');
   const L=S.ord.filter(F[f]).sort((a,b)=>a.lim<b.lim?-1:a.lim>b.lim?1:a.id-b.id);
-  document.getElementById('tord').innerHTML=L.map(o=>{const [el,ec]=EST_O[o.est],op=ui.oOpen===o.id,v=o.venta&&S.ven.find(x=>x.id===o.venta);return `<tr class="click ${op?'sel':''}" data-ordo="${o.id}"><td>${o.id}</td><td>${esc(TIPOS[o.tipo])}</td><td>${esc(oName(o))}</td><td>${esc(o.cli)}</td><td>${esc(o.vend||'—')}</td><td>${o.resp===PA?'<span class="pill red">Por asignar</span>':esc(o.resp)}</td><td style="white-space:nowrap">${fmt(o.lim)}${atrasada(o)?' <span class="pill red">atrasado</span>':''}</td><td>${cobroTxt(o)}${o.cob?(efectivo(o)&&!o.rend?' <span class="pill amb">sin rendir</span>':' <span class="pill grn">cobrado</span>'):''}</td><td><span class="pill ${ec}">${el}</span></td></tr>`+(op?`<tr><td colspan="9"><div class="falla" style="margin:0">
+  document.getElementById('tord').innerHTML=L.map(o=>{const [el,ec]=EST_O[o.est],op=ui.oOpen===o.id,v=o.venta&&S.ven.find(x=>x.id===o.venta);return `<tr class="click ${op?'sel':''}" data-ordo="${o.id}"><td>${o.id}<div class="cre">${esc((o.creado&&o.creado.f)||(o.log[0]&&o.log[0].f)||'')}</div></td><td>${esc(TIPOS[o.tipo])}</td><td>${esc(oName(o))}</td><td>${esc(o.cli)}</td><td>${esc(o.vend||'—')}</td><td>${o.resp===PA?'<span class="pill red">Por asignar</span>':esc(o.resp)}</td><td style="white-space:nowrap">${fmt(o.lim)}${atrasada(o)?' <span class="pill red">atrasado</span>':''}</td><td>${cobroTxt(o)}${o.cob?(efectivo(o)&&!o.rend?' <span class="pill amb">sin rendir</span>':' <span class="pill grn">cobrado</span>'):''}</td><td><span class="pill ${ec}">${el}</span></td></tr>`+(op?`<tr><td colspan="9"><div class="falla" style="margin:0">
      <div class="specs"><div><span>Tipo</span><b>${esc(TIPOS[o.tipo])}</b></div><div><span>Equipo</span><b>${esc(oName(o))}</b></div><div><span>Cliente / destino</span><b>${esc(o.cli)}</b></div><div><span>Teléfono</span><b>${esc(o.tel||'—')}</b></div><div style="grid-column:1/-1"><span>Dirección</span><b>${esc(o.dir||'—')}</b></div>${v?`<div style="grid-column:1/-1"><span>Venta V-${v.id}</span><b>${esc(v.mod)} · ${gs(v.precio)} · ${esc(formasTxt(v))}</b></div>`:''}<div><span>A cobrar</span><b>${cobroTxt(o)}</b></div><div><span>Delivery</span><b>${o.dlv?gs(o.dlv)+' · '+esc(o.dlvf):'—'}</b></div>${o.notas?`<div style="grid-column:1/-1"><span>Notas</span><b>${esc(o.notas)}</b></div>`:''}</div>
      <div class="row" style="justify-content:flex-start;gap:8px;margin-top:8px;flex-wrap:wrap">${abierta(o)&&!esDelivery()?`<label class="meta" for="ra-${o.id}">Responsable</label><select id="ra-${o.id}" class="sm" style="width:auto;min-height:34px" data-reasig="${o.id}"><option value="">${o.resp===PA?'Asignar a…':'Cambiar a…'}</option>${[...REPARTO,'Juan (técnico)',PA].filter(r=>r!==o.resp).map(r=>`<option>${esc(r)}</option>`).join('')}</select>`:''}${mapsBtns(o)}${['tecnico','garantia'].includes(o.tipo)&&waResumen(o)?`<a class="btn sm pri" href="${waResumen(o)}" target="_blank" rel="noopener" data-waenv="${o.id}">Mandar resumen por WhatsApp</a>`:wa(o.tel)?`<a class="btn sm" href="${wa(o.tel)}" target="_blank" rel="noopener">WhatsApp</a>`:''}${['tecnico','garantia'].includes(o.tipo)&&!wa(o.tel)?'<span class="meta">Cargá el teléfono del proveedor para mandar el resumen por WhatsApp</span>':''}</div>
      ${['tecnico','garantia'].includes(o.tipo)?`<div class="f2" style="margin-top:8px"><div><label for="ot-${o.id}" style="margin-top:0">Transportadora</label><select id="ot-${o.id}"><option value="">No, va directo</option>${[...new Set([...TRANSP,o.transp].filter(Boolean))].map(t=>`<option ${t===o.transp?'selected':''}>${esc(t)}</option>`).join('')}</select></div><div><label for="og-${o.id}" style="margin-top:0">N.º de guía</label><input id="og-${o.id}" value="${esc(o.guia||'')}"></div></div><div class="acts"><button class="sm" data-guiaok="${o.id}">Guardar transportadora y guía</button>${abierta(o)&&!o.llevado?`<button class="sm" data-llevado="${o.id}">Marcar: ya se entregó${o.transp?' en la transportadora':''}</button>`:''}${abierta(o)?`<button class="pri sm" data-volvio="${o.id}">Volvió a la tienda</button>`:''}</div>`:''}
-     <h3 style="font-size:14px;margin-top:10px">Registro</h3><ul class="hist">${o.log.slice().reverse().map(l=>`<li>${esc(l.t)}<small>${esc(l.f)}</small></li>`).join('')||'<li>Sin movimientos.</li>'}</ul></div></td></tr>`:'')}).join('')||'<tr><td colspan="9">Nada para mostrar.</td></tr>';
+     <h3 style="font-size:14px;margin-top:10px">Registro</h3><div>${creTxt(o)}</div><ul class="hist">${o.log.slice().reverse().map(logLi).join('')||'<li>Sin movimientos.</li>'}</ul></div></td></tr>`:'')}).join('')||'<tr><td colspan="9">Nada para mostrar.</td></tr>';
   {const L=conts();document.getElementById('clist2').innerHTML=L.map((c,k)=>ui.cEd===k?`<div class="item"><div class="f2"><div><label for="ce-nom" style="margin-top:0">Nombre</label><input id="ce-nom" value="${esc(c.nom)}"></div><div><label for="ce-tipo" style="margin-top:0">Es</label><select id="ce-tipo"><option value="proveedor" ${c.tipo==='proveedor'?'selected':''}>Proveedor</option><option value="tecnico" ${c.tipo==='tecnico'?'selected':''}>Técnico</option></select></div><div><label for="ce-tel">WhatsApp / teléfono</label><input id="ce-tel" inputmode="tel" value="${esc(c.tel)}" placeholder="0981 000 000"></div><div><label for="ce-transp">Transportadora habitual</label><select id="ce-transp"><option value="">Ninguna (va directo)</option>${[...new Set([...TRANSP,c.transp].filter(Boolean))].map(t=>`<option ${t===c.transp?'selected':''}>${esc(t)}</option>`).join('')}</select></div><div class="full"><label for="ce-dir">Dirección</label><input id="ce-dir" value="${esc(c.dir)}"></div><div class="full"><label for="ce-maps">Link de Google Maps</label><input id="ce-maps" value="${esc(c.maps)}"></div></div><div class="acts"><button class="pri sm" data-cok="${k}">Guardar</button><button class="sm" data-cno="1">Volver</button><button class="sm warn" data-cdel="${k}">Quitar</button></div></div>`:
     `<div class="rrow"><div><strong>${esc(c.nom)}</strong><span class="pill" style="margin-left:6px">${c.tipo==='tecnico'?'Técnico':'Proveedor'}</span><div class="meta">${esc(c.tel||'sin teléfono')}${c.transp?' · '+esc(c.transp):''}${c.dir?' · '+esc(c.dir):''}</div></div><button class="sm" data-ced="${k}">Editar</button></div>`).join('')}
   const GP=S.ord.filter(o=>['tecnico','garantia'].includes(o.tipo)&&abierta(o)).sort((a,b)=>(a.log[0]?.f||'')<(b.log[0]?.f||'')?-1:1),dias=o=>{const sl=o.log.find(l=>l.dt);return sl?diasD(sl.dt):null};
@@ -1268,7 +1326,8 @@ function finalizeVenta(){
   const otRsC=osts.flatMap(i=>S.rsal.filter(x=>x.ot===i.ot&&x.est==='fuera')),cR=reps.reduce((s,r)=>s+r.cosGs,0)+otRsC.reduce((a,x)=>a+aC(S.rs.find(r=>r.id===x.rid)||{}),0);
   const ven={id:NEXT('venta'),f:d(0),h:hhmm(),imei,imeis:eqs.map(x=>x.imei),mod:desc,cond:e?e.cond:reps.length||osts.length?'Servicio técnico':accs.length?'Accesorio':'Servicio',costoGs:eqs.reduce((s,x)=>s+eqC(x.e),0)+accs.reduce((s,a)=>s+a.cosGs*a.cant,0)+cR,costo:usdOf(eqs.reduce((s,x)=>s+eqC(x.e),0)+accs.reduce((s,a)=>s+a.cosGs*a.cant,0)+cR),reps:reps.map(r=>({rid:r.rid,sal:r.sal||null,nom:r.nom,pre:r.pre,cosGs:r.cosGs})),cli,ci:v('tk-ci'),tel:v('tk-tel'),vend:v('tk-vend'),precio:tot,pagos:pagos.map(p=>({fo:p.fo,m:p.m})),forma:pagos.length>1?'Combinado':pagos[0].fo,accs,fact:v('tk-fact'),items:TK.it.map(i=>({nom:i.nom,cant:i.cant||1,pre:i.pre,imei:i.imei||''})),ots:osts.map(i=>i.ot),ent:del?'delivery':'tienda',desemb:!fin,vuelto:TK.vuelto||0};
   S.ven.push(ven);
-  for(const p of pagos){if(p.fo==='Canje'||FINANC.includes(p.fo))continue;if(cobra&&p.fo==='Efectivo')continue;addMov('in','Venta V-'+ven.id+' · '+cli+(pagos.length>1?' (parte)':''),p.fo,p.m)}
+  const ce=cobra?pagos.filter(p=>p.fo!=='Canje'&&!FINANC.includes(p.fo)).map(p=>({fo:p.fo,m:p.m})):[];if(ce.length)ven.ce=true;
+  for(const p of pagos){if(p.fo==='Canje'||FINANC.includes(p.fo))continue;if(cobra)continue;addMov('in','Venta V-'+ven.id+' · '+cli+(pagos.length>1?' (parte)':''),p.fo,p.m)}
   for(const a of accs)S.acc.find(x=>x.id===a.id).st-=a.cant;
   for(const i of osts){const o=(S.sto||[]).find(x=>x.id===i.ot);if(!o)continue;(o.pagos=o.pagos||[]).push({ven:ven.id,m:i.pre,f:d(0),fo:ven.forma});otLog(o,'Cobrado '+gs(i.pre)+' en V-'+ven.id+' ('+formasTxt(ven)+')');
     for(const x of S.rsal.filter(x=>x.ot===o.id&&x.est==='fuera')){const r=S.rs.find(y=>y.id===x.rid);x.est='cobrado';x.cob={f:d(0),m:0,fo:ven.forma,ven:ven.id,cos:aC(r||{}),ot:o.id}}}
@@ -1276,8 +1335,8 @@ function finalizeVenta(){
     if(x){x.est='cobrado';x.cob={f:d(0),m:i.pre,fo:ven.forma,fact:ven.fact,ven:ven.id,cos:i.cosGs}}if(r)(r.log=r.log||[]).push({f:ahora(),t:'Vendido en V-'+ven.id+' a '+cli+' · '+gs(i.pre)+(i.sal?' (lo había sacado '+(x?x.tec:'')+')':' (venta directa)')})}
   for(const p of pagos.filter(p=>p.fo==='Canje')){const c=p.c;S.eq.push({imei:c.imei,mod:c.mod,gb:num(c.gb)||'',col:c.col||'—',cond:c.cond,bat:num(c.bat)||0,prov:'Canje · '+cli,costo:usdOf(p.m),costoGs:p.m,precio:0,gar:GAR[c.cond]||4,ing:d(0),est:'En revisión',det:c.det,hist:[{f:ahora(),t:'Recibido en canje de '+cli+' por '+gs(p.m)+' en la venta V-'+ven.id+(c.det?' · '+c.det:'')}]})}
   for(const x of eqs)addHist(x.imei,'Venta V-'+ven.id+' a '+cli+' ('+ven.vend+') · '+formasTxt(ven)+' · '+gs(x.pre)+(ven.fact?' · factura '+ven.fact:''));
-  if(del){const ef=cobra?pagos.filter(p=>p.fo==='Efectivo').reduce((s,p)=>s+p.m,0):0,finN=pagos.find(p=>FINANC.includes(p.fo));
-    const o={id:NEXT('orden'),venta:ven.id,tipo:fin?'firma':'venta',imei,desc:eqs.length===1&&!accs.length?'':desc,cli,tel:ven.tel,dir:v('tk-dir'),maps:v('tk-maps'),vend:ven.vend,monto:ef,forma:ef?'Efectivo':fin?finN.fo:'Ya pagado',dlv:num(v('tk-dlv')),dlvf:v('tk-dlvf'),resp:v('tk-resp'),lim:d(0),est:'pendiente',cob:false,rend:false,notas:[fin?'Llevar documentos de '+finN.fo+' para firmar':'',accs.length&&eqs.length?'Llevar: '+accs.map(a=>a.cant+' '+a.nom).join(', '):''].filter(Boolean).join(' · '),log:[]};
+  if(del){const ef=ce.reduce((s,p)=>s+p.m,0),finN=pagos.find(p=>FINANC.includes(p.fo));
+    const o={id:NEXT('orden'),venta:ven.id,tipo:fin?'firma':'venta',imei,desc:eqs.length===1&&!accs.length?'':desc,cli,tel:ven.tel,dir:v('tk-dir'),maps:v('tk-maps'),vend:ven.vend,monto:ef,forma:ef?(ce.length===1?ce[0].fo:'Contra entrega'):fin?finN.fo:'Ya pagado',ce:ce.length?ce:undefined,creado:{f:ahora(),por:quien()},dlv:num(v('tk-dlv')),dlvf:v('tk-dlvf'),resp:v('tk-resp'),lim:d(0),est:'pendiente',cob:false,rend:false,notas:[fin?'Llevar documentos de '+finN.fo+' para firmar':'',accs.length&&eqs.length?'Llevar: '+accs.map(a=>a.cant+' '+a.nom).join(', '):''].filter(Boolean).join(' · '),log:[]};
     S.ord.push(o);for(const x of eqs){x.e.est='Reservado';x.e.res=cli;addHist(x.imei,'Delivery #'+o.id+' · '+o.resp)}
   }else for(const x of eqs){x.e.est='Vendido';delete x.e.res;addHist(x.imei,'Retirado en tienda por el cliente')}
   const vu=TK.vuelto;document.getElementById('payM').classList.remove('on');document.getElementById('pq2').value='';save();renderVentaForm();all();
@@ -1305,7 +1364,7 @@ function show(){const v=(location.hash||'#pendientes').slice(1);const ok=TITLES[
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));
   document.getElementById('vt').textContent=TITLES[ok];
-  if(ok==='servicio')renderServicio();if(ok==='cuenta')renderCuenta();if(ok==='caja')lockCaja();if(ok==='ajustes'){ui.tkReload=true;renderAjustes()}if(ok==='nueva')renderForm();if(ok==='compras'&&!document.querySelector('.citem'))renderCompraForm();if(ok==='vender')renderPOS();ui.pre=null;}
+  if(ok==='servicio')renderServicio();if(ok==='cuenta')renderCuenta();if(ok==='delivery')gpsPanel();if(ok==='caja')lockCaja();if(ok==='ajustes'){ui.tkReload=true;renderAjustes()}if(ok==='nueva')renderForm();if(ok==='compras'&&!document.querySelector('.citem'))renderCompraForm();if(ok==='vender')renderPOS();ui.pre=null;}
 document.getElementById('fecha').textContent=hoy.toLocaleDateString('es-PY',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 document.getElementById('tc').value=S.tc;
 const O=id=>S.ord.find(o=>o.id===+id);
@@ -1338,12 +1397,14 @@ document.addEventListener('click',ev=>{if(!ev.target.closest('.pick'))document.q
   if(D.etqtest){const keep=S.tkt;S.tkt=tkDraft();const e=S.eq.find(x=>x.est==='Disponible');if(e)etqPrint([etqDe('eq:'+e.imei)]);S.tkt=keep;return}
   if(D.tksave){S.tkt=tkDraft();save();toast('Ticket guardado');return}
   if(D.copy){const tx=D.copy;(navigator.clipboard?navigator.clipboard.writeText(tx):Promise.reject()).then(()=>toast('Link copiado'),()=>{const i=document.createElement('input');i.value=tx;document.body.appendChild(i);i.select();try{document.execCommand('copy');toast('Link copiado')}catch(e){toast(tx)}i.remove()});return}
-  if(D.tomar){const o=O(D.tomar);if(!o||o.resp!==PA){toast('Ese pedido ya lo tomó otro');all();return}o.resp=window.ME?window.ME.nombre:quien();o.log.push({f:ahora(),t:'Pedido tomado por '+o.resp});if(o.imei)addHist(o.imei,'Movimiento #'+o.id+': lo tomó '+o.resp);ui.rep2=o.resp;save();all();toast('Pedido #'+o.id+' es tuyo');return}
+  if(D.tomar){const o=O(D.tomar);if(!o||o.resp!==PA){toast('Ese pedido ya lo tomó otro');all();return}o.resp=window.ME?window.ME.nombre:quien();o.log.push({f:ahora(),t:'Pedido tomado por '+o.resp,ll:gpsNow()});if(o.imei)addHist(o.imei,'Movimiento #'+o.id+': lo tomó '+o.resp);ui.rep2=o.resp;save();all();toast('Pedido #'+o.id+' es tuyo');return}
   if(D.llevado){const o=O(D.llevado);o.llevado=true;o.log.push({f:ahora(),t:(o.transp?'Entregado en '+o.transp+(o.guia?' (guía '+o.guia+')':''):'Entregado a '+o.cli)+' por '+o.resp+'. Pendiente que vuelva'});if(o.imei)addHist(o.imei,(o.transp?'Despachado por '+o.transp:'Entregado a '+o.cli)+' · #'+o.id);save();all();toast('Registrado. Queda pendiente que vuelva');return}
   if(D.vo!==undefined){ui.vOpen=ui.vOpen===+D.vo?null:+D.vo;renderPanel();return}
   if(D.txd){ui.tx=Object.assign(ui.tx||{},{f:D.txd});const fi=document.getElementById('tx-f');if(fi)fi.value=D.txd;renderTx();document.getElementById('tx-f').scrollIntoView({behavior:'smooth',block:'center'});return}
   if(D.pvclr){['pq','pv-d','pv-h'].forEach(id=>document.getElementById(id).value='');document.getElementById('pvf').value='';document.getElementById('pv-fo').value='';renderPanel();return}
   if(D.pinok){pinEntrar();return}
+  if(D.gpson){gpsStart();return}
+  if(D.gpsver){gpsVer();return}
   if(D.pinset){const e=document.getElementById('pin-err');pinGuardar(document.getElementById('pin-n1').value.trim(),document.getElementById('pin-n2').value.trim(),e).then(ok=>{if(ok){ui.cajaHasta=Date.now()+10*60000;lockCaja();renderCaja();toast('PIN de caja creado')}});return}
   if(D.cpin){const g=id=>document.getElementById(id),e=g('cp-err');e.textContent='';(async()=>{if(tienePin()&&!ui.pinReset){if(await pinHash((g('cp-act')||{}).value||'')!==window.ME.meta.pinh){e.textContent='El PIN actual no es correcto.';return}}if(await pinGuardar(g('cp-n1').value.trim(),g('cp-n2').value.trim(),e)){ui.pinReset=false;toast('PIN de caja guardado');renderCuenta()}})();return}
   if(D.cpinr){const e=document.getElementById('cp-err');e.textContent='';window.CUENTA.check(document.getElementById('cp-pass').value).then(ok=>{if(!ok){e.textContent='Contraseña incorrecta.';return}ui.pinReset=true;const a=document.getElementById('cp-act');if(a)a.closest('div').style.display='none';e.style.color='var(--ok)';e.textContent='Listo: elegí el PIN nuevo arriba y tocá “Cambiar PIN”.';document.getElementById('cp-n1').focus()});return}
@@ -1402,13 +1463,21 @@ document.addEventListener('click',ev=>{if(!ev.target.closest('.pick'))document.q
   if(D.falla){ui.falla=+D.falla;renderRuta();return}
   if(D.fallano){ui.falla=null;renderRuta();return}
   let o;
-  if(D.salir){o=O(D.salir);if(o.resp===PA){toast('Primero asigná un repartidor');return}o.est='en camino';o.log.push({f:ahora(),t:'Salió de la tienda'});if(o.imei){const e=eqOf(o.imei);if(e.est!=='En delivery'){e.est='En delivery';addHist(o.imei,'Salió con '+o.resp+' → '+o.cli)}}toast('Marcado: en camino')}
+  if(D.salir){o=O(D.salir);if(o.resp===PA){toast('Primero asigná un repartidor');return}o.est='en camino';o.log.push({f:ahora(),t:'Salió de la tienda',ll:gpsNow()});if(o.imei){const e=eqOf(o.imei);if(e.est!=='En delivery'){e.est='En delivery';addHist(o.imei,'Salió con '+o.resp+' → '+o.cli)}}toast('Marcado: en camino')}
+  else if(D.cobrar&&O(D.cobrar).ce){ui.cobO=ui.cobO===+D.cobrar?null:+D.cobrar;renderRuta();return}
+  else if(D.cobok){o=O(D.cobok);const L=o.ce.map((l,i)=>({fo:document.getElementById('ce-fo-'+i).value,m:l.m,ok:l.fo==='Efectivo'||document.getElementById('ce-fo-'+i).value==='Efectivo'||document.getElementById('ce-ok-'+i).checked}));
+    if(L.some(l=>!l.ok)){toast('Confirmá que la transferencia o la tarjeta pasó antes de cerrar el cobro');return}
+    o.cobro=L.map(l=>({fo:l.fo,m:l.m}));o.cob=true;ui.cobO=null;const quienC=window.ME?window.ME.nombre:quien();
+    for(const l of o.cobro.filter(l=>l.fo!=='Efectivo'))addMov('in','Cobro contra entrega #'+o.id+' '+o.cli+(o.venta?' · V-'+o.venta:'')+' (confirmó '+quienC+')',l.fo,l.m);
+    {const dl=dlvCobra(o);if(dl&&o.dlvf==='Junto'&&!o.cobro.some(l=>l.fo==='Efectivo'))addMov('in','Delivery #'+o.id+' '+o.cli,o.cobro[0].fo,dl)}
+    const v=o.venta&&S.ven.find(x=>x.id===o.venta);if(v&&v.pagos){const keep=v.pagos.filter(p=>p.fo==='Canje'||FINANC.includes(p.fo));v.pagos=[...keep,...o.cobro];v.forma=v.pagos.length===1?v.pagos[0].fo:v.forma}
+    o.log.push({f:ahora(),t:'Cobrado '+o.cobro.map(l=>fl(l.fo)+' '+gs(l.m)).join(' + ')+' · confirmó '+quienC,ll:gpsNow()});if(o.imei)addHist(o.imei,'Cobrado contra entrega '+gs(aCobrar(o))+' por '+o.resp);if(!efectivo(o))o.rend=true;toast('Cobro confirmado'+(efectivo(o)?' · efectivo a rendir '+gs(efectivo(o)):''))}
   else if(D.cobrar){o=O(D.cobrar);o.cob=true;{const ne=aCobrar(o)-efectivo(o);if(ne>0)addMov('in','Cobro delivery #'+o.id+' '+o.cli,['Transferencia','POS'].includes(o.forma)?o.forma:'Transferencia',ne)}o.log.push({f:ahora(),t:'Cobrado '+gs(aCobrar(o))});if(o.imei)addHist(o.imei,'Cobrado '+gs(aCobrar(o))+' por '+o.resp);if(!efectivo(o))o.rend=true;toast('Cobro registrado')}
   else if(D.entregar){o=O(D.entregar);if(aCobrar(o)&&!o.cob){toast('Primero marcá el cobro');return}
-    o.est='entregado';o.log.push({f:ahora(),t:o.tipo==='firma'?'Documentos firmados y equipo entregado':o.tipo==='canje'?'Equipo retirado':'Entregado al cliente'});
+    o.est='entregado';o.log.push({f:ahora(),t:o.tipo==='firma'?'Documentos firmados y equipo entregado':o.tipo==='canje'?'Equipo retirado':'Entregado al cliente',ll:gpsNow()});
     if(o.imei){const e=eqOf(o.imei);e.est='Vendido';delete e.res;addHist(o.imei,'Entregado a '+o.cli+' por '+o.resp)}toast('Parada cerrada')}
   else if(D.fallaok){o=O(D.fallaok);const m=document.getElementById('mot-'+o.id).value;o.motivo=m;ui.falla=null;
-    o.est=m==='Cliente canceló la compra'?'cancelada':'reprogramar';o.log.push({f:ahora(),t:'No se pudo: '+m});
+    o.est=m==='Cliente canceló la compra'?'cancelada':'reprogramar';o.log.push({f:ahora(),t:'No se pudo: '+m,ll:gpsNow()});
     if(o.imei){const e=eqOf(o.imei);e.est='Volviendo a tienda';o.vuelta=true;addHist(o.imei,'No se pudo ('+m+'). Vuelve con '+o.resp)}
     toast(o.imei?'Registrado. El equipo queda "volviendo a tienda"':'Registrado')}
   else if(D.recibido){o=O(D.recibido);o.vuelta=false;const e=eqOf(o.imei);
@@ -1498,7 +1567,7 @@ document.getElementById('fnueva').addEventListener('submit',ev=>{
   const tipo=v('n-tipo'),fuera=['tecnico','garantia'].includes(tipo);
   const o={id:NEXT('orden'),tipo,imei:v('n-imei'),cli:v('n-cli'),tel:v('n-tel'),dir:v('n-dir'),maps:v('n-maps'),transp:v('n-transp'),guia:v('n-guia'),vend:v('n-vend'),monto:0,forma:'No se cobra',dlv:num(v('n-dlv')),dlvf:num(v('n-dlv'))?'Efectivo':'Gratis',resp:v('n-resp'),lim:v('n-lim'),est:fuera?'en camino':'pendiente',cob:false,rend:false,notas:v('n-not'),log:[]};
   if(fuera)o.log.push({f:ahora(),t:'Salió de la tienda'+(o.transp?' · va por '+o.transp+(o.guia?' (guía '+o.guia+')':''):''),dt:d(0)});
-  o.log.push({f:ahora(),t:'Creado por '+quien()+(o.resp?' · responsable '+o.resp:'')});
+  o.creado={f:ahora(),por:quien()};o.log.push({f:ahora(),t:'Creado por '+quien()+(o.resp?' · responsable '+o.resp:'')});
   if(fuera&&document.body.classList.contains('admin')&&document.getElementById('n-savec').checked&&o.cli){const L=conts();let c=L.find(x=>x.nom.toLowerCase()===o.cli.toLowerCase());if(!c){c={nom:o.cli,tipo:tipo==='tecnico'?'tecnico':'proveedor',tel:'',dir:'',maps:'',transp:'',nota:''};L.push(c)}Object.assign(c,{tel:o.tel||c.tel,dir:o.dir||c.dir,maps:o.maps||c.maps,transp:o.transp||c.transp})}
   S.ord.push(o);
   if(o.imei){const e=eqOf(o.imei);if(fuera)e.est=tipo==='tecnico'?'En técnico':'En garantía';
@@ -1513,6 +1582,6 @@ all();show();
 window.APP={get S(){return S},all,show,toast,save};
 };
 </script>
-<script src="sync.js?v=1796440847"></script>
+<script src="sync.js?v=1796442126"></script>
 </body>
 </html>

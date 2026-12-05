@@ -15,9 +15,9 @@
   // Qué puede ver cada rol en el menú
   const NAV = {
     admin: null, encargada: null,
-    vendedora: ['pendientes', 'ventas', 'vender', 'servicio', 'stock', 'repuestos', 'caja', 'delivery', 'ordenes', 'nueva'],
-    tecnico: ['servicio', 'repuestos', 'stock', 'ordenes', 'nueva'],
-    delivery: ['delivery']
+    vendedora: ['pendientes', 'ventas', 'vender', 'servicio', 'stock', 'repuestos', 'caja', 'delivery', 'ordenes', 'nueva', 'cuenta'],
+    tecnico: ['servicio', 'repuestos', 'stock', 'ordenes', 'nueva', 'cuenta'],
+    delivery: ['delivery', 'cuenta']
   };
   // Mismas reglas que la base de datos, para no intentar guardar lo que no se puede
   const EDIT = {
@@ -36,9 +36,11 @@
     $('gLogin').style.display = mode === 'login' ? '' : 'none';
     $('gNew').style.display = mode === 'new' ? '' : 'none';
     $('gWait').style.display = mode === 'wait' ? '' : 'none';
+    $('gCode').style.display = mode === 'code' ? '' : 'none';
     $('gErr').textContent = '';
     if (mode === 'login') setTimeout(() => $('gEmail').focus(), 50);
     if (mode === 'new') setTimeout(() => $('gP1').focus(), 50);
+    if (mode === 'code') setTimeout(() => ($('gCEmail').value ? $('gCod') : $('gCEmail')).focus(), 50);
   }
   const err = m => { $('gErr').textContent = m; };
   const traducir = m => /Invalid login/i.test(m) ? 'Correo o contraseña incorrectos.' : /Email not confirmed/i.test(m) ? 'Todavía no confirmaste tu correo: revisá tu bandeja.' : /rate limit|too many/i.test(m) ? 'Demasiados intentos. Esperá unos minutos.' : /weak|at least/i.test(m) ? 'La contraseña es muy débil: usá al menos 8 caracteres con letras y números.' : m;
@@ -57,7 +59,25 @@
     if (!email) return err('Escribí tu correo arriba y tocá de nuevo "Olvidé mi contraseña".');
     const { error } = await SB.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
     if (error) return err(traducir(error.message));
-    $('gS').textContent = 'Te mandamos un correo para crear una contraseña nueva. Abrilo desde este mismo dispositivo.';
+    $('gS').textContent = 'Te mandamos un correo para crear tu contraseña. Tocá el link UNA sola vez y creá la contraseña en la pantalla que se abre, sin cerrarla.';
+  });
+  $('gTengo').addEventListener('click', () => { $('gCEmail').value = $('gEmail').value.trim(); gate('code', 'Entrar con código', 'Escribí tu correo y el código de 6 números que te llegó (invitación o recuperar contraseña).'); });
+  $('gVolver').addEventListener('click', () => gate('login', 'Torre de Control', 'Entrá con tu correo y contraseña.'));
+  $('gCode').addEventListener('submit', async ev => {
+    ev.preventDefault(); err('');
+    const email = $('gCEmail').value.trim(), token = $('gCod').value.replace(/\D/g, '');
+    if (token.length < 6) return err('El código tiene 6 números.');
+    const b = ev.target.querySelector('button[type=submit]'); b.disabled = true; b.textContent = 'Verificando…';
+    let ok = null, last = null;
+    for (const type of ['recovery', 'invite', 'email', 'magiclink']) {
+      const { data, error } = await SB.auth.verifyOtp({ email, token, type });
+      if (!error && data.session) { ok = data.session; break; }
+      last = error;
+    }
+    b.disabled = false; b.textContent = 'Entrar con el código';
+    if (!ok) return err(last && /expired|invalid/i.test(last.message) ? 'Código incorrecto o vencido. Pedí uno nuevo con "Olvidé mi contraseña".' : traducir((last && last.message) || 'No se pudo verificar.'));
+    $('gCod').value = '';
+    gate('new', 'Creá tu contraseña', 'Último paso: elegí tu contraseña para entrar siempre con correo y contraseña.');
   });
   $('gNew').addEventListener('submit', async ev => {
     ev.preventDefault(); err('');
@@ -227,7 +247,14 @@
     if (!p || !p.activo || p.rol === 'pendiente') {
       return gate('wait', 'Falta habilitarte', 'Tu usuario (' + u.email + ') está creado. Pedile al administrador que te asigne un rol y volvé a entrar.');
     }
-    ME = window.ME = { id: u.id, email: u.email, nombre: p.nombre, rol: p.rol };
+    ME = window.ME = { id: u.id, email: u.email, nombre: p.nombre, rol: p.rol, meta: Object.assign({}, u.user_metadata || {}) };
+    try { const t = ME.meta.tema; if (t && localStorage.getItem('tema') == null) { localStorage.setItem('tema', t); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } } catch (e) {}
+    window.CUENTA = {
+      meta: async obj => { const { data, error } = await SB.auth.updateUser({ data: obj }); if (error) throw error; Object.assign(ME.meta, (data.user && data.user.user_metadata) || obj); return true; },
+      pass: async pw => { const { error } = await SB.auth.updateUser({ password: pw }); if (error) throw error; return true; },
+      check: async pw => { const { error } = await SB.auth.signInWithPassword({ email: ME.email, password: pw }); return !error; },
+      movs: async f => { const { data, error } = await SB.from('docs').select('data').eq('col', 'cmov').eq('data->>f', f); if (error) throw error; return data.map(r => r.data).sort((a, b) => (a.h || '') < (b.h || '') ? -1 : 1); }
+    };
     let rows;
     try { rows = await cargarTodo(); } catch (e) { return gate('wait', 'No se pudo conectar', 'Revisá tu conexión a internet y volvé a intentar. (' + (e.message || e) + ')'); }
     rows.forEach(r => { LAST[r.col + ':' + r.id] = JSON.stringify(r.data); });

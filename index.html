@@ -19,7 +19,7 @@
    LAYOUT sidebar left + content on laptop; top bar with scrolling tabs on phone */
 :root{color-scheme:light dark;--bg:light-dark(#f4f4f4,#0b0c10);--surf:light-dark(#ffffff,#15171d);--ink:light-dark(#0b0c10,#eceef3);--mut:light-dark(#666a73,#9aa0ab);--line:light-dark(#e6e6e8,#262a33);--side:#0b0c10;--sideink:#c9ccd3;--acc:#1f4bff;--acc2:light-dark(#eaf0ff,#1a2240);--coral:#e5483a;--amber:light-dark(#a86400,#f0b34a);--ok:light-dark(#0a7a55,#5fd3a3);--soft:light-dark(#f7f7f8,#1b1e25)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-#v-caja.locked>*:not(#cajaLock){display:none}#cajaLock{display:none}#v-caja.locked #cajaLock{display:block}
+#v-caja.locked>*:not(#cajaLock):not(.ovlh){display:none}#cajaLock{display:none}#v-caja.locked #cajaLock{display:block}
 .lockc{max-width:380px;margin:40px auto;text-align:center}.lockc .ico{font-size:40px}.pinin{letter-spacing:10px;font-size:26px!important;text-align:center;max-width:220px;margin:10px auto 0;display:block}
 .txbar{display:grid;grid-template-columns:150px 1fr 170px;gap:8px;margin:10px 0}.txbar .full{grid-column:1/-1}@media(max-width:700px){.txbar{grid-template-columns:1fr 1fr}}
 .txtot{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.txtot span{background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:13px}
@@ -360,6 +360,19 @@ th{font-weight:500;letter-spacing:.06em}
 .dacts{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
 @media(max-width:700px){.dhead{padding:18px}.dbody{padding:16px 18px 20px}.dhead .dprice{font-size:22px}}
 @media(max-width:820px){.side{margin:0;border-radius:0;height:auto;top:0}.app{grid-template-columns:1fr}}
+@media(min-width:821px){.side nav{overflow-y:auto;flex:1 1 auto;min-height:0;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent;margin-right:-6px;padding-right:6px}.side nav a{min-height:36px;padding:6px 12px;font-size:14px}.brand{padding-bottom:10px;margin-bottom:8px}.brand .logo{width:120px}.who{flex:none;padding-top:10px}}
+@media(min-width:821px) and (max-height:760px){.side nav a{min-height:32px;padding:4px 12px;font-size:13.5px}.brand .logo{width:96px}.brand span{display:none}}
+/* Caja y Nueva venta como ventana, igual que ENCOM */
+body.ovlon{overflow:hidden}
+body.ovlon:before{content:"";position:fixed;inset:0;background:rgba(20,26,30,.45);backdrop-filter:blur(3px);z-index:39}
+.view.ovl{display:block;position:fixed;inset:16px 16px 16px 280px;z-index:40;background:var(--bg);border-radius:28px;padding:0 24px 24px;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:ovlIn .18s ease-out}
+@keyframes ovlIn{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+.ovlh{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 2px 12px;background:var(--bg)}
+.ovlh h2{font-size:24px;font-weight:700}
+.ovlh .meta{margin-left:auto}
+.ovlx{width:42px;height:42px;min-height:42px;padding:0;border-radius:50%;justify-content:center;font-size:18px;background:var(--surf);border:0;box-shadow:var(--sh)}
+@media(max-width:1100px){.view.ovl{inset:12px}}
+@media(max-width:700px){.view.ovl{inset:0;border-radius:0;padding:0 12px 16px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
@@ -1007,6 +1020,8 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-cal],[da
   if(D.calok){const {key,a,b}=CAL;calClose();if(key==='com'){ui.com={t:'rango',ref:b,rg:[a,b]};renderCom()}else{const pk=Object.keys(PER).find(k=>{const r=PER[k][1]();return r[0]===a&&r[1]===b});if(pk){ui.per=pk;ui.rg=null}else{ui.per='rango';ui.rg=[a,b]}renderPanel()}return}
 },true);
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&CAL)calClose()});
+document.addEventListener('click',ev=>{if(ev.target.closest('[data-ovlx]')){ev.stopPropagation();ovlClose()}},true);
+document.addEventListener('keydown',ev=>{if(ev.key!=='Escape'||!document.body.classList.contains('ovlon'))return;if(CAL||document.querySelector('.mbg.on')||(ev.target.id==='cod-in'))return;const tg=(ev.target.tagName||'').toLowerCase();if(['input','textarea','select'].includes(tg)&&ev.target.value)return;ovlClose()});
 function bars(id,rows,fmtv){const max=Math.max(1,...rows.map(r=>r.v));document.getElementById(id).innerHTML=rows.length?rows.map((r,i)=>`<div class="b"><span>${esc(r.k)}</span><div class="track"><div class="fill ${i?'k':''}" style="width:${(r.v/max*100).toFixed(1)}%"></div></div><span class="v">${fmtv(r)}</span></div>`).join(''):'<p class="empty">Sin ventas en el período.</p>'}
 function group(L,key){const m={};for(const v of L){const k=key(v);(m[k]=m[k]||{k,v:0,n:0,g:0}).v+=v.precio;m[k].n++;m[k].g+=ganancia(v)||0}return Object.values(m).sort((a,b)=>b.v-a.v)}
 function renderPanel(){
@@ -1690,10 +1705,15 @@ function renderForm(){
 }
 const TITLES={usuarios:'Usuarios',funcionarios:'Funcionarios',cuenta:'Mi cuenta',servicio:'Servicio técnico',ajustes:'Ajustes y tickets',repuestos:'Repuestos',compras:'Compras',caja:'Caja del día',pendientes:'Pendientes',ventas:'Panel de ventas',vender:'Nueva venta',stock:'Stock',delivery:'Delivery',ordenes:'Movimientos',nueva:'Nuevo movimiento'};
 function all(){setTimeout(renderDet,0);renderServicio();renderAjustes();renderAcc();renderRep();renderCompras();renderCaja();kpis();renderPend();renderVentas();renderPanel();renderRuta();renderOrd();renderStock()}
+const OVL=['vender','caja'];
+function ovlClose(){location.hash=ui.base||'pendientes'}
 function show(){const v=(location.hash||'#pendientes').slice(1);const ok=TITLES[v]?v:'pendientes';
-  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));
+  const ov=OVL.includes(ok);if(!ov)ui.base=ok;const base=ov?(ui.base||'pendientes'):ok;
+  document.querySelectorAll('.view').forEach(s=>{s.classList.toggle('on',s.id==='v-'+base||s.id==='v-'+ok);s.classList.toggle('ovl',ov&&s.id==='v-'+ok)});
+  document.body.classList.toggle('ovlon',ov);
+  if(ov){const sec=document.getElementById('v-'+ok);if(!sec.querySelector(':scope>.ovlh'))sec.insertAdjacentHTML('afterbegin',`<div class="ovlh"><h2>${ok==='vender'?'Nueva venta':'Caja del día'}</h2><span class="meta">Esc para cerrar</span><button type="button" class="ovlx" data-ovlx="1" aria-label="Cerrar">✕</button></div>`);sec.scrollTop=0}
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));
-  document.getElementById('vt').textContent=TITLES[ok];
+  document.getElementById('vt').textContent=TITLES[base];
   if(ok==='servicio')renderServicio();if(ok==='cuenta')renderCuenta();if(ok==='funcionarios')renderFun();if(ok==='delivery')gpsPanel();if(ok==='caja')lockCaja();if(ok==='ajustes'){ui.tkReload=true;renderAjustes()}if(ok==='nueva')renderForm();if(ok==='compras'&&!document.querySelector('.citem'))renderCompraForm();if(ok==='vender')renderPOS();ui.pre=null;}
 document.getElementById('fecha').textContent=hoy.toLocaleDateString('es-PY',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 document.getElementById('tc').value=S.tc;
@@ -1935,6 +1955,6 @@ all();show();
 window.APP={get S(){return S},all,show,toast,save};
 };
 </script>
-<script src="sync.js?v=1796606471"></script>
+<script src="sync.js?v=1796607207"></script>
 </body>
 </html>

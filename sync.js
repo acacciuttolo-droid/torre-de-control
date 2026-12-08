@@ -15,7 +15,7 @@
   // Qué puede ver cada rol en el menú
   const NAV = {
     admin: null, encargada: null,
-    vendedora: ['pendientes', 'ventas', 'vender', 'servicio', 'stock', 'repuestos', 'caja', 'delivery', 'ordenes', 'nueva', 'cuenta'],
+    vendedora: ['pendientes', 'vender', 'stock', 'repuestos', 'delivery', 'ordenes', 'ventas', 'servicio', 'cuenta'],
     tecnico: ['servicio', 'repuestos', 'stock', 'ordenes', 'nueva', 'cuenta'],
     delivery: ['delivery', 'cuenta']
   };

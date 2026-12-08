@@ -215,6 +215,7 @@ tr.click{cursor:pointer}tr.click:hover td,tr.sel td{background:var(--soft)}
 .who .salir{margin-top:8px;background:none;border:1px solid rgba(255,255,255,.2);color:#fff;min-height:32px;font-size:13px}
 .sync{font-size:12px;color:#8f95a3;margin-top:4px}
 .adm{display:none}body.admin .adm{display:revert}
+body.vend .novend{display:none!important}
 @media(max-width:820px){.app{grid-template-columns:1fr}.side{position:sticky;top:0;height:auto;flex-direction:row;align-items:center;gap:8px;padding:10px 12px;z-index:5}.brand{border:0;margin:0;padding:0 4px 0 0;flex:none}.brand span{display:none}.brand .logo{width:72px;margin:0}.who{display:none}.side nav{flex-direction:row;overflow-x:auto;scrollbar-width:none}.side nav a{flex:none;padding:8px 10px;font-size:14px;min-height:38px}.side nav a svg{display:none}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);font-weight:600;font-size:12px;text-align:left}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
@@ -407,6 +408,10 @@ body.admin .frow.adm{display:grid}
 .obsl li{background:light-dark(#fffaf0,#262115);border-left:3px solid #f0c96a;border-radius:10px;padding:9px 12px}
 .obsl p{margin:0;font-size:14.5px;white-space:pre-wrap}.obsl small{color:var(--mut);font-size:12px}
 .obsadd{display:flex;gap:8px;margin-top:6px}.obsadd input{flex:1;min-height:40px}
+.rpc{width:130px;min-height:36px;padding:4px 10px;text-align:right;font-size:14px}
+.rptot{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
+.rptot div{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:8px 12px}.rptot span{display:block;font-size:12px;color:var(--mut)}.rptot b{font-size:16px}
+.rptot .fin{border-color:var(--acc);background:var(--acc2)}
 .reps .rp .qx{background:transparent;border:1px solid var(--line);color:var(--mut);min-height:32px;border-radius:10px}
 .reps .rp .qx:hover{color:var(--coral);border-color:var(--coral)}
 button:disabled,button[disabled]{opacity:.45;cursor:not-allowed}
@@ -518,10 +523,10 @@ body.ovlon:before{content:"";position:fixed;inset:0;background:rgba(20,26,30,.45
       <div class="panel"><div class="ph"><h2>Alarmas</h2></div><p class="note">Atrasos, documentos sin firmar y equipos afuera más días de lo normal.</p><div id="alarmas"></div></div>
       <div>
         <div class="panel"><div class="ph"><h2>Equipos que tienen que volver</h2></div><p class="note">No se pudieron entregar. Se confirman recién cuando el equipo está físicamente en la tienda.</p><div id="volver"></div></div>
-        <div class="panel"><div class="ph"><h2>Efectivo sin rendir</h2></div><p class="note">Cobrado por el delivery y todavía no entregado en caja.</p><div id="rendir"></div></div>
+        <div class="panel novend"><div class="ph"><h2>Efectivo sin rendir</h2></div><p class="note">Cobrado por el delivery y todavía no entregado en caja.</p><div id="rendir"></div></div>
         <div class="panel"><div class="ph"><h2>Repuestos fuera sin facturar</h2><a class="btn sm" href="#repuestos">Ver repuestos</a></div><p class="note">El técnico ya los sacó y todavía no se cobraron.</p><div id="pRep"></div></div>
-        <div class="panel"><div class="ph"><h2>Pagos a proveedores</h2></div><p class="note">Deudas vencidas o que vencen en los próximos 3 días.</p><div id="pPag"></div></div>
-        <div class="panel"><div class="ph"><h2>Falta cobrar</h2></div><p class="note">Financieras (Tienda Naranja, Conti Market, Pira Pire, Fiado) y tarjetas (Bancard, Dinelco, PIK) que todavía no depositaron.</p><div id="desemb"></div></div>
+        <div class="panel novend"><div class="ph"><h2>Pagos a proveedores</h2></div><p class="note">Deudas vencidas o que vencen en los próximos 3 días.</p><div id="pPag"></div></div>
+        <div class="panel novend"><div class="ph"><h2>Falta cobrar</h2></div><p class="note">Financieras (Tienda Naranja, Conti Market, Pira Pire, Fiado) y tarjetas (Bancard, Dinelco, PIK) que todavía no depositaron.</p><div id="desemb"></div></div>
       </div>
     </div>
   </section>
@@ -663,7 +668,7 @@ body.ovlon:before{content:"";position:fixed;inset:0;background:rgba(20,26,30,.45
       </div>
       <div>
         <div class="panel"><div class="ph"><h2>Fuera sin facturar</h2><span class="money" id="rfTot"></span></div><p class="note">Se cierra cuando se cobra y factura, o cuando el repuesto vuelve sin usar.</p><div id="rfuera"></div></div>
-        <div class="panel"><div class="ph"><h2>Cargar repuestos</h2></div>
+        <div class="panel novend"><div class="ph"><h2>Cargar repuestos</h2></div>
           <form id="frep"><div class="f2">
             <div class="full"><label for="r-sel">Repuesto</label><select id="r-sel"></select></div>
             <div class="rnew full"><label for="r-nom">Nombre</label><input id="r-nom" placeholder="Pantalla iPhone 13"></div>
@@ -674,8 +679,8 @@ body.ovlon:before{content:"";position:fixed;inset:0;background:rgba(20,26,30,.45
             <div><label for="r-cant">Cantidad que entra</label><input id="r-cant" inputmode="numeric" value="1" required></div>
             <div><label for="r-cosg">Costo unitario (Gs.)</label><input id="r-cosg" inputmode="numeric" placeholder="Opcional"></div><div><label for="r-cos">o costo (USD)</label><input id="r-cos" inputmode="numeric" placeholder="Opcional"></div>
           </div><div class="acts"><button class="pri" type="submit">Cargar al stock</button></div></form></div>
-        <div class="panel"><div class="ph"><h2>Dañados / pérdidas</h2><span class="money adm" id="rdTot"></span></div><p class="note">Cada repuesto que se dañó queda acá con quién lo sacó, qué pasó y lo que costó.</p><div id="rdan"></div></div>
-        <div class="panel"><div class="ph"><h2>Servicio técnico este mes</h2></div><div id="rmes"></div><h3 style="font-size:15px;margin-top:14px">Últimos cerrados</h3><div id="rhist"></div></div>
+        <div class="panel novend"><div class="ph"><h2>Dañados / pérdidas</h2><span class="money adm" id="rdTot"></span></div><p class="note">Cada repuesto que se dañó queda acá con quién lo sacó, qué pasó y lo que costó.</p><div id="rdan"></div></div>
+        <div class="panel novend"><div class="ph"><h2>Servicio técnico este mes</h2></div><div id="rmes"></div><h3 style="font-size:15px;margin-top:14px">Últimos cerrados</h3><div id="rhist"></div></div>
       </div>
     </div>
   </section>
@@ -1075,7 +1080,7 @@ function renderPend(){
   <div class="meta">V-${v.id} · ${esc(v.cli)} · vendió ${esc(v.vend)} · ${fmt(v.f)}${finLines(v).some(p=>COM[p.fo])?' · ya descontada la comisión de la plataforma':''}</div><div class="acts"><button class="pri" data-desemb="${v.id}">Desembolso recibido</button></div></div>`).join(''):'<p class="empty">Ningún desembolso pendiente.</p>');
 }
 function renderVentas(){
-  const L=S.ven.filter(v=>v.f===d(0)).slice().reverse(),adm=document.body.classList.contains('admin');
+  const L=S.ven.filter(v=>v.f===d(0)&&esMia(v)).slice().reverse(),adm=document.body.classList.contains('admin');
   const LV=L.filter(v=>!v.anul),tot=LV.reduce((s,v)=>s+v.precio,0),gan=LV.reduce((s,v)=>s+(ganancia(v)||0),0);
   document.getElementById('v-sum').innerHTML=gs(tot)+(adm?` <span class="meta">· ganancia ${gs(gan)}</span>`:'');
   document.getElementById('vlist').innerHTML=L.length?L.map(v=>{const g=ganancia(v);return `<div class="item ${v.anul?'vanul':''}"><div class="row"><strong>V-${v.id} · ${esc(v.cli)}</strong><span class="money">${v.anul?'<span class="pill red">Anulada</span> ':''}${gs(v.precio)}</span></div>${v.anul?`<div class="meta" style="color:var(--coral)">Anulada por ${esc(v.anul.por)} · ${esc(v.anul.f)} · Motivo: ${esc(v.anul.mot)}</div>`:''}
@@ -1147,7 +1152,7 @@ function renderPanel(){
   const pv=document.getElementById('pvf');if(!pv.options.length)pv.innerHTML='<option value="">Todas las vendedoras</option>'+VEND.map(x=>`<option>${esc(x)}</option>`).join('');
   const q=norm(document.getElementById('pq').value.trim()),fv=pv.value;
   const pf=document.getElementById('pv-fo');{const cur=pf.value,fos=[...new Set(S.ven.flatMap(v=>pagosOf(v).map(p=>p.fo)).filter(Boolean))];pf.innerHTML='<option value="">Todas</option>'+fos.map(f=>`<option value="${esc(f)}" ${f===cur?'selected':''}>${esc(fl(f))}</option>`).join('')}const ffo=pf.value;
-  const libre=q&&document.getElementById('pv-todo').checked,base=libre?S.ven:S.ven.filter(v=>v.f>=desde&&v.f<=hasta);
+  const libre=q&&document.getElementById('pv-todo').checked,base=(libre?S.ven:S.ven.filter(v=>v.f>=desde&&v.f<=hasta)).filter(esMia);
   const T=base.filter(v=>(!fv||v.vend===fv)&&(!ffo||pagosOf(v).some(p=>p.fo===ffo))&&(!q||q.split(/\s+/).every(w=>norm(ventaTxt(v)).includes(w)))).slice().sort((a,b)=>(b.f+(b.h||'')).localeCompare(a.f+(a.h||''))||b.id-a.id);
   {const ok=T.filter(v=>!v.anul),an=T.length-ok.length;document.getElementById('pvRes').textContent=`${ok.length} ventas · ${gs(ok.reduce((a,v)=>a+v.precio,0))}`+(an?` · ${an} anulada${an>1?'s':''} (no suman)`:'')+(libre?' · buscando en todo el historial':' · '+rgTxt(perRange()))}
   document.getElementById('ptab').innerHTML=T.length?T.slice(0,300).map(v=>{const [el,ec]=estV(v),g=ganancia(v),op=false;return `<tr data-vo="${v.id}" class="${v.anul?'vanul':''}"><td>V-${v.id}</td><td style="white-space:nowrap">${fmt(v.f)}${v.f.slice(0,4)!==d(0).slice(0,4)?'/'+v.f.slice(2,4):''} ${esc(v.h||'')}</td><td>${esc(v.mod||'—')}<div class="meta">${esc(v.cond||'')}</div></td><td>${esc(v.cli)}${v.tel?`<div class="meta">${esc(v.tel)}</div>`:''}</td><td>${esc(v.vend)}</td><td>${esc(formasTxt(v))}${hasFin(v)?`<div><span class="pill ${v.desemb?'grn':'amb'}">${v.desemb?'desembolsado':'falta desembolso'}</span></div>`:''}</td><td class="r money">${gs(v.precio)}</td><td class="r adm money">${g!=null?gs(g):'—'}</td><td><span class="pill ${ec}">${el}</span></td></tr>${op?ventaDet(v):''}`}).join(''):'<tr><td colspan="9">Ninguna venta con ese filtro.</td></tr>';
@@ -1381,8 +1386,8 @@ function ventaDet(v){const adm=document.body.classList.contains('admin'),g=ganan
    <div><b>Pago</b>${pagosOf(v).map(p=>`<div class="row"><span>${esc(fl(p.fo))}</span><span class="money">${gs(p.m)}</span></div>`).join('')}<div class="meta" style="margin-top:6px">Cliente ${esc(v.cli||'—')}${v.ci?' · CI/RUC '+esc(v.ci):''}${v.tel?' · '+esc(v.tel):''} · Factura ${esc(v.fact||'sin número')} · ${v.ent==='delivery'?'Delivery':'Retira en tienda'}${adm&&g!=null?' · ganancia '+gs(g):''}</div>
    <div class="acts" style="margin-top:8px">${wa(v.tel)?`<a class="btn sm" href="${wa(v.tel)}" target="_blank" rel="noopener">WhatsApp</a>`:''}<button class="sm" data-tkv="${v.id}">Imprimir ticket</button>${puedeAnular(v)?`<button class="sm warn" data-vanul="${v.id}">Anular venta</button>`:''}</div>${v.anul?`<div class="meta" style="color:var(--coral);margin-top:6px"><b>Anulada</b> por ${esc(v.anul.por)} · ${esc(v.anul.f)} · Motivo: ${esc(v.anul.mot)}</div>`:''}</div></div></td></tr>`}
 
-const puedeAnular=v=>!v.anul&&(document.body.classList.contains('admin')||v.f===d(0));
-function anularVenta(id){const v=S.ven.find(x=>x.id===id);if(!v||v.anul)return;if(!puedeAnular(v)){toast('Solo la encargada puede anular ventas de días anteriores');return}
+const puedeAnular=v=>!v.anul&&document.body.classList.contains('admin');
+function anularVenta(id){const v=S.ven.find(x=>x.id===id);if(!v||v.anul)return;if(!puedeAnular(v)){toast('Solo la encargada puede anular ventas');return}
   const mot=(prompt('Anular la venta V-'+id+' de '+v.cli+' por '+gs(v.precio)+'.\nEscribí el motivo (obligatorio):')||'').trim();if(!mot){toast('No se anuló: falta el motivo');return}
   const o=S.ord.find(x=>x.venta===id),pend=o&&!o.cob,txt=' · '+mot+' · '+quien(),hecho=[];
   for(const p of pagosOf(v)){if(p.fo==='Canje'||FINANC.includes(p.fo))continue;if(v.ce&&pend)continue;addMov('out','Anulación V-'+id+' · '+v.cli+' · '+mot,p.fo,p.m);hecho.push(fl(p.fo)+' '+gs(p.m))}
@@ -1400,8 +1405,8 @@ function anularVenta(id){const v=S.ven.find(x=>x.id===id);if(!v||v.anul)return;i
 const FINL=['Tienda Naranja','Conti Market','Pira Pire','Paraguayo Japonesa','Pagopar'],TARL=['Bancard','Dinelco','PIK'];
 const tarKey=fo=>TARL.includes(fo)?fo:'Bancard';
 function cobItems(){const R=[];for(const v of S.ven){if(finPend(v))for(const p of finLines(v))R.push({v,fo:p.fo,m:Math.round(p.m*(1-(COM[p.fo]||0))),bruto:p.m,t:'fin'});if(tarPend(v))for(const p of tarLines(v))R.push({v,fo:TARL.includes(p.fo)?p.fo:'Bancard',m:p.m,t:'tar',gen:!TARL.includes(p.fo)})}return R.sort((a,b)=>a.v.f<b.v.f?-1:a.v.f>b.v.f?1:a.v.id-b.v.id)}
-function renderVtab(){if(!ui.vtab)ui.vtab='resumen';const C=cobItems(),tc=C.reduce((a,x)=>a+x.m,0);
-  document.getElementById('vtabs').innerHTML=[['resumen','Resumen',''],['ventas','Ventas',''],['comisiones','Comisiones',''],['cobrar','Falta cobrar',tc?gs(tc):'']].map(([k,l,b])=>`<button type="button" role="tab" aria-selected="${ui.vtab===k}" class="${ui.vtab===k?'on':''} ${k==='cobrar'&&tc?'bad':''}" data-vtab="${k}">${l}${b?`<b>${b}</b>`:''}</button>`).join('');
+function renderVtab(){const V=esVend();if(!ui.vtab||(V&&!['ventas','comisiones'].includes(ui.vtab)))ui.vtab=V?'ventas':'resumen';const C=V?[]:cobItems(),tc=C.reduce((a,x)=>a+x.m,0);
+  document.getElementById('vtabs').innerHTML=(V?[['ventas','Mis ventas',''],['comisiones','Mi comisión','']]:[['resumen','Resumen',''],['ventas','Ventas',''],['comisiones','Comisiones',''],['cobrar','Falta cobrar',tc?gs(tc):'']]).map(([k,l,b])=>`<button type="button" role="tab" aria-selected="${ui.vtab===k}" class="${ui.vtab===k?'on':''} ${k==='cobrar'&&tc?'bad':''}" data-vtab="${k}">${l}${b?`<b>${b}</b>`:''}</button>`).join('');
   document.querySelectorAll('#v-ventas [data-vt]').forEach(e=>e.hidden=e.dataset.vt!==ui.vtab);if(ui.vtab==='cobrar')renderCobrar()}
 function renderCobrar(){const box=document.getElementById('cobBox');if(!box)return;const C=cobItems(),f=ui.cobF||'todo',tot=k=>C.filter(x=>k==='todo'||x.fo===k||x.t===k).reduce((a,x)=>a+x.m,0),cnt=k=>C.filter(x=>k==='todo'||x.fo===k||x.t===k).length;
   const prov=[...FINL,...TARL].filter(k=>cnt(k));
@@ -1662,7 +1667,7 @@ function fichaHtml(e){const c=eqC(e),rc=repCost(e),base=c-rc,m=e.precio?e.precio
    </div>
    <div class="fcard obs"><div class="row"><h4>📝 Observaciones</h4><span class="meta">${O.length?O.length+(O.length===1?' nota':' notas'):''}</span></div>
     ${O.length?`<ul class="obsl">${O.slice().reverse().map(o=>`<li><p>${esc(o.t)}</p><small>${esc(o.f||'')}${o.p?' · '+esc(o.p):''}</small></li>`).join('')}</ul>`:'<p class="meta" style="margin:4px 0 8px">Sin observaciones. Anotá rayones, detalles, qué trae, etc.</p>'}
-    <div class="obsadd"><input id="obs-in" placeholder="Agregar una observación…" aria-label="Nueva observación" autocomplete="off"><button class="sm" data-obsadd="${esc(e.imei)}">Agregar</button></div>
+    <div class="obsadd novend"><input id="obs-in" placeholder="Agregar una observación…" aria-label="Nueva observación" autocomplete="off"><button class="sm" data-obsadd="${esc(e.imei)}">Agregar</button></div>
    </div>
    ${e.est==='En revisión'?`<div class="falla"><strong>Recibido en canje, falta revisar</strong>${e.det?`<div class="meta" style="margin-top:4px">Detalles: ${esc(e.det)}</div>`:''}<div class="f2"><div><label for="rv-pre">Precio de venta (Gs.)</label><input id="rv-pre" inputmode="numeric" placeholder="Precio para la web y la tienda"></div><div><label for="rv-cond">Condición final</label><select id="rv-cond">${CONDS.map(c=>`<option ${c===e.cond?'selected':''}>${c}</option>`).join('')}</select></div></div><div class="acts"><button class="pri" data-revok="${esc(e.imei)}">Revisado: pasar a disponible</button></div></div>`:''}
    ${e.ver===false&&e.est!=='Baja'?`<div class="falla" style="background:#fff8e6;border-color:#f0c96a"><strong>Traído de ENCOM: falta confirmar que está en el local</strong><div class="meta" style="margin-top:4px">En ENCOM figuraba como: ${esc(e.nomEnc||'')}</div><div class="acts"><button class="pri" data-verok="${esc(e.imei)}">Está en el local ✓</button><button data-verno="${esc(e.imei)}">No está (dar de baja)</button></div></div>`:''}
@@ -1673,15 +1678,15 @@ function fichaHtml(e){const c=eqC(e),rc=repCost(e),base=c-rc,m=e.precio?e.precio
 const REPT=['Display / pantalla','Batería','Carcasa / tapa trasera','Cámara','Face ID','Puerto de carga','Parlante / micrófono','Botones','Vidrio de cámara','Limpieza / revisión'];
 const repPend=e=>(e.rep||[]).filter(r=>!r.ok).length;
 function repHtml(e){const R=e.rep||[],adm=document.body.classList.contains('admin');
-  if(e.est!=='Por reparar'&&!R.length)return ['Disponible','Reservado','En revisión'].includes(e.est)?`<div class="acts"><button class="sm" data-rpstart="${esc(e.imei)}">🔧 Necesita reparación</button></div>`:'';
+  if(e.est!=='Por reparar'&&!R.length)return ['Disponible','Reservado','En revisión'].includes(e.est)?`<div class="acts novend"><button class="sm" data-rpstart="${esc(e.imei)}">🔧 Necesita reparación</button></div>`:'';
   const pend=repPend(e),tc=repCost(e),rsOpts=(S.rs||[]).filter(r=>r.st>0);
   return `<div class="repbox"><div class="row"><h3>🔧 Reparaciones ${e.est==='Por reparar'?'pendientes':''}</h3><span class="pill ${pend?'amb':'grn'}">${pend?pend+' por hacer':'Todo hecho'}</span></div>
    ${e.repa?`<div class="meta">A cargo de: <b>${esc(e.repa)}</b></div>`:''}
-   <div class="reps">${R.map(r=>`<div class="rp ${r.ok?'ok':''}"><button type="button" class="ck" data-rpok="${esc(e.imei)}|${r.id}" aria-label="${r.ok?'Marcar como no hecho':'Marcar como hecho'}">${r.ok?'✓':''}</button><div><b>${esc(r.t)}</b><div class="meta">${r.ok?'Hecho '+esc(r.okf||'')+(r.okp?' por '+esc(r.okp):'')+(r.rep?' · repuesto: '+esc(r.rep):''):'Pendiente · agregado '+esc(r.f||'')}${r.n?' · '+esc(r.n):''}</div></div>${adm?`<span class="money meta">${e.repc&&e.repc[r.id]?gs(e.repc[r.id]):''}</span>`:'<span></span>'}<button type="button" class="sm qx" data-rpdel="${esc(e.imei)}|${r.id}" aria-label="Quitar">Quitar</button></div>`).join('')||'<p class="empty">Todavía no cargaste qué le falta.</p>'}</div>
-   <div class="repadd"><div><label for="rp-t">Agregar arreglo</label><select id="rp-t">${REPT.map(t=>`<option>${t}</option>`).join('')}<option value="">Otro…</option></select></div><div><label for="rp-n">Detalle (opcional)</label><input id="rp-n" placeholder="Ej.: pantalla OLED"></div><button class="sm" data-rpadd="${esc(e.imei)}">Agregar</button></div>
-   <details style="margin-top:10px"><summary class="meta" style="cursor:pointer">Al marcar como hecho: repuesto usado y costo</summary><div class="f2" style="margin-top:6px"><div><label for="rp-rs">Repuesto del stock (descuenta 1)</label><select id="rp-rs"><option value="">— ninguno —</option>${rsOpts.map(r=>`<option value="${r.id}">${esc(r.nom)} · quedan ${r.st}</option>`).join('')}</select></div>${adm?`<div><label for="rp-c">Costo del arreglo (Gs.)</label><input id="rp-c" inputmode="numeric" placeholder="Si usás repuesto se toma su costo"></div>`:''}<div><label for="rp-a">A cargo de</label><input id="rp-a" value="${esc(e.repa||'')}" placeholder="Juan (técnico)"></div></div></details>
-   ${adm&&tc?`<div class="meta" style="margin-top:8px">Costo de reparaciones: <b>${gs(tc)}</b> · se suma al costo del equipo</div>`:''}
-   ${e.est==='Por reparar'?`<div class="f2" style="margin-top:12px"><div><label for="rpf-pre">Precio de venta (Gs.)</label><input id="rpf-pre" inputmode="numeric" value="${e.precio||''}"></div><div><label for="rpf-cond">Condición</label><select id="rpf-cond">${CONDS.map(c=>`<option ${c===e.cond?'selected':''}>${c}</option>`).join('')}</select></div></div><div class="acts"><button class="pri" data-rpfin="${esc(e.imei)}" ${pend?'disabled title="Faltan arreglos por hacer"':''}>Reparado: pasar a disponible</button>${pend?'<span class="meta">Se habilita cuando todo esté hecho</span>':''}</div>`:''}
+   <div class="reps">${R.map(r=>`<div class="rp ${r.ok?'ok':''}"><button type="button" class="ck" ${esVend()?'disabled':''} data-rpok="${esc(e.imei)}|${r.id}" aria-label="${r.ok?'Marcar como no hecho':'Marcar como hecho'}">${r.ok?'✓':''}</button><div><b>${esc(r.t)}</b><div class="meta">${r.ok?'Hecho '+esc(r.okf||'')+(r.okp?' por '+esc(r.okp):'')+(r.rep?' · repuesto: '+esc(r.rep):''):'Pendiente · agregado '+esc(r.f||'')}${r.n?' · '+esc(r.n):''}</div></div>${adm?`<span class="rpcw"><input class="rpc" data-rpc="${esc(e.imei)}|${r.id}" inputmode="numeric" placeholder="Costo Gs." aria-label="Costo de ${esc(r.t)}" value="${e.repc&&e.repc[r.id]?Number(e.repc[r.id]).toLocaleString('es-PY'):''}"></span>`:'<span></span>'}<button type="button" class="sm qx novend" data-rpdel="${esc(e.imei)}|${r.id}" aria-label="Quitar">Quitar</button></div>`).join('')||'<p class="empty">Todavía no cargaste qué le falta.</p>'}</div>
+   <div class="repadd novend"><div><label for="rp-t">Agregar arreglo</label><select id="rp-t">${REPT.map(t=>`<option>${t}</option>`).join('')}<option value="">Otro…</option></select></div><div><label for="rp-n">Detalle (opcional)</label><input id="rp-n" placeholder="Ej.: pantalla OLED"></div><button class="sm" data-rpadd="${esc(e.imei)}">Agregar</button></div>
+   <details class="novend" style="margin-top:10px"><summary class="meta" style="cursor:pointer">Al marcar como hecho: repuesto usado y a cargo</summary><div class="f2" style="margin-top:6px"><div><label for="rp-rs">Repuesto del stock (descuenta 1)</label><select id="rp-rs"><option value="">— ninguno —</option>${rsOpts.map(r=>`<option value="${r.id}">${esc(r.nom)} · quedan ${r.st}</option>`).join('')}</select></div>${adm?`<div><label for="rp-c">Costo del arreglo (Gs.)</label><input id="rp-c" inputmode="numeric" placeholder="Si usás repuesto se toma su costo"></div>`:''}<div><label for="rp-a">A cargo de</label><input id="rp-a" value="${esc(e.repa||'')}" placeholder="Juan (técnico)"></div></div></details>
+   ${adm?`<div class="rptot"><div><span>Costo del equipo</span><b>${gs(eqC(e)-tc)}</b></div><div><span>+ Reparaciones</span><b>${gs(tc)}</b></div><div class="fin"><span>= Costo final</span><b>${gs(eqC(e))}</b></div>${e.precio?`<div><span>Ganancia con precio actual</span><b style="color:${e.precio-eqC(e)<0?'var(--coral)':'var(--ok)'}">${gs(e.precio-eqC(e))}</b></div>`:''}</div><p class="note" style="margin:6px 0 0">Escribí el costo de cada arreglo (estimado o real) y se actualiza solo. Si después salió distinto, corregilo ahí mismo.</p>`:''}
+   ${e.est==='Por reparar'&&!esVend()?`<div class="f2" style="margin-top:12px"><div><label for="rpf-pre">Precio de venta (Gs.)</label><input id="rpf-pre" inputmode="numeric" value="${e.precio||''}"></div><div><label for="rpf-cond">Condición</label><select id="rpf-cond">${CONDS.map(c=>`<option ${c===e.cond?'selected':''}>${c}</option>`).join('')}</select></div></div><div class="acts"><button class="pri" data-rpfin="${esc(e.imei)}" ${pend?'disabled title="Faltan arreglos por hacer"':''}>Reparado: pasar a disponible</button>${pend?'<span class="meta">Se habilita cuando todo esté hecho</span>':''}</div>`:''}
   </div>`}
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function rpAct(D){const ad=document.body.classList.contains('admin');
@@ -1709,6 +1714,7 @@ function ingOk(){const g=id=>document.getElementById(id),v=id=>g(id).value.trim(
   if(reps.length)e.hist.push({f:ahora(),t:'Falta: '+reps.join(', ')});
   S.eq.push(e);save();all();g('ingM').classList.remove('on');ui.eqF=IG.est==='Por reparar'?'rep':IG.est==='Disponible'?'disp':'rev';renderStock();detOpen('eq',imei);toast('Equipo ingresado al stock');return true}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-obsadd],[data-rpstart],[data-rpadd],[data-rpok],[data-rpdel],[data-rpfin],[data-ingopen],[data-ingclose],[data-ingok],[data-igest],[data-igrep]');if(!b)return;ev.stopPropagation();const D=b.dataset;
+  if(esVend()&&!D.ingclose){toast('No tenés permiso para modificar esto');return}
   if(D.obsadd){const e=eqOf(D.obsadd),i=document.getElementById('obs-in'),t=i.value.trim();if(!t){i.focus();return}e.obs=e.obs||[];e.obs.push({t,f:ahora(),p:quien()});addHist(e.imei,'Observación: '+t+' · '+quien());save();all();setTimeout(()=>{const x=document.getElementById('obs-in');if(x)x.focus()},30);return}
   if(D.ingopen){if(!document.body.classList.contains('admin')){toast('Solo las encargadas pueden ingresar equipos');return}ingOpen();return}
   if(D.ingclose){document.getElementById('ingM').classList.remove('on');return}
@@ -1815,6 +1821,8 @@ function codAdd(k){const n=TK.it.length,c=JSON.stringify(TK.it);tkAdd(k);renderP
   document.getElementById('codOk').textContent=ok?'✓ Agregado: '+((TK.it[TK.it.length-1]||{}).nom||x.t||'')+' · Total '+gs(tkTotal()):'';const i=document.getElementById('cod-in');i.value='';COD.hi=0;codRender();i.focus()}
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-pin]');if(!t)return;ev.preventDefault();ev.stopPropagation();posPin(t.dataset.pin)},true);
 document.addEventListener('input',ev=>{if(ev.target.id==='cod-in'){COD.hi=0;codRender()}});
+document.addEventListener('change',ev=>{const t=ev.target;if(!t.dataset||!t.dataset.rpc)return;if(!document.body.classList.contains('admin'))return;const [im,id]=t.dataset.rpc.split('|'),e=eqOf(im);if(!e)return;const r=(e.rep||[]).find(x=>x.id===id),c=num(t.value),old=(e.repc||{})[id]||0;if(c===old)return;const m=Object.assign({},e.repc);if(c)m[id]=c;else delete m[id];e.repc=m;addHist(im,'Costo de '+(r?r.t:'arreglo')+': '+(old?gs(old)+' → ':'')+gs(c)+' · '+quien());save();all();toast('Costo actualizado · costo final '+gs(eqC(e)))});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.dataset&&ev.target.dataset.rpc){ev.preventDefault();ev.target.blur()}});
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='obs-in'){ev.preventDefault();const b=document.querySelector('[data-obsadd]');if(b)b.click()}});
 document.addEventListener('keydown',ev=>{const enVender=location.hash==='#vender'||location.hash==='#caja-venta',codOn=document.getElementById('codM')&&document.getElementById('codM').classList.contains('on'),payOn=document.getElementById('payM').classList.contains('on');
   if(ev.target.id==='cod-in'){const M=codFind(ev.target.value);
@@ -1911,15 +1919,25 @@ function renderForm(){
 }
 const TITLES={usuarios:'Usuarios',funcionarios:'Funcionarios',cuenta:'Mi cuenta',servicio:'Servicio técnico',ajustes:'Ajustes y tickets',repuestos:'Repuestos',compras:'Compras',caja:'Caja del día',pendientes:'Pendientes',ventas:'Panel de ventas',vender:'Nueva venta',stock:'Stock',delivery:'Delivery',ordenes:'Movimientos',nueva:'Nuevo movimiento'};
 function all(){setTimeout(renderDet,0);renderServicio();renderAjustes();renderAcc();renderRep();renderCompras();renderCaja();kpis();renderPend();renderVentas();renderPanel();renderRuta();renderOrd();renderStock()}
+/* ================= PERMISOS ================= */
+const ROL=()=>(window.ME&&window.ME.rol)||'admin';
+const esVend=()=>ROL()==='vendedora';
+const puedeMod=()=>['admin','encargada','tecnico'].includes(ROL());
+const miNom=()=>norm(((window.ME&&window.ME.nombre)||'').split(' ')[0]);
+const esMia=v=>!esVend()||norm(String(v.vend||'').split(' ')[0])===miNom();
+const LIM0={'lariramosiphonero@gmail.com':['ajustes']};
+function bloqueadas(){const R=ROL(),em=((window.ME&&window.ME.email)||'').toLowerCase(),L=Object.assign({},LIM0,(S.tkt&&S.tkt.lim)||{});const b=new Set(L[em]||[]);if(R!=='admin')b.add('funcionarios');if(R==='vendedora')['caja','nueva','ajustes','compras','funcionarios','usuarios'].forEach(x=>b.add(x));return b}
+function aplicarPermisos(){const R=ROL(),B=bloqueadas();document.body.classList.toggle('vend',R==='vendedora');document.body.classList.toggle('esadmin',R==='admin');
+  document.querySelectorAll('#nav a').forEach(a=>{if(B.has(a.dataset.v))a.style.display='none'})}
 const OVL=['vender','caja'];
 function ovlClose(){location.hash=ui.base||'pendientes'}
-function show(){const v=(location.hash||'#pendientes').slice(1);const ok=TITLES[v]?v:'pendientes';
+function show(){aplicarPermisos();let v=(location.hash||'#pendientes').slice(1);if(bloqueadas().has(v)){toast('No tenés acceso a esa sección');v='pendientes';history.replaceState(null,'','#pendientes')}const ok=TITLES[v]?v:'pendientes';
   const ov=OVL.includes(ok);if(!ov)ui.base=ok;const base=ov?(ui.base||'pendientes'):ok;
   document.querySelectorAll('.view').forEach(s=>{s.classList.toggle('on',s.id==='v-'+base||s.id==='v-'+ok);s.classList.toggle('ovl',ov&&s.id==='v-'+ok)});
   document.body.classList.toggle('ovlon',ov);
   if(ov){const sec=document.getElementById('v-'+ok);if(!sec.querySelector(':scope>.ovlh'))sec.insertAdjacentHTML('afterbegin',`<div class="ovlh"><h2>${ok==='vender'?'Nueva venta':'Caja del día'}</h2><span class="meta">Esc para cerrar</span><button type="button" class="ovlx" data-ovlx="1" aria-label="Cerrar">✕</button></div>`);sec.scrollTop=0}
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));
-  document.getElementById('vt').textContent=TITLES[base];{const k=document.getElementById('kpis');if(k)k.style.display=['cuenta','ajustes','funcionarios','usuarios'].includes(base)?'none':''}
+  document.getElementById('vt').textContent=TITLES[base];{const k=document.getElementById('kpis');if(k)k.style.display=(esVend()||['delivery','tecnico'].includes(ROL())||['cuenta','ajustes','funcionarios','usuarios'].includes(base))?'none':''}
   if(ok==='servicio')renderServicio();if(ok==='cuenta')renderCuenta();if(ok==='funcionarios')renderFun();if(ok==='delivery')gpsPanel();if(ok==='caja')lockCaja();if(ok==='ajustes'){ui.tkReload=true;renderAjustes()}if(ok==='nueva')renderForm();if(ok==='compras'&&!document.querySelector('.citem'))renderCompraForm();if(ok==='vender')renderPOS();ui.pre=null;}
 document.getElementById('fecha').textContent=hoy.toLocaleDateString('es-PY',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 document.getElementById('tc').value=S.tc;
@@ -2062,6 +2080,7 @@ document.addEventListener('click',ev=>{if(!ev.target.closest('.pick'))document.q
   else if(D.reprog){o=O(D.reprog);o.est='pendiente';o.lim=d(1);o.log.push({f:ahora(),t:'Reprogramado para '+fmt(d(1))});toast('Reprogramado para mañana')}
   else if(D.cancel){o=O(D.cancel);o.est='cancelada';o.log.push({f:ahora(),t:'Cancelado'});if(o.imei&&!o.vuelta){const e=eqOf(o.imei);if(e.est==='Reservado'){e.est='Disponible';delete e.res;addHist(o.imei,'Reserva liberada: vuelve a stock')}}toast('Cancelado')}
   else if(D.rend){o=O(D.rend);o.rend=true;addMov('in','Rendición '+o.resp+' · #'+o.id+' '+o.cli,'Efectivo',efectivo(o));o.log.push({f:ahora(),t:'Rendido en caja '+gs(efectivo(o))});toast('Rendición registrada')}
+  else if(D.desemb&&esVend()){toast('No tenés permiso');return}
   else if(D.desemb){const v=S.ven.find(x=>x.id===+D.desemb);v.desemb=true;addMov('in','Desembolso '+finLines(v).map(p=>p.fo).join(' + ')+' · V-'+v.id+' '+v.cli,'Transferencia',finNeto(v));if(v.imei)addHist(v.imei,'Desembolso de '+v.forma+' recibido ('+gs(v.precio)+')');toast('Desembolso registrado')}
   else if(D.volvio){o=O(D.volvio);o.est='cerrada';o.log.push({f:ahora(),t:'Volvió a la tienda'});const e=eqOf(o.imei);if(e){e.est='Disponible';addHist(o.imei,'Volvió de '+(o.tipo==='garantia'?'garantía':'técnico'))}toast('Equipo de vuelta en la tienda')}
   else if(D.payok){const c=S.com.find(x=>x.id===+D.payok),m=Math.min(num(document.getElementById('pay-m').value),saldoC(c)),fo=document.getElementById('pay-f').value;if(!m){toast('Cargá el monto');return}
@@ -2161,6 +2180,6 @@ all();show();
 window.APP={get S(){return S},all,show,toast,save};
 };
 </script>
-<script src="sync.js?v=1796767259"></script>
+<script src="sync.js?v=1796767988"></script>
 </body>
 </html>

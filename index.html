@@ -389,6 +389,27 @@ body.admin .side nav a.adm{display:flex}
 .acgrid .acts{margin-top:14px}
 [data-vt][hidden]{display:none!important}
 #ig-prebox[hidden],#ig-repbox[hidden]{display:none}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin:6px 0 14px}
+.fcard{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:var(--sh)}
+.fcard h4{margin:0 0 10px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--mut)}
+.frow{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.frow:first-of-type{border-top:0}
+.frow svg{width:18px;height:18px;stroke:var(--teal2);fill:none;stroke-width:1.8}
+.frow>span{color:var(--mut);font-size:14px}
+.frow b{font-size:15.5px;font-weight:600;text-align:right;display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.frow.big b{font-size:20px;font-weight:700}
+.batb{display:inline-block;width:64px;height:8px;border-radius:99px;background:var(--soft);overflow:hidden}.batb i{display:block;height:100%;border-radius:99px}
+.cchip{border-radius:99px;padding:2px 12px;font-size:13.5px;background:var(--soft)}
+.cchip.c-nuevo,.cchip.c-cpo{background:#e3f6ec;color:#11734b}.cchip.c-seminuevo{background:var(--acc2);color:var(--acc)}.cchip.c-outlet{background:#fff1d6;color:#8a5a00}
+.fcard.obs{margin-bottom:14px}.fcard.obs .row{align-items:center}.fcard.obs h4{margin:0}
+.obsl{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.obsl li{background:light-dark(#fffaf0,#262115);border-left:3px solid #f0c96a;border-radius:10px;padding:9px 12px}
+.obsl p{margin:0;font-size:14.5px;white-space:pre-wrap}.obsl small{color:var(--mut);font-size:12px}
+.obsadd{display:flex;gap:8px;margin-top:6px}.obsadd input{flex:1;min-height:40px}
+.reps .rp .qx{background:transparent;border:1px solid var(--line);color:var(--mut);min-height:32px;border-radius:10px}
+.reps .rp .qx:hover{color:var(--coral);border-color:var(--coral)}
+button:disabled,button[disabled]{opacity:.45;cursor:not-allowed}
+.dbody .dacts{margin-bottom:12px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{min-height:36px;border-radius:99px;padding:0 14px;background:var(--soft);border:1px solid var(--line);font-weight:500}.chips button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .reps{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}
 .reps .rp{display:grid;grid-template-columns:auto 1fr auto auto;gap:12px;align-items:center;background:var(--soft);border-radius:14px;padding:10px 14px}
@@ -1619,13 +1640,31 @@ function renderStock(){
   document.getElementById('teq').innerHTML=L.length?L.map(e=>`<tr class="click ${ui.ficha===e.imei?'sel':''}" data-eq="${esc(e.imei)}" tabindex="0"><td><strong>${esc(e.mod)} ${esc(gbT(e))}</strong><div class="meta">${esc(e.col)} · …${esc(e.imei.slice(-4))}${e.ver===false?' <span class="pill" style="background:#fff4d6;color:#8a5a00">a verificar</span>':''}${repPend(e)?` <span class="pill amb">🔧 ${repPend(e)} por hacer</span>`:''}</div></td><td>${esc(e.cond)}</td><td class="r">${batT(e)}</td><td class="r money">${gs(e.precio)}</td><td class="r adm money">${gs(eqC(e))}</td><td><span class="pill ${pcEq(e)}">${esc(e.est)}</span></td></tr>`).join(''):'<tr><td colspan="6">Ningún equipo con esa búsqueda.</td></tr>';
   renderDet();
 }
-function fichaHtml(e){const m=e.precio-eqC(e);
-   return `<div class="dacts"><button class="sm adm" data-edit="eq:${esc(e.imei)}">Editar</button><button class="sm" data-etq="eq:${esc(e.imei)}">Imprimir etiqueta</button></div>
-   <div class="specs"><div><span>Condición</span><b>${esc(e.cond)}</b></div><div><span>Batería</span><b>${batT(e)}</b></div><div><span>Garantía</span><b>${e.gar} meses</b></div><div><span>Precio efectivo</span><b class="money">${gs(e.precio)}</b></div><div><span>Ingreso</span><b>${fmt(e.ing)}</b></div>
-   <div class="adm"><span>Proveedor</span><b>${esc(e.prov)}</b></div><div class="adm"><span>Costo</span><b class="money">${dual(eqC(e))}</b></div><div class="adm"><span>Ganancia estimada</span><b class="money" style="color:${m<0?'var(--coral)':'var(--ok)'}">${gs(m)}</b></div></div>
+function fichaHtml(e){const c=eqC(e),rc=repCost(e),base=c-rc,m=e.precio?e.precio-c:null,bat=+e.bat||0,bc=bat>=85?'var(--ok)':bat>=78?'#d08a00':'var(--coral)';
+   const O=[...(e.det?[{t:e.det,f:fmt(e.ing),p:'Al ingresar'}]:[]),...(e.obs||[])];
+   const ic=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+   return `<div class="dacts"><button class="sm adm" data-edit="eq:${esc(e.imei)}">✏️ Editar</button><button class="sm" data-etq="eq:${esc(e.imei)}">🏷️ Imprimir etiqueta</button>${['Disponible','Reservado'].includes(e.est)?`<button class="sm pri" data-vender="${esc(e.imei)}">Vender este equipo</button>`:''}</div>
+   <div class="fgrid">
+    <div class="fcard"><h4>El equipo</h4>
+     <div class="frow">${ic('<path d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7z"/>')}<span>Condición</span><b><span class="cchip c-${esc(String(e.cond||'').split(' ')[0].toLowerCase())}">${esc(e.cond||'—')}</span></b></div>
+     <div class="frow">${ic('<rect x="3" y="7" width="16" height="10" rx="2.5"/><path d="M21 11v2"/>')}<span>Batería</span><b>${bat?`<span class="batb"><i style="width:${Math.min(bat,100)}%;background:${bc}"></i></span>${bat}%`:'—'}</b></div>
+     <div class="frow">${ic('<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>')}<span>Garantía</span><b>${e.gar||0} meses</b></div>
+     <div class="frow">${ic('<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>')}<span>Ingresó</span><b>${fmt(e.ing)}</b></div>
+     <div class="frow adm">${ic('<path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/>')}<span>Origen</span><b>${esc(e.prov||'—')}</b></div>
+    </div>
+    <div class="fcard"><h4>Números</h4>
+     <div class="frow big">${ic('<path d="M12 3v18M16.5 7.5C16.5 5.6 14.5 4.5 12 4.5S7.5 5.8 7.5 7.8c0 4.7 9 2.7 9 7.4 0 2-2 3.3-4.5 3.3s-4.5-1.1-4.5-3"/>')}<span>Precio de venta</span><b class="money">${e.precio?gs(e.precio):'<span class="meta">Sin precio todavía</span>'}</b></div>
+     <div class="frow adm">${ic('<path d="M4 7h16v12H4z"/><path d="M4 11h16"/>')}<span>Costo${rc?' del equipo':''}</span><b class="money">${dual(base)}</b></div>
+     ${rc?`<div class="frow adm">${ic('<path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>')}<span>+ Reparaciones</span><b class="money">${gs(rc)}</b></div><div class="frow adm"><span></span><span>Costo total</span><b class="money">${gs(c)}</b></div>`:''}
+     <div class="frow adm">${ic('<path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/>')}<span>Ganancia estimada</span><b class="money" style="color:${m==null?'var(--mut)':m<0?'var(--coral)':'var(--ok)'}">${m==null?'Falta precio':gs(m)+(e.precio?' · '+Math.round(m/e.precio*100)+'%':'')}</b></div>
+    </div>
+   </div>
+   <div class="fcard obs"><div class="row"><h4>📝 Observaciones</h4><span class="meta">${O.length?O.length+(O.length===1?' nota':' notas'):''}</span></div>
+    ${O.length?`<ul class="obsl">${O.slice().reverse().map(o=>`<li><p>${esc(o.t)}</p><small>${esc(o.f||'')}${o.p?' · '+esc(o.p):''}</small></li>`).join('')}</ul>`:'<p class="meta" style="margin:4px 0 8px">Sin observaciones. Anotá rayones, detalles, qué trae, etc.</p>'}
+    <div class="obsadd"><input id="obs-in" placeholder="Agregar una observación…" aria-label="Nueva observación" autocomplete="off"><button class="sm" data-obsadd="${esc(e.imei)}">Agregar</button></div>
+   </div>
    ${e.est==='En revisión'?`<div class="falla"><strong>Recibido en canje, falta revisar</strong>${e.det?`<div class="meta" style="margin-top:4px">Detalles: ${esc(e.det)}</div>`:''}<div class="f2"><div><label for="rv-pre">Precio de venta (Gs.)</label><input id="rv-pre" inputmode="numeric" placeholder="Precio para la web y la tienda"></div><div><label for="rv-cond">Condición final</label><select id="rv-cond">${CONDS.map(c=>`<option ${c===e.cond?'selected':''}>${c}</option>`).join('')}</select></div></div><div class="acts"><button class="pri" data-revok="${esc(e.imei)}">Revisado: pasar a disponible</button></div></div>`:''}
    ${e.ver===false&&e.est!=='Baja'?`<div class="falla" style="background:#fff8e6;border-color:#f0c96a"><strong>Traído de ENCOM: falta confirmar que está en el local</strong><div class="meta" style="margin-top:4px">En ENCOM figuraba como: ${esc(e.nomEnc||'')}</div><div class="acts"><button class="pri" data-verok="${esc(e.imei)}">Está en el local ✓</button><button data-verno="${esc(e.imei)}">No está (dar de baja)</button></div></div>`:''}
-   ${['Disponible','Reservado'].includes(e.est)?`<div class="acts"><button class="pri" data-vender="${esc(e.imei)}">Vender este equipo</button></div>`:''}
    ${repHtml(e)}
    <h3 style="font-size:15px;margin-top:16px">Vida del equipo</h3>
    <ul class="hist">${e.hist.slice().reverse().map(h=>`<li>${esc(h.t)}<small>${esc(h.f)}</small></li>`).join('')}</ul>`}
@@ -1637,7 +1676,7 @@ function repHtml(e){const R=e.rep||[],adm=document.body.classList.contains('admi
   const pend=repPend(e),tc=repCost(e),rsOpts=(S.rs||[]).filter(r=>r.st>0);
   return `<div class="repbox"><div class="row"><h3>🔧 Reparaciones ${e.est==='Por reparar'?'pendientes':''}</h3><span class="pill ${pend?'amb':'grn'}">${pend?pend+' por hacer':'Todo hecho'}</span></div>
    ${e.repa?`<div class="meta">A cargo de: <b>${esc(e.repa)}</b></div>`:''}
-   <div class="reps">${R.map(r=>`<div class="rp ${r.ok?'ok':''}"><button type="button" class="ck" data-rpok="${esc(e.imei)}|${r.id}" aria-label="${r.ok?'Marcar como no hecho':'Marcar como hecho'}">${r.ok?'✓':''}</button><div><b>${esc(r.t)}</b><div class="meta">${r.ok?'Hecho '+esc(r.okf||'')+(r.okp?' por '+esc(r.okp):'')+(r.rep?' · repuesto: '+esc(r.rep):''):'Pendiente · agregado '+esc(r.f||'')}${r.n?' · '+esc(r.n):''}</div></div>${adm?`<span class="money meta">${e.repc&&e.repc[r.id]?gs(e.repc[r.id]):''}</span>`:'<span></span>'}<button type="button" class="sm lnk" data-rpdel="${esc(e.imei)}|${r.id}" aria-label="Quitar">Quitar</button></div>`).join('')||'<p class="empty">Todavía no cargaste qué le falta.</p>'}</div>
+   <div class="reps">${R.map(r=>`<div class="rp ${r.ok?'ok':''}"><button type="button" class="ck" data-rpok="${esc(e.imei)}|${r.id}" aria-label="${r.ok?'Marcar como no hecho':'Marcar como hecho'}">${r.ok?'✓':''}</button><div><b>${esc(r.t)}</b><div class="meta">${r.ok?'Hecho '+esc(r.okf||'')+(r.okp?' por '+esc(r.okp):'')+(r.rep?' · repuesto: '+esc(r.rep):''):'Pendiente · agregado '+esc(r.f||'')}${r.n?' · '+esc(r.n):''}</div></div>${adm?`<span class="money meta">${e.repc&&e.repc[r.id]?gs(e.repc[r.id]):''}</span>`:'<span></span>'}<button type="button" class="sm qx" data-rpdel="${esc(e.imei)}|${r.id}" aria-label="Quitar">Quitar</button></div>`).join('')||'<p class="empty">Todavía no cargaste qué le falta.</p>'}</div>
    <div class="repadd"><div><label for="rp-t">Agregar arreglo</label><select id="rp-t">${REPT.map(t=>`<option>${t}</option>`).join('')}<option value="">Otro…</option></select></div><div><label for="rp-n">Detalle (opcional)</label><input id="rp-n" placeholder="Ej.: pantalla OLED"></div><button class="sm" data-rpadd="${esc(e.imei)}">Agregar</button></div>
    <details style="margin-top:10px"><summary class="meta" style="cursor:pointer">Al marcar como hecho: repuesto usado y costo</summary><div class="f2" style="margin-top:6px"><div><label for="rp-rs">Repuesto del stock (descuenta 1)</label><select id="rp-rs"><option value="">— ninguno —</option>${rsOpts.map(r=>`<option value="${r.id}">${esc(r.nom)} · quedan ${r.st}</option>`).join('')}</select></div>${adm?`<div><label for="rp-c">Costo del arreglo (Gs.)</label><input id="rp-c" inputmode="numeric" placeholder="Si usás repuesto se toma su costo"></div>`:''}<div><label for="rp-a">A cargo de</label><input id="rp-a" value="${esc(e.repa||'')}" placeholder="Juan (técnico)"></div></div></details>
    ${adm&&tc?`<div class="meta" style="margin-top:8px">Costo de reparaciones: <b>${gs(tc)}</b> · se suma al costo del equipo</div>`:''}
@@ -1668,7 +1707,8 @@ function ingOk(){const g=id=>document.getElementById(id),v=id=>g(id).value.trim(
   const e={imei,mod,gb:num(v('ig-gb'))||'',col:v('ig-col')||'—',cond,bat:num(v('ig-bat'))||0,cat:g('ig-cat').value,prov:(org.startsWith('Canje')?'Canje':org.startsWith('Devol')?'Devolución':'Propio')+(de?' · '+de:''),costoGs:cos,costo:usdOf(cos),precio:pre||0,gar:GAR[cond]||4,ing:f,est:IG.est,det:v('ig-det'),rep:reps.map(t=>({id:nid(),t,f:ahora()})),hist:[{f:ahora(),t:'Ingresado: '+org+(de?' de '+de:'')+(va?' (venta '+va+')':'')+(cos?' · tomado en '+gs(cos):'')+' · '+quien()}]};
   if(reps.length)e.hist.push({f:ahora(),t:'Falta: '+reps.join(', ')});
   S.eq.push(e);save();all();g('ingM').classList.remove('on');ui.eqF=IG.est==='Por reparar'?'rep':IG.est==='Disponible'?'disp':'rev';renderStock();detOpen('eq',imei);toast('Equipo ingresado al stock');return true}
-document.addEventListener('click',ev=>{const b=ev.target.closest('[data-rpstart],[data-rpadd],[data-rpok],[data-rpdel],[data-rpfin],[data-ingopen],[data-ingclose],[data-ingok],[data-igest],[data-igrep]');if(!b)return;ev.stopPropagation();const D=b.dataset;
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-obsadd],[data-rpstart],[data-rpadd],[data-rpok],[data-rpdel],[data-rpfin],[data-ingopen],[data-ingclose],[data-ingok],[data-igest],[data-igrep]');if(!b)return;ev.stopPropagation();const D=b.dataset;
+  if(D.obsadd){const e=eqOf(D.obsadd),i=document.getElementById('obs-in'),t=i.value.trim();if(!t){i.focus();return}e.obs=e.obs||[];e.obs.push({t,f:ahora(),p:quien()});addHist(e.imei,'Observación: '+t+' · '+quien());save();all();setTimeout(()=>{const x=document.getElementById('obs-in');if(x)x.focus()},30);return}
   if(D.ingopen){if(!document.body.classList.contains('admin')){toast('Solo las encargadas pueden ingresar equipos');return}ingOpen();return}
   if(D.ingclose){document.getElementById('ingM').classList.remove('on');return}
   if(D.ingok){ingOk();return}
@@ -1681,7 +1721,7 @@ function detOpen(t,id){ui.det={t,id};renderDet();const m=document.getElementById
 function detClose(){ui.det=null;document.getElementById('detM').classList.remove('on')}
 function dHead(tit,sub,pills,price,plbl){return `<div class="dhead"><div style="min-width:0"><h2 id="detT">${tit}</h2>${sub?`<div class="dsub">${sub}</div>`:''}${pills?`<div class="dpills">${pills}</div>`:''}</div><div style="display:flex;gap:14px;align-items:flex-start">${price!=null?`<div class="dprice"><small>${plbl||'Precio'}</small>${price}</div>`:''}<button class="dx" data-detx="1" aria-label="Cerrar">✕</button></div></div>`}
 function renderDet(){const box=document.getElementById('detBox');if(!box||!ui.det)return;const {t,id}=ui.det;let h='';
-  if(t==='eq'){const e=eqOf(id);if(!e){detClose();return}h=dHead(esc(e.mod+' '+gbT(e)+' '+(e.col||'')),'IMEI / serie '+esc(e.imei)+(e.cat?' · '+esc(CLAB[e.cat]||e.cat):''),`<span class="pill">${esc(e.est)}</span><span class="pill">${esc(e.cond)}</span><span class="pill">${esc(donde(e))}</span>`,gs(e.precio),'Precio')+`<div class="dbody">${fichaHtml(e)}</div>`}
+  if(t==='eq'){const e=eqOf(id);if(!e){detClose();return}h=dHead(esc(e.mod+' '+gbT(e)+' '+(e.col||'')),'IMEI / serie '+esc(e.imei)+(e.cat?' · '+esc(CLAB[e.cat]||e.cat):''),`<span class="pill">${esc(e.est)}</span><span class="pill">${esc(e.cond)}</span>${donde(e)!=='—'?`<span class="pill">${esc(donde(e))}</span>`:''}${repPend(e)?`<span class="pill">🔧 ${repPend(e)} por hacer</span>`:''}`,e.precio?gs(e.precio):'Sin precio','Precio')+`<div class="dbody">${fichaHtml(e)}</div>`}
   else if(t==='ven'){const v=S.ven.find(x=>x.id===id);if(!v){detClose();return}const [el]=estV(v);h=dHead('Venta V-'+v.id+' · '+esc(v.cli||'Consumidor final'),fmt(v.f)+' '+esc(v.h||'')+' · vendió '+esc(v.vend||'—'),`<span class="pill">${esc(el)}</span><span class="pill">${esc(formasTxt(v))}</span>`,gs(v.precio),'Total')+`<div class="dbody">${ventaDet(v).replace(/^<tr class="vdet"><td colspan="9">/,'').replace(/<\/td><\/tr>$/,'')}</div>`}
   else if(t==='ord'){const o=S.ord.find(x=>x.id===id);if(!o){detClose();return}const [el]=EST_O[o.est]||['—'];h=dHead('Movimiento #'+o.id+' · '+esc(TIPOS[o.tipo]||''),esc(o.cli||'')+(o.resp?' · '+esc(o.resp):''),`<span class="pill">${esc(el)}</span>${atrasada(o)?'<span class="pill">atrasado</span>':''}`,null)+`<div class="dbody">${ordDetHtml(o)}</div>`}
   else if(t==='ot'){const o=(S.sto||[]).find(x=>x.id===id);if(!o){detClose();return}const [el]=OTE[o.est]||['—'];h=dHead(otNum(o)+' · '+esc(o.cli),esc(o.mod)+(o.col?' '+esc(o.col):'')+' · '+esc(o.falla||''),`<span class="pill">${esc(el)}</span>${o.prio==='Urgente'?'<span class="pill">urgente</span>':''}`,o.pre?gs(o.pre):null,'Presupuesto')+`<div class="dbody">${otDetHtml(o)}</div>`}
@@ -1774,6 +1814,7 @@ function codAdd(k){const n=TK.it.length,c=JSON.stringify(TK.it);tkAdd(k);renderP
   document.getElementById('codOk').textContent=ok?'✓ Agregado: '+((TK.it[TK.it.length-1]||{}).nom||x.t||'')+' · Total '+gs(tkTotal()):'';const i=document.getElementById('cod-in');i.value='';COD.hi=0;codRender();i.focus()}
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-pin]');if(!t)return;ev.preventDefault();ev.stopPropagation();posPin(t.dataset.pin)},true);
 document.addEventListener('input',ev=>{if(ev.target.id==='cod-in'){COD.hi=0;codRender()}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='obs-in'){ev.preventDefault();const b=document.querySelector('[data-obsadd]');if(b)b.click()}});
 document.addEventListener('keydown',ev=>{const enVender=location.hash==='#vender'||location.hash==='#caja-venta',codOn=document.getElementById('codM')&&document.getElementById('codM').classList.contains('on'),payOn=document.getElementById('payM').classList.contains('on');
   if(ev.target.id==='cod-in'){const M=codFind(ev.target.value);
     if(ev.key==='Enter'){ev.preventDefault();const q=norm(ev.target.value).trim();if(!q)return;const ex=M.length===1?M[0]:M.find(x=>x.imei&&norm(x.imei)===q);const pick=ex||M[COD.hi];if(pick)codAdd(pick.k);else{document.getElementById('codOk').textContent='';toast('No se encontró: '+ev.target.value);ev.target.select()}return}
@@ -2119,6 +2160,6 @@ all();show();
 window.APP={get S(){return S},all,show,toast,save};
 };
 </script>
-<script src="sync.js?v=1796766534"></script>
+<script src="sync.js?v=1796767155"></script>
 </body>
 </html>

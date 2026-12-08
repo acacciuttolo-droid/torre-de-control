@@ -362,6 +362,31 @@ th{font-weight:500;letter-spacing:.06em}
 @media(max-width:820px){.side{margin:0;border-radius:0;height:auto;top:0}.app{grid-template-columns:1fr}}
 @media(min-width:821px){.side nav{overflow-y:auto;flex:1 1 auto;min-height:0;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent;margin-right:-6px;padding-right:6px}.side nav a{min-height:36px;padding:6px 12px;font-size:14px}.brand{padding-bottom:10px;margin-bottom:8px}.brand .logo{width:120px}.who{flex:none;padding-top:10px}}
 @media(min-width:821px) and (max-height:760px){.side nav a{min-height:32px;padding:4px 12px;font-size:13.5px}.brand .logo{width:96px}.brand span{display:none}}
+html,body{overflow-x:clip}
+body.admin .side nav a.adm{display:flex}
+.side nav{overflow-x:hidden}
+@media(min-width:821px){.side nav{margin-right:0;padding-right:2px}}
+/* Mi cuenta */
+.acct{display:flex;align-items:center;gap:20px;padding:26px 28px;border-radius:var(--r);background:linear-gradient(135deg,var(--teal),#8fd8d3);color:#fff;box-shadow:var(--sh);margin-bottom:18px;flex-wrap:wrap}
+.acct .av{width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;font:700 28px "Fira Sans",sans-serif;flex:none;border:3px solid rgba(255,255,255,.5)}
+.acct h2{color:#fff;font-size:26px;margin:0}
+.acct .em{opacity:.92;font-size:15px;overflow-wrap:anywhere}
+.acct .rol{margin-left:auto;background:rgba(255,255,255,.22);border-radius:99px;padding:6px 14px;font-weight:600;font-size:14px}
+.acgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;align-items:start}
+.acgrid .panel{margin:0}
+.acgrid .ico{width:42px;height:42px;border-radius:14px;background:var(--acc2);color:var(--acc);display:grid;place-items:center;flex:none}
+.acgrid .ico svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
+.acgrid .ph{justify-content:flex-start;gap:12px}
+.acgrid .ph .pill{margin-left:auto}
+.temas{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.temas button{flex-direction:column;align-items:stretch;gap:8px;padding:10px;min-height:0;border-radius:16px;background:var(--soft);border:2px solid transparent;font-weight:500}
+.temas button.on{border-color:var(--acc);background:var(--surf)}
+.temas .pv{height:58px;border-radius:10px;display:grid;grid-template-columns:22% 1fr;overflow:hidden;border:1px solid var(--line)}
+.temas .pv i{display:block}.temas .pv b{display:flex;flex-direction:column;gap:5px;padding:8px}.temas .pv b em{display:block;height:7px;border-radius:4px}
+.pvl i{background:#363e46}.pvl b{background:#e9eff1}.pvl em{background:#fff}.pvl em:first-child{background:#6cc6c8}
+.pvd i{background:#0c0f12}.pvd b{background:#111518}.pvd em{background:#1b2126}.pvd em:first-child{background:#4fb2b6}
+.pva{position:relative}.pva i{background:linear-gradient(90deg,#363e46 50%,#0c0f12 50%)}.pva b{background:linear-gradient(90deg,#e9eff1 50%,#111518 50%)}.pva em{background:linear-gradient(90deg,#fff 50%,#1b2126 50%)}.pva em:first-child{background:#6cc6c8}
+.acgrid .acts{margin-top:14px}
 /* Caja y Nueva venta como ventana, igual que ENCOM */
 body.ovlon{overflow:hidden}
 body.ovlon:before{content:"";position:fixed;inset:0;background:rgba(20,26,30,.45);backdrop-filter:blur(3px);z-index:39}
@@ -1249,20 +1274,22 @@ document.addEventListener('pointerdown',ev=>{if(ev.target.closest&&ev.target.clo
 function temaAplicar(t){if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;try{localStorage.setItem('tema',t||'auto')}catch(e){}}
 function renderCuenta(){const el=document.getElementById('cuentaBody');if(!el)return;const M=window.ME||{nombre:'Demo',email:'',rol:'admin',meta:{}};const tema=(()=>{try{return localStorage.getItem('tema')||'auto'}catch(e){return 'auto'}})();
   const RL={admin:'Administrador',encargada:'Encargada',vendedora:'Vendedora',tecnico:'Técnico',delivery:'Delivery'};const vePin=!(M.rol==='delivery'||M.rol==='tecnico');
-  el.innerHTML=`<div class="grid2"><div>
-   <div class="panel"><div class="ph"><h2>Tus datos</h2></div><div class="specs" style="margin-top:8px"><div><span>Nombre</span><b>${esc(M.nombre)}</b></div><div><span>Correo</span><b>${esc(M.email)}</b></div><div><span>Rol</span><b>${esc(RL[M.rol]||M.rol)}</b></div></div><p class="note" style="margin-top:8px">El nombre y el rol los cambia el administrador.</p></div>
-   <div class="panel"><div class="ph"><h2>Apariencia</h2></div><p class="note">Se guarda en este dispositivo.</p><div class="seg" id="segTema"></div></div>
-  </div><div>
-   ${vePin?`<div class="panel"><div class="ph"><h2>PIN de caja</h2><span class="pill ${tienePin()?'grn':'amb'}">${tienePin()?'Configurado':'Sin PIN'}</span></div><p class="note">Te lo pide cada vez que entrás a la caja. Es personal: no lo compartas.</p>
+  const ini=(M.nombre||'?').split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+  const tb=(k,l,c)=>`<button type="button" class="${tema===k?'on':''}" data-seg="tema" data-val="${k}" aria-pressed="${tema===k}"><span class="pv ${c}"><i></i><b><em></em><em></em><em></em></b></span>${l}</button>`;
+  el.innerHTML=`<div class="acct"><div class="av" aria-hidden="true">${esc(ini)}</div><div style="min-width:0"><h2>${esc(M.nombre)}</h2><div class="em">${esc(M.email)}</div></div><span class="rol">${esc(RL[M.rol]||M.rol)}</span></div>
+  <div class="acgrid">
+   <div class="panel"><div class="ph"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><h2>Apariencia</h2></div><p class="note">Se guarda en este dispositivo.</p>
+    <div class="temas">${tb('auto','Automático','pva')}${tb('light','Claro','pvl')}${tb('dark','Oscuro','pvd')}</div>
+    <p class="note" style="margin-top:14px">Tu nombre y tu rol los cambia el administrador.</p></div>
+   ${vePin?`<div class="panel"><div class="ph"><span class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></span><h2>PIN de caja</h2><span class="pill ${tienePin()?'grn':'amb'}">${tienePin()?'Configurado':'Sin PIN'}</span></div><p class="note">Te lo pide cada vez que entrás a la caja. Es personal: no lo compartas.</p>
     <div class="f2">${tienePin()?`<div class="full"><label for="cp-act">PIN actual</label><input id="cp-act" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></div>`:''}<div><label for="cp-n1">PIN nuevo (4 a 6 números)</label><input id="cp-n1" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></div><div><label for="cp-n2">Repetí el PIN</label><input id="cp-n2" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></div></div>
     <div class="acts"><button class="pri" data-cpin="1">${tienePin()?'Cambiar PIN':'Crear PIN'}</button></div>
     ${tienePin()?`<details style="margin-top:10px"><summary class="meta" style="cursor:pointer">¿Te olvidaste el PIN?</summary><p class="note">Confirmá con tu contraseña de la Torre de Control y elegí un PIN nuevo arriba (sin completar "PIN actual").</p><label for="cp-pass">Contraseña de la Torre</label><input id="cp-pass" type="password" autocomplete="current-password"><div class="acts"><button data-cpinr="1">Restablecer PIN</button></div></details>`:''}
     <p id="cp-err" class="meta" style="color:var(--coral)"></p></div>`:''}
-   <div class="panel"><div class="ph"><h2>Contraseña de la Torre</h2></div><p class="note">La que usás para entrar al sistema. Si te dieron una provisoria, cambiala acá.</p>
+   <div class="panel"><div class="ph"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2M14 9l2 2"/></svg></span><h2>Contraseña de la Torre</h2></div><p class="note">La que usás para entrar al sistema. Si te dieron una provisoria, cambiala acá.</p>
     <div class="f2"><div><label for="cw-1">Contraseña nueva</label><input id="cw-1" type="password" autocomplete="new-password" minlength="8"></div><div><label for="cw-2">Repetila</label><input id="cw-2" type="password" autocomplete="new-password"></div></div>
     <div class="acts"><button class="pri" data-cpass="1">Cambiar contraseña</button></div><p id="cw-err" class="meta" style="color:var(--coral)"></p></div>
-  </div></div>`;
-  seg('segTema',[['auto','Automático'],['light','☀️ Claro'],['dark','🌙 Oscuro']],tema,'tema');
+  </div>`;
 }
 
 /* ================= BUSCADOR DE VENTAS ================= */
@@ -1713,7 +1740,7 @@ function show(){const v=(location.hash||'#pendientes').slice(1);const ok=TITLES[
   document.body.classList.toggle('ovlon',ov);
   if(ov){const sec=document.getElementById('v-'+ok);if(!sec.querySelector(':scope>.ovlh'))sec.insertAdjacentHTML('afterbegin',`<div class="ovlh"><h2>${ok==='vender'?'Nueva venta':'Caja del día'}</h2><span class="meta">Esc para cerrar</span><button type="button" class="ovlx" data-ovlx="1" aria-label="Cerrar">✕</button></div>`);sec.scrollTop=0}
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));
-  document.getElementById('vt').textContent=TITLES[base];
+  document.getElementById('vt').textContent=TITLES[base];{const k=document.getElementById('kpis');if(k)k.style.display=['cuenta','ajustes','funcionarios','usuarios'].includes(base)?'none':''}
   if(ok==='servicio')renderServicio();if(ok==='cuenta')renderCuenta();if(ok==='funcionarios')renderFun();if(ok==='delivery')gpsPanel();if(ok==='caja')lockCaja();if(ok==='ajustes'){ui.tkReload=true;renderAjustes()}if(ok==='nueva')renderForm();if(ok==='compras'&&!document.querySelector('.citem'))renderCompraForm();if(ok==='vender')renderPOS();ui.pre=null;}
 document.getElementById('fecha').textContent=hoy.toLocaleDateString('es-PY',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 document.getElementById('tc').value=S.tc;
@@ -1955,6 +1982,6 @@ all();show();
 window.APP={get S(){return S},all,show,toast,save};
 };
 </script>
-<script src="sync.js?v=1796607207"></script>
+<script src="sync.js?v=1796765288"></script>
 </body>
 </html>

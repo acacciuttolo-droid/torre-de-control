@@ -1716,7 +1716,7 @@ function fichaHtml(e){const c=eqC(e),rc=repCost(e),base=c-rc,m=e.precio?e.precio
    <ul class="hist">${e.hist.slice().reverse().map(h=>`<li>${esc(h.t)}<small>${esc(h.f)}</small></li>`).join('')}</ul>`}
 /* ================= CLIENTES Y GARANTÍAS ================= */
 const digs=x=>String(x||'').replace(/\D+/g,'');
-function cliKey(c,ci,tel){const k=digs(ci);if(k.length>=5)return 'ci:'+k;const t=digs(tel).slice(-8);if(t.length>=7)return 'tel:'+t;const n=norm(c||'').trim();return n&&!/^consumidor final/.test(n)&&n!=='cliente st'?'n:'+n:null}
+function cliKey(c,ci,tel){const k=digs(ci);if(k.length>=5)return 'ci:'+k;const t=digs(tel).slice(-8);if(t.length>=7)return 'tel:'+t;const n=norm(c||'').trim();return n&&!/^(consumidor final|cliente ocasional|cliente st|cliente$|sin nombre)/.test(n)?'n:'+n:null}
 function imeisDe(v){return [...new Set([v.imei,...(v.imeis||[]),...(v.items||[]).map(i=>i.imei)].filter(Boolean))]}
 function garDe(v,im){const e=eqOf(im),g=(e&&e.gar)||GAR[(e&&e.cond)||v.cond]||(v.cond==='Nuevo'||v.cond==='CPO'?12:6);const t=pD(v.f);const vence=iso(new Date(t.getFullYear(),t.getMonth()+g,t.getDate(),12));return {g,vence,ok:vence>=d(0),e}}
 function clientes(){const M={};const add=(k,o)=>{if(!k)return;const c=M[k]||(M[k]={k,nom:'',ci:'',tel:'',ven:[],ots:[],tot:0,ult:'',eqs:[]});if(o.cli&&o.cli.length>c.nom.length)c.nom=o.cli;if(o.ci&&!c.ci)c.ci=o.ci;if(o.tel&&!c.tel)c.tel=o.tel;return c};
@@ -2325,6 +2325,6 @@ all();show();
 window.APP={get S(){return S},all,show,toast,save};
 };
 </script>
-<script src="sync.js?v=1796769253"></script>
+<script src="sync.js?v=1796769438"></script>
 </body>
 </html>

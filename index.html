@@ -389,6 +389,8 @@ body.admin .side nav a.adm{display:flex}
 .pva{position:relative}.pva i{background:linear-gradient(90deg,#363e46 50%,#0c0f12 50%)}.pva b{background:linear-gradient(90deg,#e9eff1 50%,#111518 50%)}.pva em{background:linear-gradient(90deg,#fff 50%,#1b2126 50%)}.pva em:first-child{background:#6cc6c8}
 .acgrid .acts{margin-top:14px}
 [data-vt][hidden]{display:none!important}
+.origbox{display:flex;gap:12px;align-items:flex-start;background:var(--acc2);border-radius:16px;padding:12px 16px;margin:0 0 14px}.origbox>span{font-size:20px}
+body.admin .origbox.adm{display:flex}.orig a,.origbox a{color:var(--acc);font-weight:600}
 .esadm{display:none}body.esadmin .esadm{display:block}
 .gcard{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;border-radius:18px;padding:16px 18px;background:var(--soft);margin-bottom:10px}
 .gcard .st{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-size:24px}
@@ -1420,7 +1422,7 @@ function renderCuenta(){const el=document.getElementById('cuentaBody');if(!el)re
 /* ================= BUSCADOR DE VENTAS ================= */
 function ventaTxt(v){return [('V-'+v.id),v.cli,v.ci,v.tel,v.mod,v.cond,v.imei,v.fact,v.vend,formasTxt(v),...(v.items||[]).map(i=>i.nom+' '+(i.imei||'')),...(v.accs||[]).map(a=>a.nom)].filter(Boolean).join(' ')}
 function ventaDet(v){const adm=document.body.classList.contains('admin'),g=ganancia(v),it=(v.items&&v.items.length)?v.items:[{nom:v.mod||eqName(v.imei),cant:1,pre:v.precio,imei:v.imei}];
-  return `<tr class="vdet"><td colspan="9"><div class="grid2" style="gap:12px;margin:4px 0"><div><b>Productos</b>${it.map(i=>`<div class="row"><span>${esc((i.cant||1)+' × '+i.nom)}${i.imei?`<div class="meta">IMEI ${esc(i.imei)}</div>`:''}</span><span class="money">${gs((i.pre||0)*(i.cant||1))}</span></div>`).join('')}${v.accs&&v.accs.length&&v.imei?`<div class="meta">Con: ${esc(v.accs.map(a=>a.cant+' '+a.nom+(a.pre?'':' (regalo)')).join(', '))}</div>`:''}</div>
+  return `<tr class="vdet"><td colspan="9"><div class="grid2" style="gap:12px;margin:4px 0"><div><b>Productos</b>${it.map(i=>`<div class="row"><span>${esc((i.cant||1)+' × '+i.nom)}${i.imei?`<div class="meta">IMEI ${esc(i.imei)}</div>${origenHtml(i.imei,true)}`:''}</span><span class="money">${gs((i.pre||0)*(i.cant||1))}</span></div>`).join('')}${v.accs&&v.accs.length&&v.imei?`<div class="meta">Con: ${esc(v.accs.map(a=>a.cant+' '+a.nom+(a.pre?'':' (regalo)')).join(', '))}</div>`:''}</div>
    <div><b>Pago</b>${pagosOf(v).map(p=>`<div class="row"><span>${esc(fl(p.fo))}</span><span class="money">${gs(p.m)}</span></div>`).join('')}<div class="meta" style="margin-top:6px">Cliente ${esc(v.cli||'—')}${v.ci?' · CI/RUC '+esc(v.ci):''}${v.tel?' · '+esc(v.tel):''} · Factura ${esc(v.fact||'sin número')} · ${v.ent==='delivery'?'Delivery':'Retira en tienda'}${adm&&g!=null?' · ganancia '+gs(g):''}</div>
    <div class="acts" style="margin-top:8px">${wa(v.tel)?`<a class="btn sm" href="${wa(v.tel)}" target="_blank" rel="noopener">WhatsApp</a>`:''}<button class="sm" data-tkv="${v.id}">Imprimir ticket</button>${puedeAnular(v)?`<button class="sm warn" data-vanul="${v.id}">Anular venta</button>`:''}</div>${v.anul?`<div class="meta" style="color:var(--coral);margin-top:6px"><b>Anulada</b> por ${esc(v.anul.por)} · ${esc(v.anul.f)} · Motivo: ${esc(v.anul.mot)}</div>`:''}</div></div></td></tr>`}
 
@@ -1705,6 +1707,7 @@ function fichaHtml(e){const c=eqC(e),rc=repCost(e),base=c-rc,m=e.precio?e.precio
     </div>
    </div>
    ${e.est==='Vendido'?(()=>{const v=S.ven.filter(v=>!v.anul&&imeisDe(v).includes(e.imei)).pop();return v?gCard(v,e.imei):''})():''}
+   ${origenHtml(e.imei)}
    <div class="fcard obs"><div class="row"><h4>📝 Observaciones</h4><span class="meta">${O.length?O.length+(O.length===1?' nota':' notas'):''}</span></div>
     ${O.length?`<ul class="obsl">${O.slice().reverse().map(o=>`<li><p>${esc(o.t)}</p><small>${esc(o.f||'')}${o.p?' · '+esc(o.p):''}</small></li>`).join('')}</ul>`:'<p class="meta" style="margin:4px 0 8px">Sin observaciones. Anotá rayones, detalles, qué trae, etc.</p>'}
     <div class="obsadd novend"><input id="obs-in" placeholder="Agregar una observación…" aria-label="Nueva observación" autocomplete="off"><button class="sm" data-obsadd="${esc(e.imei)}">Agregar</button></div>
@@ -1714,6 +1717,14 @@ function fichaHtml(e){const c=eqC(e),rc=repCost(e),base=c-rc,m=e.precio?e.precio
    ${repHtml(e)}
    <h3 style="font-size:15px;margin-top:16px">Vida del equipo</h3>
    <ul class="hist">${e.hist.slice().reverse().map(h=>`<li>${esc(h.t)}<small>${esc(h.f)}</small></li>`).join('')}</ul>`}
+/* ================= DE QUIÉN SE COMPRÓ ================= */
+function origenDe(im){const e=eqOf(im),c=(S.com||[]).find(x=>(x.items||[]).some(i=>String(i.imei)===String(im)));const prov=c?c.prov:(e&&e.prov)||'';
+  return {e,c,prov,canje:/^canje/i.test(prov),f:c?c.f:(e&&e.ing)||''}}
+function origenHtml(im,compacto){const o=origenDe(im);if(!o.prov&&!o.c)return '';
+  const costo=o.e?eqC(o.e):null,txt=`${o.canje?'Recibido en canje':'Comprado a'} <b>${esc(o.canje?o.prov.replace(/^canje\s*·?\s*/i,'')||'cliente':o.prov)}</b>${o.c?` · compra <a href="#" data-comv="${o.c.id}">C-${o.c.id}</a> del ${fmt(o.c.f)}${o.c.pago==='Crédito'?' (crédito)':''}`:o.f?' · ingresó el '+fmt(o.f):''}${costo?' · costo '+gs(costo):''}`;
+  return compacto?`<div class="meta adm orig">🏷️ ${txt}</div>`:`<div class="origbox adm"><span>🏷️</span><div>${txt}${o.c?`<div class="acts" style="margin-top:6px"><button class="sm" data-comv="${o.c.id}">Ver la compra completa</button></div>`:''}</div></div>`}
+
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-comv]');if(!t||!t.closest('#detM,#gRes,#tcli'))return;ev.preventDefault();ev.stopPropagation();comVer(t.dataset.comv)},true);
 /* ================= CLIENTES Y GARANTÍAS ================= */
 const digs=x=>String(x||'').replace(/\D+/g,'');
 function cliKey(c,ci,tel){const k=digs(ci);if(k.length>=5)return 'ci:'+k;const t=digs(tel).slice(-8);if(t.length>=7)return 'tel:'+t;const n=norm(c||'').trim();return n&&!/^(consumidor final|cliente ocasional|cliente st|cliente$|sin nombre)/.test(n)?'n:'+n:null}
@@ -1732,7 +1743,7 @@ function renderClientes(){if(!document.getElementById('tcli'))return;const q=nor
   document.getElementById('tcli').innerHTML=L.slice(0,300).map(c=>{const gv=c.eqs.filter(x=>x.ok);return `<tr class="click" data-cli="${esc(c.k)}" tabindex="0"><td><b>${esc(c.nom)}</b>${c.ci?`<div class="meta">CI ${esc(c.ci)}</div>`:''}</td><td>${esc(c.tel||'—')}</td><td class="r">${c.ven.length}${c.ots.length?` <span class="meta">+${c.ots.length} ST</span>`:''}</td><td class="r novend money">${gs(c.tot)}</td><td>${c.ult?fmt(c.ult):'—'}</td><td>${gv.length?`<span class="pill grn">${gv.length} vigente${gv.length>1?'s':''}</span>`:c.eqs.length?'<span class="pill">vencida</span>':'—'}</td></tr>`}).join('')||'<tr><td colspan="6">No hay clientes con esa búsqueda.</td></tr>';
   renderGar()}
 function gCard(v,im){const g=garDe(v,im),dd=Math.round((pD(g.vence)-pD(d(0)))/DAY),c=clientes().find(x=>x.ven.includes(v));
-  return `<div class="gcard ${g.ok?'ok':'no'}"><div class="st">${g.ok?'✅':'⛔'}</div><div><b>${esc(eqName(im)||v.mod||'Equipo')}</b><div class="meta">IMEI ${esc(im)} · vendido el ${fmt(v.f)} a ${esc(v.cli||'—')} · V-${v.id} · ${esc(v.cond||'')} · ${g.g} meses</div><div class="big">${g.ok?'Garantía vigente hasta el '+fmt(g.vence)+' ('+dd+' días)':'Garantía vencida el '+fmt(g.vence)+' (hace '+(-dd)+' días)'}</div></div>
+  return `<div class="gcard ${g.ok?'ok':'no'}"><div class="st">${g.ok?'✅':'⛔'}</div><div><b>${esc(eqName(im)||v.mod||'Equipo')}</b><div class="meta">IMEI ${esc(im)} · vendido el ${fmt(v.f)} a ${esc(v.cli||'—')} · V-${v.id} · ${esc(v.cond||'')} · ${g.g} meses</div>${origenHtml(im,true)}<div class="big">${g.ok?'Garantía vigente hasta el '+fmt(g.vence)+' ('+dd+' días)':'Garantía vencida el '+fmt(g.vence)+' (hace '+(-dd)+' días)'}</div></div>
    <div class="acts" style="flex-direction:column;align-items:stretch">${c?`<button class="sm" data-cli="${esc(c.k)}">Ver cliente</button>`:''}<button class="sm" data-vo="${v.id}">Ver venta</button><a class="btn sm pri" href="#servicio">Recibir en servicio técnico</a></div></div>`}
 function renderGar(){const box=document.getElementById('gRes');if(!box)return;const q=digs(document.getElementById('gq').value);if(q.length<4){box.innerHTML='';return}
   const R=[];for(const v of S.ven){if(v.anul)continue;for(const im of imeisDe(v)){const di=digs(im)||String(im);if(di===q||(q.length<=6&&di.endsWith(q))||String(im).toLowerCase()===document.getElementById('gq').value.trim().toLowerCase())R.push([v,im])}}
@@ -2325,6 +2336,6 @@ all();show();
 window.APP={get S(){return S},all,show,toast,save};
 };
 </script>
-<script src="sync.js?v=1796769438"></script>
+<script src="sync.js?v=1796771397"></script>
 </body>
 </html>

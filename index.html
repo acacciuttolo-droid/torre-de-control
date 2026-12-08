@@ -387,6 +387,25 @@ body.admin .side nav a.adm{display:flex}
 .pvd i{background:#0c0f12}.pvd b{background:#111518}.pvd em{background:#1b2126}.pvd em:first-child{background:#4fb2b6}
 .pva{position:relative}.pva i{background:linear-gradient(90deg,#363e46 50%,#0c0f12 50%)}.pva b{background:linear-gradient(90deg,#e9eff1 50%,#111518 50%)}.pva em{background:linear-gradient(90deg,#fff 50%,#1b2126 50%)}.pva em:first-child{background:#6cc6c8}
 .acgrid .acts{margin-top:14px}
+[data-vt][hidden]{display:none!important}
+.vtabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px;position:sticky;top:0;z-index:4;padding:8px 0;background:var(--bg)}
+.vtabs button{min-height:44px;border-radius:14px;padding:0 18px;background:var(--surf);border:0;box-shadow:var(--sh);font-weight:500;color:var(--mut);gap:8px}
+.vtabs button.on{background:var(--acc);color:#fff}
+.vtabs button b{font-weight:600;font-size:12.5px;background:var(--soft);color:var(--ink);border-radius:99px;padding:1px 8px}
+.vtabs button.on b{background:rgba(255,255,255,.22);color:#fff}
+.vtabs button.bad b{background:#fde3df;color:#b42318}
+.cobsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0}
+.cobsum div{background:var(--soft);border-radius:16px;padding:12px 14px}.cobsum span{display:block;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}.cobsum b{display:block;font-size:20px;font-weight:700}.cobsum small{color:var(--mut)}
+.cobk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;margin-bottom:18px}
+.cobk .kpi{cursor:pointer;text-align:left;border:2px solid transparent}.cobk .kpi.on{border-color:var(--acc)}
+.cobk .kpi small.n{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
+.cobl{display:flex;flex-direction:column;gap:8px}
+.cobl .it{display:grid;grid-template-columns:auto 1fr auto auto;gap:14px;align-items:center;background:var(--soft);border-radius:16px;padding:12px 16px}
+.cobl .it .chk{margin:0}
+.cobl .it b.money{font-size:16px}
+.cobl .tag{font-size:12px;font-weight:600;border-radius:99px;padding:2px 10px;background:var(--acc2);color:var(--acc)}
+.cobl .old{color:#b42318}
+@media(max-width:700px){.cobl .it{grid-template-columns:auto 1fr;}.cobl .it>:nth-child(n+3){grid-column:2}}
 /* Caja y Nueva venta como ventana, igual que ENCOM */
 body.ovlon{overflow:hidden}
 body.ovlon:before{content:"";position:fixed;inset:0;background:rgba(20,26,30,.45);backdrop-filter:blur(3px);z-index:39}
@@ -469,25 +488,27 @@ body.ovlon:before{content:"";position:fixed;inset:0;background:rgba(20,26,30,.45
         <div class="panel"><div class="ph"><h2>Efectivo sin rendir</h2></div><p class="note">Cobrado por el delivery y todavía no entregado en caja.</p><div id="rendir"></div></div>
         <div class="panel"><div class="ph"><h2>Repuestos fuera sin facturar</h2><a class="btn sm" href="#repuestos">Ver repuestos</a></div><p class="note">El técnico ya los sacó y todavía no se cobraron.</p><div id="pRep"></div></div>
         <div class="panel"><div class="ph"><h2>Pagos a proveedores</h2></div><p class="note">Deudas vencidas o que vencen en los próximos 3 días.</p><div id="pPag"></div></div>
-        <div class="panel"><div class="ph"><h2>Desembolsos de financieras</h2></div><p class="note">Ventas a crédito: la plata todavía no entró hasta que la financiera desembolse.</p><div id="desemb"></div></div>
+        <div class="panel"><div class="ph"><h2>Falta cobrar</h2></div><p class="note">Financieras (Tienda Naranja, Conti Market, Pira Pire, Fiado) y tarjetas (Bancard, Dinelco, PIK) que todavía no depositaron.</p><div id="desemb"></div></div>
       </div>
     </div>
   </section>
 
   <section class="view" id="v-ventas">
-    <div class="panel"><div class="ph"><h2>Panel de ventas</h2><div class="seg" id="segPer" style="margin:0"></div></div>
+    <div class="vtabs" id="vtabs" role="tablist" aria-label="Secciones de ventas"></div>
+    <div class="panel" data-vt="resumen"><div class="ph"><h2>Panel de ventas</h2><div class="seg" id="segPer" style="margin:0"></div></div>
       <div class="kpis" id="pk" style="margin:14px 0 2px"></div></div>
-    <div class="grid2">
-      <div class="panel" style="grid-column:1/-1"><div class="comh"><h2>Comisiones</h2><div class="seg" id="segCom" style="margin:0"></div><div class="comnav"><button class="sm" data-comnav="-1" aria-label="Anterior">‹</button><b id="comLbl"></b><button class="sm" data-comnav="1" aria-label="Siguiente">›</button><button class="sm" data-cal="com" aria-label="Elegir fechas" style="gap:6px"><svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Fechas</button></div></div><p class="note" style="margin-top:6px">Sobre el total vendido, sin contar ventas anuladas. <span class="adm">El porcentaje de cada una se puede cambiar acá.</span></p><div id="comBox"></div></div>
+      <div class="panel" data-vt="comisiones"><div class="comh"><h2>Comisiones</h2><div class="seg" id="segCom" style="margin:0"></div><div class="comnav"><button class="sm" data-comnav="-1" aria-label="Anterior">‹</button><b id="comLbl"></b><button class="sm" data-comnav="1" aria-label="Siguiente">›</button><button class="sm" data-cal="com" aria-label="Elegir fechas" style="gap:6px"><svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Fechas</button></div></div><p class="note" style="margin-top:6px">Sobre el total vendido, sin contar ventas anuladas. <span class="adm">El porcentaje de cada una se puede cambiar acá.</span></p><div id="comBox"></div></div>
+    <div class="grid2" data-vt="resumen">
       <div class="panel"><div class="ph"><h2>Por vendedora</h2></div><p class="note">Total vendido y cantidad de ventas en el período elegido arriba<span class="adm">, con su comisión</span>.</p><div class="bars" id="pVend"></div></div>
       <div class="panel"><div class="ph"><h2>Por forma de pago</h2></div><p class="note">El contado entra en el día; lo de financieras entra recién al desembolso.</p><div class="bars" id="pForma"></div></div>
       <div class="panel"><div class="ph"><h2>Por tipo de producto</h2></div><p class="note">Cuánto de lo vendido es nuevo, seminuevo, outlet o accesorios.</p><div class="bars" id="pCat"></div></div>
       <div class="panel"><div class="ph"><h2>Lo más vendido</h2></div><p class="note">Los modelos que más salieron en el período.</p><div class="bars" id="pTop"></div></div>
     </div>
-    <div class="panel"><div class="ph"><h2>Todas las ventas del período</h2><a class="btn pri" href="#vender">+ Nueva venta</a></div>
+    <div class="panel" data-vt="ventas"><div class="ph"><h2>Todas las ventas del período</h2><a class="btn pri" href="#vender">+ Nueva venta</a></div>
       <div class="vfil"><div><label for="pq">Buscar</label><input id="pq" placeholder="Cliente, CI, teléfono, modelo, IMEI, factura, V-123…" aria-label="Buscar venta"></div><div><label>Fechas</label><button type="button" class="calbtn" id="pvCal" data-cal="per" aria-label="Elegir rango de fechas"></button></div><div><label for="pvf">Vendedora</label><select id="pvf"></select></div><div><label for="pv-fo">Forma de pago</label><select id="pv-fo"></select></div><div style="display:flex;align-items:end"><button class="sm" data-pvclr="1" style="width:100%">Limpiar</button></div></div>
       <div class="row" style="margin-top:8px;justify-content:flex-start;gap:14px;flex-wrap:wrap"><p class="meta" id="pvRes" style="margin:0"></p><label class="chk" style="margin:0;font-size:12.5px"><input type="checkbox" id="pv-todo" checked> Si escribo algo en Buscar, buscar en todo el historial</label></div>
       <div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Venta</th><th>Fecha</th><th>Producto</th><th>Cliente</th><th>Vendedora</th><th>Pago</th><th class="r">Precio</th><th class="r adm">Ganancia</th><th>Estado</th></tr></thead><tbody id="ptab"></tbody></table></div></div>
+    <div data-vt="cobrar"><div id="cobBox"></div></div>
   </section>
 
   <section class="view" id="v-vender">
@@ -642,7 +663,7 @@ body.ovlon:before{content:"";position:fixed;inset:0;background:rgba(20,26,30,.45
         <div class="panel"><div class="ph"><h2>Registrar gasto</h2></div>
           <form id="fgasto"><div class="f2"><div class="full"><label for="g-c">Concepto</label><input id="g-c" required placeholder="Ej.: combustible delivery, merienda, limpieza"></div>
             <div><label for="g-m">Monto (Gs.)</label><input id="g-m" inputmode="numeric" required></div>
-            <div><label for="g-f">Forma</label><select id="g-f"><option>Efectivo</option><option>Transferencia</option><option>T. Débito</option><option>T. Crédito</option></select></div>
+            <div><label for="g-f">Forma</label><select id="g-f"><option>Efectivo</option><option>Transferencia</option><option>Bancard</option><option>Dinelco</option><option>PIK</option></select></div>
             <div class="full"><label for="g-comp">N.º de comprobante <span class="meta">(opcional)</span></label><input id="g-comp" placeholder="Ej.: 001-002-0012345" autocomplete="off"></div></div>
             <div class="acts"><button class="pri" type="submit">Registrar gasto</button></div></form></div>
         <div class="panel"><div class="ph"><h2>Cierre de caja</h2></div><div id="cierre"></div></div>
@@ -874,9 +895,13 @@ const creTxt=o=>{const c=o.creado||(o.log&&o.log.find(l=>/^Creado/.test(l.t))?{f
 const llA=ll=>ll?` <a href="https://maps.google.com/?q=${ll[0]},${ll[1]}" target="_blank" rel="noopener" title="Dónde estaba">📍</a>`:'';
 const logLi=l=>`<li>${esc(l.t)}<small>${esc(l.f)}${llA(l.ll)}</small></li>`;
 const COM={'Tienda Naranja':.103,'Conti Market':.088,'Pagopar':.066};
-const PAGOS=['Efectivo','T. Crédito','T. Débito','Transf. Continental','Bancard','Dinelco','PIK','Tienda Naranja','Conti Market','Pira Pire','Paraguayo Japonesa','USDT','Cheque','Gift card','Canje'];
-const KEYS={a:'Efectivo',s:'T. Crédito',d:'T. Débito',f:'Cheque'};
-const FL={POS:'POS / tarjeta',Canje:'Entregó equipo como parte de pago','Transf. Continental':'Transferencia Continental (Cacciuttolo Capital)','Transf. Ueno':'Transferencia Ueno (Alejandro)','Paraguayo Japonesa':'Fiado Paraguayo Japonesa'};
+const PAGOS=['Efectivo','Transf. Continental','Bancard','Dinelco','PIK','Tienda Naranja','Conti Market','Pira Pire','Paraguayo Japonesa','USDT','Cheque','Gift card','Canje'];
+const KEYS={a:'Efectivo',s:'Bancard',d:'Dinelco',f:'PIK'};
+const TARJ=['Bancard','Dinelco','PIK','POS','T. Crédito','T. Débito'];
+const tarLines=v=>pagosOf(v).filter(p=>TARJ.includes(p.fo));
+const tarPend=v=>{if(v.anul||v.acred||!tarLines(v).length)return false;if(v.ce){const o=S.ord.find(x=>x.venta===v.id);if(o&&!o.cob)return false}return true};
+const finPend=v=>!v.anul&&!v.desemb&&hasFin(v);
+const FL={POS:'POS / tarjeta',PIK:'PIK','Pira Pire':'Pira Pire',Canje:'Entregó equipo como parte de pago','Transf. Continental':'Transferencia Continental (Cacciuttolo Capital)','Transf. Ueno':'Transferencia Ueno (Alejandro)','Paraguayo Japonesa':'Fiado Paraguayo Japonesa'};
 const fl=f=>FL[f]||f;
 const pagosOf=v=>v.pagos||[{fo:v.forma,m:v.precio}];
 const formasTxt=v=>pagosOf(v).map(p=>fl(p.fo)).join(' + ');
@@ -988,9 +1013,9 @@ function renderPend(){
   const da=deudasAlerta();
   document.getElementById('pPag').innerHTML=da.length?da.map(c=>{const n=diasA(c.vence);return `<div class="item ${n<0?'alarm':'wait'}"><div class="row"><strong>${esc(c.prov)}</strong><span class="money">${usd(saldoC(c))}</span></div>
    <div class="meta">Compra C-${c.id}${c.nota?' · '+esc(c.nota):''} · vence ${fmt(c.vence)}</div><div class="row" style="justify-content:flex-start;margin-top:6px"><span class="pill ${n<0?'red':'amb'}">${n<0?'Vencida hace '+(-n)+' días':n===0?'Vence hoy':'Vence en '+n+' días'}</span><button class="sm" data-go="compras" data-f="">Ir a pagar</button></div></div>`}).join(''):'<p class="empty">Ninguna deuda por vencer.</p>';
-  const ds=S.ven.filter(v=>!v.anul&&!v.desemb);
-  document.getElementById('desemb').innerHTML=ds.length?ds.map(v=>`<div class="item wait"><div class="row"><strong>${esc(finLines(v).map(p=>p.fo).join(' + '))}</strong><span class="money">${gs(finNeto(v))}</span></div>
-  <div class="meta">V-${v.id} · ${esc(v.cli)} · vendió ${esc(v.vend)} · ${fmt(v.f)}${finLines(v).some(p=>COM[p.fo])?' · ya descontada la comisión de la plataforma':''}</div><div class="acts"><button class="pri" data-desemb="${v.id}">Desembolso recibido</button></div></div>`).join(''):'<p class="empty">Ningún desembolso pendiente.</p>';
+  const ds=S.ven.filter(finPend),tp=S.ven.filter(tarPend);
+  document.getElementById('desemb').innerHTML=(ds.length||tp.length?`<div class="cobsum"><div><span>Financieras</span><b class="money">${gs(ds.reduce((a,v)=>a+finNeto(v),0))}</b><small>${ds.length} ventas</small></div><div><span>Tarjetas</span><b class="money">${gs(tp.reduce((a,v)=>a+tarLines(v).reduce((x,p)=>x+p.m,0),0))}</b><small>${tp.length} ventas</small></div></div><div class="acts"><a class="btn pri" href="#ventas" data-vtab="cobrar">Ver todo lo que falta cobrar</a></div>`:'')+(ds.length?ds.slice(0,3).map(v=>`<div class="item wait"><div class="row"><strong>${esc(finLines(v).map(p=>p.fo).join(' + '))}</strong><span class="money">${gs(finNeto(v))}</span></div>
+  <div class="meta">V-${v.id} · ${esc(v.cli)} · vendió ${esc(v.vend)} · ${fmt(v.f)}${finLines(v).some(p=>COM[p.fo])?' · ya descontada la comisión de la plataforma':''}</div><div class="acts"><button class="pri" data-desemb="${v.id}">Desembolso recibido</button></div></div>`).join(''):'<p class="empty">Ningún desembolso pendiente.</p>');
 }
 function renderVentas(){
   const L=S.ven.filter(v=>v.f===d(0)).slice().reverse(),adm=document.body.classList.contains('admin');
@@ -1053,9 +1078,9 @@ function renderPanel(){
   const [desde,hasta]=perRange(),L=S.ven.filter(v=>!v.anul&&v.f>=desde&&v.f<=hasta),adm=document.body.classList.contains('admin');
   seg('segPer',Object.entries(PER).map(([k,[l]])=>[k,l]),ui.per,'per');document.getElementById('segPer').insertAdjacentHTML('beforeend',`<button class="${ui.per==='rango'?'on':''}" data-cal="per" style="gap:6px">${ICAL.replace('<svg','<svg style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8"')}${ui.per==='rango'?esc(rgTxt(perRange())):'Elegir fechas'}</button>`);{const pc=document.getElementById('pvCal');if(pc)pc.innerHTML=ICAL+esc(perTxt()==='Hoy'||ui.per==='rango'?rgTxt(perRange()):perTxt()+' · '+rgTxt(perRange()));}
   const tot=L.reduce((s,v)=>s+v.precio,0),gan=L.reduce((s,v)=>s+(ganancia(v)||0),0),eq=L.filter(v=>!['Accesorios','Servicio técnico'].includes(catOf(v.cond)));
-  const fin=L.filter(v=>hasFin(v)&&!v.desemb).reduce((s,v)=>s+finLines(v).reduce((a,p)=>a+p.m,0),0);
-  document.getElementById('pk').innerHTML=[['Vendido',gs(tot),''],adm?['Ganancia',gs(gan),'']:null,['Ventas ('+eq.length+' equipos)',String(L.length),''],['Ticket promedio',gs(L.length?tot/L.length:0),''],['Falta desembolsar',gs(fin),fin?'bad':'']].filter(Boolean)
-   .map(([l,n,c])=>`<div class="kpi ${c}" style="cursor:default"><span>${l}</span><b>${esc(n).replace(/^Gs\. /,'<small>Gs.</small>')}</b></div>`).join('');
+  const fin=S.ven.filter(finPend).reduce((s,v)=>s+finNeto(v),0)+S.ven.filter(tarPend).reduce((s,v)=>s+tarLines(v).reduce((a,p)=>a+p.m,0),0);
+  document.getElementById('pk').innerHTML=[['Vendido',gs(tot),''],adm?['Ganancia',gs(gan),'']:null,['Ventas ('+eq.length+' equipos)',String(L.length),''],['Ticket promedio',gs(L.length?tot/L.length:0),''],['Falta cobrar',gs(fin),fin?'bad':'']].filter(Boolean)
+   .map(([l,n,c])=>`<div class="kpi ${c}" ${l==='Falta cobrar'?'data-vtab="cobrar" role="button" tabindex="0" title="Ver qué falta cobrar"':'style="cursor:default"'}><span>${l}</span><b>${esc(n).replace(/^Gs\. /,'<small>Gs.</small>')}</b></div>`).join('');
   bars('pVend',group(L,v=>v.vend),r=>`<span class="money">${gs(r.v)}</span><small>${r.n} ventas${adm?' · comisión '+gs(Math.round(r.v*comPct(r.k)/100)):''}</small>`);renderCom();
   {const m={};for(const v of L)for(const p of pagosOf(v)){(m[p.fo]=m[p.fo]||{k:fl(p.fo),v:0,n:0}).v+=p.m;m[p.fo].n++}window.__pf=Object.values(m).sort((a,b)=>b.v-a.v)}
   bars('pForma',window.__pf,r=>`<span class="money">${gs(r.v)}</span><small>${r.n} ventas</small>`);
@@ -1186,7 +1211,7 @@ function funFicha(f,m){const A=adMes(f,m),tot=A.reduce((x,y)=>x+y.m,0),sal=f.sal
    <p class="meta" style="margin-top:10px">Cuando se pague el salario, el que cobra recibe el salario menos los adelantos del mes.</p></div>`}
 
 /* ================= COBRO CONTRA ENTREGA ================= */
-const CEFO=['Efectivo','Transf. Continental','T. Débito','T. Crédito','Bancard','Dinelco','PIK'];
+const CEFO=['Efectivo','Transf. Continental','Bancard','Dinelco','PIK'];
 function cobBox(o){return `<div class="cebox"><b>Cobrar a ${esc(o.cli)}</b><p class="meta" style="margin:2px 0 0">Si el cliente cambia la forma de pago, cambiala acá. Las transferencias y tarjetas se confirman antes de entregar.</p>
   ${o.ce.map((l,i)=>`<div class="celine"><div><b class="money">${gs(l.m)}</b></div><select id="ce-fo-${i}" aria-label="Forma de pago">${[...new Set([l.fo,...CEFO])].map(f=>`<option value="${esc(f)}" ${f===l.fo?'selected':''}>${esc(fl(f))}</option>`).join('')}</select>
   <label class="chk"><input type="checkbox" id="ce-ok-${i}"> Confirmé que la transferencia llegó / la tarjeta fue aprobada <span class="meta">(no hace falta si es efectivo)</span></label></div>`).join('')}
@@ -1235,7 +1260,7 @@ function txMovs(f){if(f===S.caja.f||f===d(0))return {L:S.caja.movs,hoy:true};if(
 function renderTx(){const el=document.getElementById('cmov');if(!el)return;ui.tx=ui.tx||{f:d(0),t:'todas',fo:'',q:''};const X=ui.tx;
   const fi=document.getElementById('tx-f');if(fi&&!fi.value)fi.value=X.f;fi&&(fi.max=d(0));
   let {L,hoy:esHoy}=txMovs(X.f);if(L==='…')L=null;
-  const all0=L||[],fos=[...new Set(['Efectivo','Transferencia','T. Débito','T. Crédito',...all0.map(m=>m.fo)])];
+  const all0=L||[],fos=[...new Set(['Efectivo','Transferencia','Bancard',...all0.map(m=>m.fo)])];
   const sf=document.getElementById('tx-fo');if(sf){const v=X.fo;sf.innerHTML='<option value="">Todas las formas</option>'+fos.map(f=>`<option ${f===v?'selected':''}>${esc(f)}</option>`).join('')}
   const cnt=k=>all0.filter(m=>k==='todas'||(k==='in'?m.t==='in':k==='out'?m.t==='out':m.gasto)).length;
   seg('segTx',[['todas','Todas',cnt('todas')],['in','Ingresos',cnt('in')],['out','Egresos',cnt('out')],['gastos','Solo gastos',cnt('gastos')]],X.t,'txT');
@@ -1313,6 +1338,35 @@ function anularVenta(id){const v=S.ven.find(x=>x.id===id);if(!v||v.anul)return;i
   if(o&&!['entregado','cerrada'].includes(o.est)){o.est='cancelada';(o.log=o.log||[]).push({f:ahora(),t:'Cancelado: venta anulada'+txt})}
   v.anul={mot,por:quien(),f:ahora()};save();all();renderCom();
   toast('V-'+id+' anulada'+(hecho.length?' · salió de caja: '+hecho.join(', '):'')+(o?' · delivery cancelado':''));}
+
+/* ================= PESTAÑAS DE VENTAS Y FALTA COBRAR ================= */
+const FINL=['Tienda Naranja','Conti Market','Pira Pire','Paraguayo Japonesa','Pagopar'],TARL=['Bancard','Dinelco','PIK'];
+const tarKey=fo=>TARL.includes(fo)?fo:'Bancard';
+function cobItems(){const R=[];for(const v of S.ven){if(finPend(v))for(const p of finLines(v))R.push({v,fo:p.fo,m:Math.round(p.m*(1-(COM[p.fo]||0))),bruto:p.m,t:'fin'});if(tarPend(v))for(const p of tarLines(v))R.push({v,fo:TARL.includes(p.fo)?p.fo:'Bancard',m:p.m,t:'tar',gen:!TARL.includes(p.fo)})}return R.sort((a,b)=>a.v.f<b.v.f?-1:a.v.f>b.v.f?1:a.v.id-b.v.id)}
+function renderVtab(){if(!ui.vtab)ui.vtab='resumen';const C=cobItems(),tc=C.reduce((a,x)=>a+x.m,0);
+  document.getElementById('vtabs').innerHTML=[['resumen','Resumen',''],['ventas','Ventas',''],['comisiones','Comisiones',''],['cobrar','Falta cobrar',tc?gs(tc):'']].map(([k,l,b])=>`<button type="button" role="tab" aria-selected="${ui.vtab===k}" class="${ui.vtab===k?'on':''} ${k==='cobrar'&&tc?'bad':''}" data-vtab="${k}">${l}${b?`<b>${b}</b>`:''}</button>`).join('');
+  document.querySelectorAll('#v-ventas [data-vt]').forEach(e=>e.hidden=e.dataset.vt!==ui.vtab);if(ui.vtab==='cobrar')renderCobrar()}
+function renderCobrar(){const box=document.getElementById('cobBox');if(!box)return;const C=cobItems(),f=ui.cobF||'todo',tot=k=>C.filter(x=>k==='todo'||x.fo===k||x.t===k).reduce((a,x)=>a+x.m,0),cnt=k=>C.filter(x=>k==='todo'||x.fo===k||x.t===k).length;
+  const prov=[...FINL,...TARL].filter(k=>cnt(k));
+  const L=C.filter(x=>f==='todo'||x.fo===f||x.t===f),sel=ui.cobSel||(ui.cobSel=new Set());
+  const dias=x=>Math.round((pD(d(0))-pD(x.v.f))/DAY);
+  box.innerHTML=`<div class="cobk">${[['todo','Total por cobrar'],['fin','Financieras'],['tar','Tarjetas']].map(([k,l])=>`<button type="button" class="kpi ${f===k?'on':''}" data-cobf="${k}"><span>${l}</span><b><small>Gs.</small>${esc(gs(tot(k)).replace(/^Gs\. /,''))}</b><small class="n">${cnt(k)} ${cnt(k)===1?'pago':'pagos'}</small></button>`).join('')}</div>
+  <div class="panel"><div class="ph"><h2>${f==='todo'?'Todo lo que falta cobrar':f==='fin'?'Financieras':f==='tar'?'Tarjetas':esc(fl(f))}</h2><span class="meta">${L.length} pagos · ${gs(L.reduce((a,x)=>a+x.m,0))}</span></div>
+   <div class="seg" style="margin:6px 0 12px">${prov.map(k=>`<button type="button" class="${f===k?'on':''}" data-cobf="${esc(k)}">${esc(k==='Paraguayo Japonesa'?'Fiado (P. Japonesa)':k)} · ${gs(tot(k))}</button>`).join('')}</div>
+   <p class="note">Financieras: al confirmar el desembolso entra a caja como transferencia (ya sin la comisión de la plataforma). Tarjetas: la venta ya figura en caja como Bancard, Dinelco o PIK; acá solo se marca que el procesador ya depositó.</p>
+   ${L.length?`<div class="row" style="justify-content:flex-start;gap:10px;margin:10px 0"><label class="chk" style="margin:0"><input type="checkbox" id="cob-all" ${L.length&&L.every(x=>sel.has(x.v.id+'|'+x.t))?'checked':''}> Elegir todos</label><button class="pri sm" data-cobconf="1" ${sel.size?'':'disabled'}>Confirmar cobro de ${sel.size} ${sel.size===1?'venta':'ventas'}</button></div>
+   <div class="cobl">${L.map(x=>{const k=x.v.id+'|'+x.t,dd=dias(x);return `<div class="it"><input type="checkbox" class="chk" data-cobsel="${esc(k)}" ${sel.has(k)?'checked':''} aria-label="Elegir V-${x.v.id}"><div style="min-width:0"><b>V-${x.v.id} · ${esc(x.v.cli)}</b><div class="meta">${fmt(x.v.f)} · ${esc(x.v.mod||'')} · vendió ${esc(x.v.vend||'—')}${x.t==='fin'&&COM[x.fo]?' · bruto '+gs(x.bruto):''}${x.gen?' · tarjeta sin procesador elegido':''}</div></div><span class="tag">${esc(x.fo==='Paraguayo Japonesa'?'Fiado':x.fo)}</span><span style="text-align:right"><b class="money">${gs(x.m)}</b><div class="meta ${dd>7?'old':''}">${dd===0?'hoy':'hace '+dd+' días'}</div></span></div>`}).join('')}</div>`:'<p class="empty">Nada pendiente. Todo cobrado.</p>'}</div>`}
+function cobConfirmar(){const sel=ui.cobSel;if(!sel||!sel.size)return;let nf=0,nt=0,mf=0;
+  for(const k of sel){const [id,t]=k.split('|'),v=S.ven.find(x=>x.id===+id);if(!v)continue;
+    if(t==='fin'&&!v.desemb){v.desemb=true;const n=finNeto(v);mf+=n;nf++;addMov('in','Desembolso '+finLines(v).map(p=>p.fo).join(' + ')+' · V-'+v.id+' '+v.cli,'Transferencia',n);if(v.imei)addHist(v.imei,'Desembolso recibido ('+gs(n)+') · '+quien())}
+    if(t==='tar'&&!v.acred){v.acred={f:ahora(),por:quien()};nt++}}
+  ui.cobSel=new Set();save();all();toast((nf?nf+' desembolso'+(nf>1?'s':'')+' ('+gs(mf)+' a caja)':'')+(nf&&nt?' · ':'')+(nt?nt+' cobro'+(nt>1?'s':'')+' de tarjeta confirmado'+(nt>1?'s':''):''))}
+document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset&&t.dataset.cobsel){const s=ui.cobSel||(ui.cobSel=new Set());t.checked?s.add(t.dataset.cobsel):s.delete(t.dataset.cobsel);renderCobrar();return}
+  if(t.id==='cob-all'){const f=ui.cobF||'todo',s=ui.cobSel||(ui.cobSel=new Set());cobItems().filter(x=>f==='todo'||x.fo===f||x.t===f).forEach(x=>t.checked?s.add(x.v.id+'|'+x.t):s.delete(x.v.id+'|'+x.t));renderCobrar()}});
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-vtab],[data-cobf],[data-cobconf]');if(!b)return;const D=b.dataset;
+  if(D.vtab){ui.vtab=D.vtab;if(location.hash!=='#ventas'){location.hash='ventas'}renderVtab();window.scrollTo({top:0});if(b.tagName==='A')ev.preventDefault();return}
+  if(D.cobf){ui.cobF=D.cobf;ui.cobSel=new Set();renderCobrar();return}
+  if(D.cobconf){cobConfirmar();return}},true);
 
 /* ================= COMISIONES ================= */
 const comPct=n=>{const c=(S.tkt&&S.tkt.com)||{};return c[n]!=null?c[n]:1};
@@ -1667,7 +1721,7 @@ function renderPay(){
   const tot=tkTotal(),pag=tkPag(),falta=tot-pag,g=id=>document.getElementById(id);
   g('pmLbl').textContent=falta>0?'Falta cobrar':'Cobrado completo';g('pmFalta').textContent=gs(Math.max(0,falta));g('pmFalta').style.color=falta>0?'':'var(--ok)';
   g('pmSub').textContent='Total del ticket '+gs(tot)+(TK.vuelto?' · Vuelto al cliente '+gs(TK.vuelto):'');
-  g('pmChips').innerHTML=PAGOS.map(p=>`<button type="button" class="${['Efectivo','T. Crédito','T. Débito'].includes(p)?'k3':''} ${p==='Canje'?'warn':''}" data-pf2="${esc(p)}" ${falta<=0?'disabled':''}>${esc(fl(p))}${Object.entries(KEYS).filter(([k,v])=>v===p).map(([k])=>`<kbd>(${k.toUpperCase()})</kbd>`).join('')}</button>`).join('');
+  g('pmChips').innerHTML=PAGOS.map(p=>`<button type="button" class="${['Efectivo','Transf. Continental','Bancard'].includes(p)?'k3':''} ${p==='Canje'?'warn':''}" data-pf2="${esc(p)}" ${falta<=0?'disabled':''}>${esc(fl(p))}${Object.entries(KEYS).filter(([k,v])=>v===p).map(([k])=>`<kbd>(${k.toUpperCase()})</kbd>`).join('')}</button>`).join('');
   g('pmCanje').innerHTML=ui.canje?`<div class="canje" style="margin-top:12px"><strong>Equipo que entrega el cliente</strong><span class="meta"> · entra al stock como "En revisión"</span><div class="f2">
     ${[['m','Valor que le tomás (Gs.)','1.000.000'],['mod','Modelo','iPhone 13'],['gb','Capacidad (GB)','128'],['col','Color','Azul'],['imei','IMEI','356…'],['bat','Batería (%)','85']].map(([k,l,ph])=>`<div><label for="cj-${k}">${l}</label><input id="cj-${k}" placeholder="${ph}" ${k==='m'||k==='gb'||k==='bat'?'inputmode="numeric"':''}></div>`).join('')}
     <div><label for="cj-cond">Condición</label><select id="cj-cond">${CONDS.map(c=>`<option ${c==='Outlet'?'selected':''}>${c}</option>`).join('')}</select></div>
@@ -1972,7 +2026,7 @@ document.getElementById('fnueva').addEventListener('submit',ev=>{
     addHist(o.imei,TIPOS[tipo]+' → '+o.cli+' ('+o.resp+')')}
   save();all();ev.target.reset();renderForm();toast('Movimiento #'+o.id+' creado'+(fuera&&waResumen(o)?' · mandá el resumen por WhatsApp':''));ui.ordF='abiertas';renderOrd();location.hash='ordenes';setTimeout(()=>detOpen('ord',o.id),60);
 });
-{const a1=renderOrd;renderOrd=function(){a1.apply(this,arguments);renderDet()};const a2=renderServicio;renderServicio=function(){a2.apply(this,arguments);renderDet()};const a3=renderPanel;renderPanel=function(){a3.apply(this,arguments);renderDet()}}
+{const a1=renderOrd;renderOrd=function(){a1.apply(this,arguments);renderDet()};const a2=renderServicio;renderServicio=function(){a2.apply(this,arguments);renderDet()};const a3=renderPanel;renderPanel=function(){a3.apply(this,arguments);renderVtab();renderDet()}}
 document.getElementById('tk-vend').innerHTML='<option value="">— Vendedora —</option>'+VEND.map(x=>`<option>${esc(x)}</option>`).join('');
 document.getElementById('tk-resp').innerHTML=[PA,...REPARTO].map(x=>`<option>${esc(x)}</option>`).join('');
 renderVentaForm();
@@ -1982,6 +2036,6 @@ all();show();
 window.APP={get S(){return S},all,show,toast,save};
 };
 </script>
-<script src="sync.js?v=1796765288"></script>
+<script src="sync.js?v=1796765975"></script>
 </body>
 </html>

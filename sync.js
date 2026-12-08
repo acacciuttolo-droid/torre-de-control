@@ -95,7 +95,7 @@
   $('btnSalir').addEventListener('click', salir);
 
   /* ---------- de documentos a la estructura de la app y viceversa ---------- */
-  const PRIVF = { eq: ['costo', 'costoGs', 'prov'], ven: ['costo', 'costoGs'], acc: ['cos', 'cosGs', 'prov'], rs: ['cos', 'cosGs'] };
+  const PRIVF = { eq: ['costo', 'costoGs', 'prov', 'repc'], ven: ['costo', 'costoGs'], acc: ['cos', 'cosGs', 'prov'], rs: ['cos', 'cosGs'] };
   const keyOf = { eq: o => o.imei, ven: o => String(o.id), ord: o => String(o.id), com: o => String(o.id), acc: o => String(o.id), rs: o => String(o.id), rsal: o => String(o.id), sto: o => String(o.id), fun: o => String(o.id) };
   const sinPriv = (col, o) => { const f = PRIVF[col]; if (!f) return o; const c = Object.assign({}, o); f.forEach(k => delete c[k]); return c; };
   const soloPriv = (col, o) => { const r = {}; (PRIVF[col] || []).forEach(k => { if (o[k] !== undefined) r[k] = o[k]; }); return r; };

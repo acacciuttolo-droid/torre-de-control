@@ -388,6 +388,17 @@ body.admin .side nav a.adm{display:flex}
 .pva{position:relative}.pva i{background:linear-gradient(90deg,#363e46 50%,#0c0f12 50%)}.pva b{background:linear-gradient(90deg,#e9eff1 50%,#111518 50%)}.pva em{background:linear-gradient(90deg,#fff 50%,#1b2126 50%)}.pva em:first-child{background:#6cc6c8}
 .acgrid .acts{margin-top:14px}
 [data-vt][hidden]{display:none!important}
+#ig-prebox[hidden],#ig-repbox[hidden]{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{min-height:36px;border-radius:99px;padding:0 14px;background:var(--soft);border:1px solid var(--line);font-weight:500}.chips button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.reps{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}
+.reps .rp{display:grid;grid-template-columns:auto 1fr auto auto;gap:12px;align-items:center;background:var(--soft);border-radius:14px;padding:10px 14px}
+.reps .rp.ok{opacity:.7}.reps .rp.ok b{text-decoration:line-through}
+.reps .rp .ck{width:30px;height:30px;border-radius:50%;border:2px solid var(--acc);display:grid;place-items:center;font-size:15px;color:#fff;background:transparent;min-height:0;padding:0}
+.reps .rp.ok .ck{background:var(--acc)}
+.repbox{border:2px solid #f0c96a;background:light-dark(#fffaf0,#2a2414);border-radius:18px;padding:14px 16px;margin:12px 0}
+.repbox h3{margin:0 0 6px!important}
+.repadd{display:grid;grid-template-columns:1.3fr 1fr auto;gap:8px;align-items:end}
+@media(max-width:600px){.repadd{grid-template-columns:1fr}.reps .rp{grid-template-columns:auto 1fr}.reps .rp>:nth-child(n+3){grid-column:2}}
 .vtabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px;position:sticky;top:0;z-index:4;padding:8px 0;background:var(--bg)}
 .vtabs button{min-height:44px;border-radius:14px;padding:0 18px;background:var(--surf);border:0;box-shadow:var(--sh);font-weight:500;color:var(--mut);gap:8px}
 .vtabs button.on{background:var(--acc);color:#fff}
@@ -541,6 +552,29 @@ body.ovlon:before{content:"";position:fixed;inset:0;background:rgba(20,26,30,.45
       </div>
     </div>
     <div class="panel"><div class="ph"><h2>Ventas de hoy</h2><span class="money" id="v-sum"></span></div><div id="vlist"></div></div>
+    <div class="mbg" id="ingM" role="dialog" aria-modal="true" aria-labelledby="ingT"><div class="mbox" style="max-width:760px">
+      <div class="ph"><h2 id="ingT">Ingresar equipo al stock</h2><button class="sm" data-ingclose="1">Cerrar</button></div>
+      <p class="note">Para equipos que ya están en la tienda y no pasaron por una compra en la Torre: canjes de ventas viejas (ENCOM), equipos propios, devoluciones. <b>No mueve la caja.</b> Para compras a proveedor usá Compras.</p>
+      <div class="f2">
+        <div><label for="ig-org">Origen</label><select id="ig-org"><option>Canje de una venta anterior</option><option>Devolución de cliente</option><option>Equipo propio / otro</option></select></div>
+        <div><label for="ig-de">Cliente o de quién vino</label><input id="ig-de" placeholder="Ej.: Juan Pérez"></div>
+        <div><label for="ig-vant">N.º de venta anterior (opcional)</label><input id="ig-vant" placeholder="Ej.: ENCOM 4780"></div>
+        <div><label for="ig-f">Fecha en que entró</label><input id="ig-f" type="date"></div>
+        <div class="full"><label for="ig-imei">IMEI / serie</label><input id="ig-imei" inputmode="numeric" autocomplete="off"></div>
+        <div class="full"><label for="ig-mod">Modelo</label><input id="ig-mod" placeholder="iPhone 13 Pro" autocomplete="off"></div>
+        <div><label for="ig-gb">Capacidad (GB)</label><input id="ig-gb" inputmode="numeric"></div>
+        <div><label for="ig-col">Color</label><input id="ig-col"></div>
+        <div><label for="ig-bat">Batería (%)</label><input id="ig-bat" inputmode="numeric"></div>
+        <div><label for="ig-cond">Condición al venderlo</label><select id="ig-cond"></select></div>
+        <div><label for="ig-cos">Valor en que se tomó / costo (Gs.)</label><input id="ig-cos" inputmode="numeric"></div>
+        <div><label for="ig-cat">Categoría</label><select id="ig-cat"></select></div>
+        <div class="full"><label>¿Cómo está?</label><div class="seg" id="ig-est" style="margin:4px 0 0"><button type="button" class="on" data-igest="Por reparar">🔧 Hay que repararlo</button><button type="button" data-igest="Disponible">✓ Listo para vender</button><button type="button" data-igest="En revisión">Falta revisarlo</button></div></div>
+        <div class="full" id="ig-repbox"><label>¿Qué le falta? (tocá todo lo que corresponda)</label><div class="chips" id="ig-reps" style="margin-top:6px"></div><input id="ig-repotro" placeholder="Otra cosa (opcional)" style="margin-top:8px"></div>
+        <div id="ig-prebox" hidden><label for="ig-pre">Precio de venta (Gs.)</label><input id="ig-pre" inputmode="numeric"></div>
+        <div class="full"><label for="ig-det">Notas (rayones, detalles, accesorios)</label><input id="ig-det"></div>
+      </div>
+      <div class="acts"><button class="pri" data-ingok="1">Ingresar al stock</button></div><p id="ig-err" class="meta" style="color:var(--coral)"></p>
+    </div></div>
     <div class="mbg" id="detM" role="dialog" aria-modal="true" aria-labelledby="detT"><div class="mbox" id="detBox"></div></div>
     <div class="mbg" id="codM" role="dialog" aria-modal="true" aria-labelledby="codT"><div class="mbox">
       <div class="ph"><h2 id="codT">Código de producto</h2><button class="sm" data-codclose="1">Listo (Esc)</button></div>
@@ -576,7 +610,7 @@ body.ovlon:before{content:"";position:fixed;inset:0;background:rgba(20,26,30,.45
 
   <section class="view" id="v-stock">
     <div>
-      <div class="panel"><div class="ph"><h2>Stock por IMEI</h2><span class="adm meta">Cotización <input id="tc" inputmode="numeric" style="width:90px;min-height:32px;display:inline-block;padding:4px 8px;font-size:14px"> Gs/USD</span></div>
+      <div class="panel"><div class="ph"><h2>Stock por IMEI</h2><button class="pri adm" data-ingopen="1" style="margin-left:auto">+ Ingresar equipo</button><span class="adm meta">Cotización <input id="tc" inputmode="numeric" style="width:90px;min-height:32px;display:inline-block;padding:4px 8px;font-size:14px"> Gs/USD</span></div>
         <input id="buscar" class="big" placeholder="Buscar IMEI (últimos 4), modelo, color, capacidad…" aria-label="Buscar equipo" style="margin-top:8px">
         <div class="seg" id="segEq"></div>
         <div class="scroll"><table class="stack"><thead><tr><th>Equipo</th><th>Condición</th><th class="r">Batería</th><th class="r">Precio</th><th class="r adm">Costo</th><th>Estado</th></tr></thead><tbody id="teq"></tbody></table></div></div>
@@ -925,7 +959,8 @@ const estV=v=>{if(v.anul)return['Anulada','red'];const o=v.ent==='delivery'&&S.o
 const donde=e=>{const o=S.ord.find(x=>x.imei===e.imei&&(abierta(x)||x.vuelta));if(o)return (o.vuelta?'Lo trae ':'')+o.resp+' → '+o.cli;if(e.est==='Reservado')return 'Tienda · para '+(e.res||'cliente');return e.est==='Disponible'?'Tienda':'—'};
 let ui={cat:'Todo',rTipo:'Todos',rOpen:null,rCob:null,pay:null,cn:1,per:'mes',eqF:'disp',ordF:'abiertas',falla:null,ficha:null};
 const toast=t=>{const el=document.getElementById('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),2400)};
-const eqC=e=>e.costoGs!=null?e.costoGs:Math.round((e.costo||0)*S.tc);
+const repCost=e=>Object.values(e.repc||{}).reduce((a,x)=>a+(+x||0),0);
+const eqC=e=>(e.costoGs!=null?e.costoGs:Math.round((e.costo||0)*S.tc))+repCost(e);
 const aC=a=>a.cosGs!=null?a.cosGs:Math.round((a.cos||0)*S.tc);
 const vC=v=>v.costoGs?v.costoGs:v.costo?Math.round(v.costo*S.tc):(v.imeis&&v.imeis.length?v.imeis.reduce((s,i)=>{const e=eqOf(i);return s+(e?eqC(e):0)},0)||null:v.costoGs!=null?v.costoGs:v.costo!=null?0:null);
 const usdOf=g=>Math.round(g/S.tc*100)/100;
@@ -964,7 +999,7 @@ function saveEdit(){const [t,o]=edObj(ui.ed);if(!o)return;const g=id=>document.g
 function addHist(imei,t){const e=eqOf(imei);if(e)e.hist.push({f:ahora(),t})}
 function cobroTxt(o){const a=aCobrar(o);if(!a)return FINANC.includes(o.forma)?esc(o.forma):o.forma==='Ya pagado'?'Ya pagado':'—';
   const p=prodCobra(o),dl=dlvCobra(o),L=ceL(o);return `<span class="money">${gs(a)}</span><div class="meta">${L?L.map(l=>esc(fl(l.fo))+' '+gs(l.m)).join(' + ')+(o.cob?'':' · <b>contra entrega</b>'):p?'Producto '+gs(p)+' ('+esc(o.forma)+')':''}${p&&dl?' + ':''}${dl?'Delivery '+gs(dl)+(o.dlvf==='Junto'?' (junto)':' (efectivo)'):''}</div>`}
-const pcEq=e=>e.est==='En revisión'?'red':e.est==='Disponible'?'grn':e.est==='Reservado'?'blu':FUERA.includes(e.est)?'amb':'';
+const pcEq=e=>e.est==='Por reparar'?'amb':e.est==='En revisión'?'red':e.est==='Disponible'?'grn':e.est==='Reservado'?'blu':FUERA.includes(e.est)?'amb':'';
 
 function alarmas(){
   const a=[];
@@ -1576,12 +1611,12 @@ function renderOrd(){
     <div class="acts"><button class="sm" data-ordo="${o.id}">Ver detalle</button>${waResumen(o)?`<a class="btn sm" href="${waResumen(o)}" target="_blank" rel="noopener">WhatsApp al ${o.tipo==='tecnico'?'técnico':'proveedor'}</a>`:''}<button class="pri sm" data-volvio="${o.id}">Volvió a la tienda</button></div></div>`}).join(''):'<p class="empty">No hay equipos afuera en garantía ni en técnico.</p>';
 }
 function renderStock(){
-  const F={ver:e=>e.ver===false&&['Disponible','Reservado','En revisión'].includes(e.est),rev:e=>e.est==='En revisión',todos:()=>true,fuera:e=>FUERA.includes(e.est),disp:e=>e.est==='Disponible',res:e=>e.est==='Reservado',vend:e=>e.est==='Vendido'};
+  const F={ver:e=>e.ver===false&&['Disponible','Reservado','En revisión'].includes(e.est),rev:e=>e.est==='En revisión',rep:e=>e.est==='Por reparar',todos:()=>true,fuera:e=>FUERA.includes(e.est),disp:e=>e.est==='Disponible',res:e=>e.est==='Reservado',vend:e=>e.est==='Vendido'};
   const c=k=>S.eq.filter(F[k]).length;
-  seg('segEq',[...(c('ver')?[['ver','A verificar',c('ver')]]:[]),['disp','Disponibles',c('disp')],...(c('rev')?[['rev','En revisión',c('rev')]]:[]),['res','Reservados',c('res')],['fuera','Fuera de la tienda',c('fuera')],['vend','Vendidos',c('vend')],['todos','Todos',c('todos')]],ui.eqF,'eqF');
+  seg('segEq',[...(c('ver')?[['ver','A verificar',c('ver')]]:[]),['disp','Disponibles',c('disp')],['rep','Por reparar',c('rep')],...(c('rev')?[['rev','En revisión',c('rev')]]:[]),['res','Reservados',c('res')],['fuera','Fuera de la tienda',c('fuera')],['vend','Vendidos',c('vend')],['todos','Todos',c('todos')]],ui.eqF,'eqF');
   const q=norm(document.getElementById('buscar').value).trim();
   const L=S.eq.filter(F[ui.eqF]).filter(e=>!q||q.split(/\s+/).every(w=>norm(e.imei+' '+e.mod+' '+e.gb+'gb '+e.col+' '+e.cond+' '+(e.nomEnc||'')+' '+(e.cat||'')).includes(w)));
-  document.getElementById('teq').innerHTML=L.length?L.map(e=>`<tr class="click ${ui.ficha===e.imei?'sel':''}" data-eq="${esc(e.imei)}" tabindex="0"><td><strong>${esc(e.mod)} ${esc(gbT(e))}</strong><div class="meta">${esc(e.col)} · …${esc(e.imei.slice(-4))}${e.ver===false?' <span class="pill" style="background:#fff4d6;color:#8a5a00">a verificar</span>':''}</div></td><td>${esc(e.cond)}</td><td class="r">${batT(e)}</td><td class="r money">${gs(e.precio)}</td><td class="r adm money">${gs(eqC(e))}</td><td><span class="pill ${pcEq(e)}">${esc(e.est)}</span></td></tr>`).join(''):'<tr><td colspan="6">Ningún equipo con esa búsqueda.</td></tr>';
+  document.getElementById('teq').innerHTML=L.length?L.map(e=>`<tr class="click ${ui.ficha===e.imei?'sel':''}" data-eq="${esc(e.imei)}" tabindex="0"><td><strong>${esc(e.mod)} ${esc(gbT(e))}</strong><div class="meta">${esc(e.col)} · …${esc(e.imei.slice(-4))}${e.ver===false?' <span class="pill" style="background:#fff4d6;color:#8a5a00">a verificar</span>':''}${repPend(e)?` <span class="pill amb">🔧 ${repPend(e)} por hacer</span>`:''}</div></td><td>${esc(e.cond)}</td><td class="r">${batT(e)}</td><td class="r money">${gs(e.precio)}</td><td class="r adm money">${gs(eqC(e))}</td><td><span class="pill ${pcEq(e)}">${esc(e.est)}</span></td></tr>`).join(''):'<tr><td colspan="6">Ningún equipo con esa búsqueda.</td></tr>';
   renderDet();
 }
 function fichaHtml(e){const m=e.precio-eqC(e);
@@ -1591,8 +1626,56 @@ function fichaHtml(e){const m=e.precio-eqC(e);
    ${e.est==='En revisión'?`<div class="falla"><strong>Recibido en canje, falta revisar</strong>${e.det?`<div class="meta" style="margin-top:4px">Detalles: ${esc(e.det)}</div>`:''}<div class="f2"><div><label for="rv-pre">Precio de venta (Gs.)</label><input id="rv-pre" inputmode="numeric" placeholder="Precio para la web y la tienda"></div><div><label for="rv-cond">Condición final</label><select id="rv-cond">${CONDS.map(c=>`<option ${c===e.cond?'selected':''}>${c}</option>`).join('')}</select></div></div><div class="acts"><button class="pri" data-revok="${esc(e.imei)}">Revisado: pasar a disponible</button></div></div>`:''}
    ${e.ver===false&&e.est!=='Baja'?`<div class="falla" style="background:#fff8e6;border-color:#f0c96a"><strong>Traído de ENCOM: falta confirmar que está en el local</strong><div class="meta" style="margin-top:4px">En ENCOM figuraba como: ${esc(e.nomEnc||'')}</div><div class="acts"><button class="pri" data-verok="${esc(e.imei)}">Está en el local ✓</button><button data-verno="${esc(e.imei)}">No está (dar de baja)</button></div></div>`:''}
    ${['Disponible','Reservado'].includes(e.est)?`<div class="acts"><button class="pri" data-vender="${esc(e.imei)}">Vender este equipo</button></div>`:''}
+   ${repHtml(e)}
    <h3 style="font-size:15px;margin-top:16px">Vida del equipo</h3>
    <ul class="hist">${e.hist.slice().reverse().map(h=>`<li>${esc(h.t)}<small>${esc(h.f)}</small></li>`).join('')}</ul>`}
+/* ================= EQUIPOS POR REPARAR ================= */
+const REPT=['Display / pantalla','Batería','Carcasa / tapa trasera','Cámara','Face ID','Puerto de carga','Parlante / micrófono','Botones','Vidrio de cámara','Limpieza / revisión'];
+const repPend=e=>(e.rep||[]).filter(r=>!r.ok).length;
+function repHtml(e){const R=e.rep||[],adm=document.body.classList.contains('admin');
+  if(e.est!=='Por reparar'&&!R.length)return ['Disponible','Reservado','En revisión'].includes(e.est)?`<div class="acts"><button class="sm" data-rpstart="${esc(e.imei)}">🔧 Necesita reparación</button></div>`:'';
+  const pend=repPend(e),tc=repCost(e),rsOpts=(S.rs||[]).filter(r=>r.st>0);
+  return `<div class="repbox"><div class="row"><h3>🔧 Reparaciones ${e.est==='Por reparar'?'pendientes':''}</h3><span class="pill ${pend?'amb':'grn'}">${pend?pend+' por hacer':'Todo hecho'}</span></div>
+   ${e.repa?`<div class="meta">A cargo de: <b>${esc(e.repa)}</b></div>`:''}
+   <div class="reps">${R.map(r=>`<div class="rp ${r.ok?'ok':''}"><button type="button" class="ck" data-rpok="${esc(e.imei)}|${r.id}" aria-label="${r.ok?'Marcar como no hecho':'Marcar como hecho'}">${r.ok?'✓':''}</button><div><b>${esc(r.t)}</b><div class="meta">${r.ok?'Hecho '+esc(r.okf||'')+(r.okp?' por '+esc(r.okp):'')+(r.rep?' · repuesto: '+esc(r.rep):''):'Pendiente · agregado '+esc(r.f||'')}${r.n?' · '+esc(r.n):''}</div></div>${adm?`<span class="money meta">${e.repc&&e.repc[r.id]?gs(e.repc[r.id]):''}</span>`:'<span></span>'}<button type="button" class="sm lnk" data-rpdel="${esc(e.imei)}|${r.id}" aria-label="Quitar">Quitar</button></div>`).join('')||'<p class="empty">Todavía no cargaste qué le falta.</p>'}</div>
+   <div class="repadd"><div><label for="rp-t">Agregar arreglo</label><select id="rp-t">${REPT.map(t=>`<option>${t}</option>`).join('')}<option value="">Otro…</option></select></div><div><label for="rp-n">Detalle (opcional)</label><input id="rp-n" placeholder="Ej.: pantalla OLED"></div><button class="sm" data-rpadd="${esc(e.imei)}">Agregar</button></div>
+   <details style="margin-top:10px"><summary class="meta" style="cursor:pointer">Al marcar como hecho: repuesto usado y costo</summary><div class="f2" style="margin-top:6px"><div><label for="rp-rs">Repuesto del stock (descuenta 1)</label><select id="rp-rs"><option value="">— ninguno —</option>${rsOpts.map(r=>`<option value="${r.id}">${esc(r.nom)} · quedan ${r.st}</option>`).join('')}</select></div>${adm?`<div><label for="rp-c">Costo del arreglo (Gs.)</label><input id="rp-c" inputmode="numeric" placeholder="Si usás repuesto se toma su costo"></div>`:''}<div><label for="rp-a">A cargo de</label><input id="rp-a" value="${esc(e.repa||'')}" placeholder="Juan (técnico)"></div></div></details>
+   ${adm&&tc?`<div class="meta" style="margin-top:8px">Costo de reparaciones: <b>${gs(tc)}</b> · se suma al costo del equipo</div>`:''}
+   ${e.est==='Por reparar'?`<div class="f2" style="margin-top:12px"><div><label for="rpf-pre">Precio de venta (Gs.)</label><input id="rpf-pre" inputmode="numeric" value="${e.precio||''}"></div><div><label for="rpf-cond">Condición</label><select id="rpf-cond">${CONDS.map(c=>`<option ${c===e.cond?'selected':''}>${c}</option>`).join('')}</select></div></div><div class="acts"><button class="pri" data-rpfin="${esc(e.imei)}" ${pend?'disabled title="Faltan arreglos por hacer"':''}>Reparado: pasar a disponible</button>${pend?'<span class="meta">Se habilita cuando todo esté hecho</span>':''}</div>`:''}
+  </div>`}
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+function rpAct(D){const ad=document.body.classList.contains('admin');
+  if(D.rpstart){const e=eqOf(D.rpstart);e.est='Por reparar';e.rep=e.rep||[];addHist(e.imei,'Pasó a Por reparar · '+quien());save();all();return}
+  if(D.rpadd){const e=eqOf(D.rpadd),sel=document.getElementById('rp-t'),n=document.getElementById('rp-n').value.trim();let t=sel.value;if(!t){t=n;if(!t){toast('Escribí qué arreglo falta');return}}e.rep=e.rep||[];e.rep.push({id:nid(),t,n:sel.value?n:'',f:ahora()});if(e.est!=='Por reparar'&&['Disponible','Reservado','En revisión'].includes(e.est)){e.est='Por reparar'}addHist(e.imei,'Falta: '+t+(sel.value&&n?' ('+n+')':'')+' · '+quien());save();all();return}
+  if(D.rpok){const [im,id]=D.rpok.split('|'),e=eqOf(im),r=(e.rep||[]).find(x=>x.id===id);if(!r)return;
+    if(r.ok){r.ok=false;delete r.okf;delete r.okp;addHist(im,'Vuelve a pendiente: '+r.t+' · '+quien())}
+    else{const rsid=(document.getElementById('rp-rs')||{}).value,ci=document.getElementById('rp-c'),a=(document.getElementById('rp-a')||{}).value;let c=ci?num(ci.value):0;
+      if(rsid){const x=S.rs.find(y=>y.id===+rsid);if(x){x.st--;(x.log=x.log||[]).push({f:ahora(),t:'Usado en '+e.mod+' …'+im.slice(-4)+' ('+r.t+') · '+quien()});r.rep=x.nom;if(!c&&x.cosGs)c=x.cosGs}}
+      if(a)e.repa=a.trim();r.ok=true;r.okf=ahora();r.okp=quien();if(c&&ad){e.repc=Object.assign({},e.repc,{[r.id]:c})}addHist(im,'Hecho: '+r.t+(r.rep?' con '+r.rep:'')+' · '+quien())}
+    save();all();return}
+  if(D.rpdel){const [im,id]=D.rpdel.split('|'),e=eqOf(im),r=(e.rep||[]).find(x=>x.id===id);if(!r||!confirm('¿Quitar "'+r.t+'"?'))return;e.rep=e.rep.filter(x=>x.id!==id);if(e.repc&&e.repc[id]){const c=Object.assign({},e.repc);delete c[id];e.repc=c}addHist(im,'Quitado de la lista: '+r.t+' · '+quien());save();all();return}
+  if(D.rpfin){const e=eqOf(D.rpfin),pr=num(document.getElementById('rpf-pre').value);if(repPend(e)){toast('Todavía faltan arreglos');return}if(!pr){toast('Poné el precio de venta');return}e.precio=pr;e.cond=document.getElementById('rpf-cond').value;e.gar=GAR[e.cond]||4;e.est='Disponible';addHist(e.imei,'Reparado: disponible a '+gs(pr)+' · '+quien());save();all();toast('Listo: pasó a disponible');return}
+}
+let IG={est:'Por reparar',reps:new Set()};
+function ingOpen(){const g=id=>document.getElementById(id);IG={est:'Por reparar',reps:new Set()};['ig-de','ig-vant','ig-imei','ig-mod','ig-gb','ig-col','ig-bat','ig-cos','ig-pre','ig-det','ig-repotro'].forEach(i=>g(i).value='');g('ig-f').value=d(0);g('ig-err').textContent='';
+  g('ig-cond').innerHTML=CONDS.map(c=>`<option ${c==='Seminuevo verificado'?'selected':''}>${c}</option>`).join('');g('ig-cat').innerHTML=CATS.slice(1).map(c=>`<option value="${esc(c)}" ${c==='RECIBIDO COMO PARTE DE PAGO'?'selected':''}>${esc(CLAB[c]||c)}</option>`).join('');ingRender();g('ingM').classList.add('on');setTimeout(()=>g('ig-imei').focus(),30)}
+function ingRender(){const g=id=>document.getElementById(id);g('ig-est').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.igest===IG.est));g('ig-repbox').hidden=IG.est!=='Por reparar';g('ig-prebox').hidden=IG.est!=='Disponible';g('ig-reps').innerHTML=REPT.map(t=>`<button type="button" class="${IG.reps.has(t)?'on':''}" data-igrep="${esc(t)}">${esc(t)}</button>`).join('')}
+function ingOk(){const g=id=>document.getElementById(id),v=id=>g(id).value.trim(),err=t=>{g('ig-err').textContent=t;return false};
+  const imei=v('ig-imei').replace(/\s+/g,''),mod=v('ig-mod');if(!imei)return err('Falta el IMEI o número de serie');if(!mod)return err('Falta el modelo');if(eqOf(imei))return err('Ese IMEI ya está en el stock ('+eqOf(imei).est+'). Buscalo en Stock.');
+  const cos=num(v('ig-cos')),pre=num(v('ig-pre'));if(IG.est==='Disponible'&&!pre)return err('Poné el precio de venta');
+  const reps=[...IG.reps];if(v('ig-repotro'))reps.push(v('ig-repotro'));if(IG.est==='Por reparar'&&!reps.length)return err('Marcá qué le falta reparar');
+  const org=v('ig-org'),de=v('ig-de'),va=v('ig-vant'),cond=g('ig-cond').value,f=v('ig-f')||d(0);
+  const e={imei,mod,gb:num(v('ig-gb'))||'',col:v('ig-col')||'—',cond,bat:num(v('ig-bat'))||0,cat:g('ig-cat').value,prov:(org.startsWith('Canje')?'Canje':org.startsWith('Devol')?'Devolución':'Propio')+(de?' · '+de:''),costoGs:cos,costo:usdOf(cos),precio:pre||0,gar:GAR[cond]||4,ing:f,est:IG.est,det:v('ig-det'),rep:reps.map(t=>({id:nid(),t,f:ahora()})),hist:[{f:ahora(),t:'Ingresado: '+org+(de?' de '+de:'')+(va?' (venta '+va+')':'')+(cos?' · tomado en '+gs(cos):'')+' · '+quien()}]};
+  if(reps.length)e.hist.push({f:ahora(),t:'Falta: '+reps.join(', ')});
+  S.eq.push(e);save();all();g('ingM').classList.remove('on');ui.eqF=IG.est==='Por reparar'?'rep':IG.est==='Disponible'?'disp':'rev';renderStock();detOpen('eq',imei);toast('Equipo ingresado al stock');return true}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-rpstart],[data-rpadd],[data-rpok],[data-rpdel],[data-rpfin],[data-ingopen],[data-ingclose],[data-ingok],[data-igest],[data-igrep]');if(!b)return;ev.stopPropagation();const D=b.dataset;
+  if(D.ingopen){if(!document.body.classList.contains('admin')){toast('Solo las encargadas pueden ingresar equipos');return}ingOpen();return}
+  if(D.ingclose){document.getElementById('ingM').classList.remove('on');return}
+  if(D.ingok){ingOk();return}
+  if(D.igest){IG.est=D.igest;ingRender();return}
+  if(D.igrep){IG.reps.has(D.igrep)?IG.reps.delete(D.igrep):IG.reps.add(D.igrep);ingRender();return}
+  rpAct(D)},true);
+
 /* ================= VENTANA DE DETALLE ================= */
 function detOpen(t,id){ui.det={t,id};renderDet();const m=document.getElementById('detM');m.classList.add('on');const x=m.querySelector('.dx');if(x)x.focus()}
 function detClose(){ui.det=null;document.getElementById('detM').classList.remove('on')}
@@ -2036,6 +2119,6 @@ all();show();
 window.APP={get S(){return S},all,show,toast,save};
 };
 </script>
-<script src="sync.js?v=1796765975"></script>
+<script src="sync.js?v=1796766534"></script>
 </body>
 </html>

@@ -223,7 +223,7 @@ body.vend .novend{display:none!important}
 /* ---- navegación agrupada + inicio ---- */
 .side nav .navh{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.42);padding:14px 12px 4px}
 .side nav a.navx{display:none!important}
-body.ini #kpis{display:none}
+body.ini #kpis,body.ini .main>.bar{display:none}
 .ini-top{display:grid;grid-template-columns:1fr minmax(280px,440px);gap:18px;align-items:end;margin-bottom:18px}
 .ini-top h2{margin:0;font-size:clamp(22px,2.6vw,28px);letter-spacing:-.01em}.ini-top p{margin:4px 0 0;color:var(--mut);font-size:14px}
 .ini-q{position:relative}.ini-q input{width:100%;margin:0;padding-left:40px;min-height:46px;border-radius:14px}
@@ -1796,7 +1796,7 @@ function iniTodos(){const T=[],R=ROL(),adm=['admin','encargada'].includes(R),hoy
   if(adm){const dd=deudasAlerta();if(dd.length)T.push({g:'Plata',lvl:dd.some(c=>diasA(c.vence)<0)?'red':'amb',t:dd.length+' pago'+(dd.length>1?'s':'')+' a proveedores vencido'+(dd.length>1?'s':'')+' o por vencer',s:'En los próximos 3 días',a:'data-go="compras"'});
     const calle=S.ord.filter(o=>o.cob&&!o.rend).reduce((a,o)=>a+efectivo(o),0);if(calle)T.push({g:'Plata',lvl:'red',t:'Efectivo sin rendir: '+gs(calle),s:'Cobrado por delivery, todavía no entró a caja',a:'data-go="pendientes"'});
     const fc=S.ven.filter(v=>finPend(v)||tarPend(v)).length;if(fc)T.push({g:'Plata',lvl:'amb',t:fc+' cobro'+(fc>1?'s':'')+' de financieras o tarjetas por confirmar',s:'Tienda Naranja, Conti Market, Pira Pire, tarjetas…',a:'data-go="ventas"'})}
-  const o={red:0,amb:1,ok:2};return T.sort((a,b)=>o[a.lvl]-o[b.lvl])}
+  const o={red:0,amb:1,ok:2},G={};T.forEach(x=>{const r=o[x.lvl];if(G[x.g]==null||r<G[x.g])G[x.g]=r});const GI=['Caja','Plata','Movimientos','Servicio técnico','Repuestos','Stock'];return T.sort((a,b)=>(G[a.g]-G[b.g])||(GI.indexOf(a.g)-GI.indexOf(b.g))||(o[a.lvl]-o[b.lvl]))}
 const canGo=v=>{const a=document.querySelector('#nav a[data-v="'+v+'"]');return !a||a.style.display!=='none'};
 function renderInicio(){const el=document.getElementById('iniTodo');if(!el)return;const R=ROL(),adm=['admin','encargada'].includes(R),hoy=d(0),h=new Date().getHours();
   const nom=((window.ME&&window.ME.nombre)||'').split(' ')[0];document.getElementById('iniHola').textContent=(h<12?'Buen día':h<19?'Buenas tardes':'Buenas noches')+(nom?', '+nom:'');
@@ -2744,6 +2744,6 @@ all();show();
 window.APP={get S(){return S},all,show,toast,save};
 };
 </script>
-<script src="sync.js?v=1796835367"></script>
+<script src="sync.js?v=1796835482"></script>
 </body>
 </html>

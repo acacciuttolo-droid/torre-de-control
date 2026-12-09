@@ -296,6 +296,12 @@ td{border-color:var(--line)}
 .vanul{opacity:.55}.vanul td{text-decoration:line-through}.vanul td:last-child{text-decoration:none}
 .item.vanul{text-decoration:none}.item.vanul strong{text-decoration:line-through}
 </style>
+<style id="servicios">
+.svbox{border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin-top:10px;background:#f8fafc}
+.svl{margin:4px 0 2px}.svi{display:grid;grid-template-columns:1fr auto 34px;gap:10px;align-items:center;padding:5px 0;border-bottom:1px dashed #e2e8f0;font-size:14px}
+.svi.tot{border:0;font-weight:700}.svi button{padding:2px 0}
+.svadd{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}.svadd select,.svadd input{flex:1 1 150px;width:auto;margin:0}.svadd .svp{min-width:110px;text-align:right}
+</style>
 <style id="encom">
 /* Estilo inspirado en el panel de ENCOM: turquesa + pizarra, tarjetas muy redondeadas, números grandes */
 :root{--bg:light-dark(#e9eff1,#111518);--surf:light-dark(#ffffff,#1b2126);--ink:light-dark(#3a4651,#e6ebee);--mut:light-dark(#7b8893,#93a0aa);--line:light-dark(#e3e9ec,#2a3238);--soft:light-dark(#f1f5f6,#222a30);
@@ -1519,10 +1525,11 @@ const otSaldo=o=>Math.max(0,(o.pre||0)-otPag(o));
 const otRs=o=>S.rsal.filter(x=>x.ot===o.id);
 const APROB_URL=o=>location.origin+location.pathname.replace(/[^/]*$/,'')+'aprobar.html?o='+o.id+'&t='+o.tok;
 const newTok=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');
+const svWa=o=>o.serv&&o.serv.length?'🛠️ Servicios:\n'+o.serv.map(x=>'• '+x.n+': '+gs(x.m)).join('\n'):'';
 function otWa(o,tipo){if(!wa(o.tel))return '';const nom=(o.cli||'').split(' ')[0],eq=o.mod+(o.col?' '+o.col:'');
   const T={
-   recibido:['Hola '+nom+' 👋, te escribimos de *Tío Iphonero* 🔧','Recibimos tu equipo para servicio técnico:','🧾 Orden: *'+otNum(o)+'*','📱 Equipo: '+eq+(o.imei?' · IMEI '+o.imei:''),'🔎 Motivo: '+o.falla,o.estf&&o.estf.length?'📋 Estado al recibir: '+o.estf.join(', '):'',o.pre?'💵 Presupuesto: '+gs(o.pre):'💵 Presupuesto: te lo pasamos después del diagnóstico',otPag(o)?'✅ Seña: '+gs(otPag(o)):'',o.prom?'🗓️ Fecha estimada: '+fmt(o.prom):'','Te avisamos por acá cada novedad. Guardá este mensaje con tu número de orden.'],
-   aprobacion:['Hola '+nom+', ya revisamos tu '+eq+' (orden *'+otNum(o)+'*).','Diagnóstico: '+(o.diag||o.falla),'💵 Presupuesto: *'+gs(o.pre||0)+'*'+(otPag(o)?' (ya abonaste '+gs(otPag(o))+')':''),o.tok?'👉 Aprobá o rechazá acá: '+APROB_URL(o):'','O respondenos *SÍ* por acá para que avancemos con la reparación.'],
+   recibido:['Hola '+nom+' 👋, te escribimos de *Tío Iphonero* 🔧','Recibimos tu equipo para servicio técnico:','🧾 Orden: *'+otNum(o)+'*','📱 Equipo: '+eq+(o.imei?' · IMEI '+o.imei:''),'🔎 Motivo: '+o.falla,svWa(o),o.estf&&o.estf.length?'📋 Estado al recibir: '+o.estf.join(', '):'',o.pre?'💵 Presupuesto: '+gs(o.pre):'💵 Presupuesto: te lo pasamos después del diagnóstico',otPag(o)?'✅ Seña: '+gs(otPag(o)):'',o.prom?'🗓️ Fecha estimada: '+fmt(o.prom):'','Te avisamos por acá cada novedad. Guardá este mensaje con tu número de orden.'],
+   aprobacion:['Hola '+nom+', ya revisamos tu '+eq+' (orden *'+otNum(o)+'*).',o.diag?'Diagnóstico: '+o.diag:'',svWa(o)||(o.diag?'':'Diagnóstico: '+o.falla),'💵 Presupuesto: *'+gs(o.pre||0)+'*'+(otPag(o)?' (ya abonaste '+gs(otPag(o))+')':''),o.tok?'👉 Aprobá o rechazá acá: '+APROB_URL(o):'','O respondenos *SÍ* por acá para que avancemos con la reparación.'],
    listo:['¡Hola '+nom+'! 🎉 Tu '+eq+' ya está *listo para retirar* (orden *'+otNum(o)+'*).',otSaldo(o)?'💵 Saldo a abonar: '+gs(otSaldo(o)):'✅ Ya está todo abonado.','📍 Te esperamos en Tío Iphonero: R.I. 4 Curupayty esq. J. B. Rivarola Matto, Los Laureles.','🕘 Lunes a viernes 9:30 a 18:30 · sábados 9:30 a 16:00.'],
    entregado:['¡Gracias '+nom+'! Entregamos tu '+eq+' (orden *'+otNum(o)+'*).','🛡️ Garantía de la reparación: 60 días, hasta el '+fmt(o.garHasta||d(60))+'.','Cualquier cosa escribinos por acá. ¡Los tibios no hacen historia! 💪']};
   return wa(o.tel)+'?text='+encodeURIComponent((T[tipo]||T.recibido).filter(Boolean).join('\n'))}
@@ -1553,10 +1560,11 @@ function otFormHtml(){const chk=(n,L)=>L.map(x=>`<label class="chk" style="margi
   <div><label for="ot-col">Color</label><input id="ot-col" autocomplete="off"></div>
   <div><label for="ot-imei">IMEI / serie</label><input id="ot-imei" inputmode="numeric" autocomplete="off"></div>
   <div><label for="ot-cod">Código de desbloqueo / patrón</label><input id="ot-cod" autocomplete="off" placeholder="No se imprime en el ticket"></div>
-  <div class="full"><label for="ot-falla">Motivo de ingreso / falla que reporta</label><input id="ot-falla" placeholder="Ej.: el equipo ingresa para cambio de pantalla" autocomplete="off"></div>
+  <div class="full"><label for="ot-falla">Motivo de ingreso / falla que reporta</label><input id="ot-falla" placeholder="Lo que cuenta el cliente. Si lo dejás vacío se usan los servicios" autocomplete="off"></div>
   <div class="full"><label>Estado en que se recibe</label><div class="chks">${chk('ot-estf',ESTF)}</div></div>
   <div class="full"><label>Deja también</label><div class="chks">${chk('ot-accs',ACCS)}</div></div>
-  <div><label for="ot-pre">Presupuesto (Gs.)</label><input id="ot-pre" inputmode="numeric" placeholder="Vacío si falta diagnóstico"></div>
+  <div class="full">${servBoxHtml('new')}</div>
+  <div><label for="ot-pre">Presupuesto (Gs.)</label><input id="ot-pre" inputmode="numeric" value="${(ui.otServ||[]).length?fmtN(svTot(ui.otServ)):''}" placeholder="Se completa con los servicios"></div>
   <div><label for="ot-prom">Fecha estimada de entrega</label><input id="ot-prom" type="date" value="${d(0)}"></div>
   <div><label for="ot-tec">Técnico</label><select id="ot-tec">${TECS.map(t=>`<option>${esc(t)}</option>`).join('')}</select></div>
   <div><label for="ot-prio">Prioridad</label><select id="ot-prio"><option>Normal</option><option>Urgente</option></select></div>
@@ -1568,15 +1576,40 @@ function otDetHtml(o){const si=OTSTEP.indexOf(o.est==='tercero'?'reparacion':o.e
    <div style="grid-column:1/-1"><span>Motivo</span><b>${esc(o.falla)}</b></div>${o.estf&&o.estf.length?`<div style="grid-column:1/-1"><span>Estado al recibir</span><b>${esc(o.estf.join(', '))}</b></div>`:''}${o.accs&&o.accs.length?`<div style="grid-column:1/-1"><span>Dejó</span><b>${esc(o.accs.join(', '))}</b></div>`:''}${o.notas?`<div style="grid-column:1/-1"><span>Notas internas</span><b>${esc(o.notas)}</b></div>`:''}
    <div><span>Presupuesto</span><b class="money">${o.pre?gs(o.pre):'a definir'}</b></div><div><span>Pagado</span><b class="money">${gs(otPag(o))}</b></div><div><span>Saldo</span><b class="money">${gs(otSaldo(o))}</b></div><div><span>Entrega estimada</span><b>${o.prom?fmt(o.prom):'—'}</b></div>
    ${rs.length?`<div style="grid-column:1/-1"><span>Repuestos usados</span><b>${rs.map(x=>esc(x.nom)+' ('+(x.est==='fuera'?'en uso':x.est==='danado'?'dañado':x.est)+')').join(', ')}</b></div>`:''}</div>
-  <div class="f2" style="margin-top:8px"><div><label for="otd-pre-${o.id}" style="margin-top:0">Presupuesto (Gs.)</label><input id="otd-pre-${o.id}" inputmode="numeric" value="${o.pre?fmtN(o.pre):''}"></div><div><label for="otd-diag-${o.id}" style="margin-top:0">Diagnóstico</label><input id="otd-diag-${o.id}" value="${esc(o.diag||'')}"></div>
+  ${OT_OPEN(o)?servBoxHtml(String(o.id)):(o.serv&&o.serv.length?`<div class="svbox"><strong style="font-size:14px">🛠️ Servicios</strong><div class="svl">${o.serv.map(x=>`<div class="svi"><span>${esc(x.n)}</span><b class="money">${gs(x.m)}</b><span></span></div>`).join('')}</div></div>`:'')}
+  <div class="f2" style="margin-top:8px"><div><label for="otd-pre-${o.id}" style="margin-top:0">Presupuesto (Gs.)</label><input id="otd-pre-${o.id}" inputmode="numeric" value="${o.pre?fmtN(o.pre):''}"></div><div><label for="otd-diag-${o.id}" style="margin-top:0">Diagnóstico / nota del técnico</label><input id="otd-diag-${o.id}" value="${esc(o.diag||'')}"></div>
    <div><label for="otd-tec-${o.id}">Técnico</label><select id="otd-tec-${o.id}">${[...new Set([...TECS,...conts().filter(c=>c.tipo==='tecnico').map(c=>c.nom),o.tec].filter(Boolean))].map(t=>`<option ${t===o.tec?'selected':''}>${esc(t)}</option>`).join('')}</select></div><div><label for="otd-est-${o.id}">Estado</label><select id="otd-est-${o.id}">${Object.entries(OTE).map(([k,[l]])=>`<option value="${k}" ${k===o.est?'selected':''}>${esc(l)}</option>`).join('')}</select></div></div>
   <div class="acts"><button class="sm" data-otsave="${o.id}">Guardar cambios</button>${nxt?`<button class="pri sm" data-otest="${o.id}" data-to="${nxt[0]}">${nxt[1]}</button>`:''}${o.est==='listo'?`<button class="pri sm" data-otent="${o.id}">Entregar al cliente</button>`:''}${otSaldo(o)&&o.pre||!o.pre&&OT_OPEN(o)?`<button class="sm" data-otcaja="${o.id}">Cobrar en caja${o.pre?' · '+gs(otSaldo(o)):''}</button>`:''}<button class="sm" data-otrs="${o.id}">Sacar repuesto para esta orden</button><button class="sm" data-otprint="${o.id}">Imprimir ticket</button><button class="sm" data-etq="ot:${o.id}">Etiqueta para el equipo</button></div>
   <div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap;margin-top:6px">${wa(o.tel)?['recibido','aprobacion','listo','entregado'].map(k=>`<a class="btn sm ${k===({recibido:'recibido',diagnostico:'recibido',aprobacion:'aprobacion',listo:'listo',entregado:'entregado'}[o.est])?'pri':''}" href="${otWa(o,k)}" target="_blank" rel="noopener">WhatsApp: ${{recibido:'orden recibida',aprobacion:'pedir aprobación',listo:'listo para retirar',entregado:'entregado y garantía'}[k]}</a>`).join(''):'<span class="meta">Sin WhatsApp cargado.</span>'}</div>
   <h3 style="font-size:14px;margin-top:10px">Registro</h3><ul class="hist">${(o.log||[]).slice().reverse().map(l=>`<li>${esc(l.t)}<small>${esc(l.f)}</small></li>`).join('')}</ul>`}
+
+/* ---- Lista de precios de servicios (cliente final, cualquier medio de pago) ---- */
+const SERVP0={
+ 'Cambio de batería':{'iPhone 11':210000,'iPhone 11 Pro':220000,'iPhone 11 Pro Max':230000,'iPhone 12':240000,'iPhone 12 Pro':240000,'iPhone 12 Pro Max':260000,'iPhone 13':310000,'iPhone 13 Pro':320000,'iPhone 13 Pro Max':330000,'iPhone 14':350000,'iPhone 14 Pro':360000,'iPhone 14 Pro Max':370000,'iPhone 15':420000,'iPhone 15 Pro':430000,'iPhone 15 Pro Max':450000,'iPhone 16':460000,'iPhone 16 Pro':480000,'iPhone 16 Pro Max':500000},
+ 'Cambio de display Incell (LCD)':{'iPhone 11':300000,'iPhone 11 Pro':350000,'iPhone 11 Pro Max':380000,'iPhone 12':360000,'iPhone 12 Pro Max':450000,'iPhone 13':390000,'iPhone 13 Pro':490000,'iPhone 13 Pro Max':550000,'iPhone 14':480000,'iPhone 14 Pro':560000,'iPhone 14 Pro Max':580000,'iPhone 15':540000,'iPhone 15 Pro':585000,'iPhone 15 Pro Max':640000,'iPhone 16':600000,'iPhone 16 Pro':660000,'iPhone 16 Pro Max':740000,'iPhone 17':700000,'iPhone 17 Pro':860000,'iPhone 17 Pro Max':890000},
+ 'Cambio de tapa trasera':{'Línea iPhone 11':240000,'Línea iPhone 12':280000,'Línea iPhone 13':300000,'Línea iPhone 14':350000,'Línea iPhone 15':390000,'Línea iPhone 16':420000}};
+const servCat=()=>(S.tkt&&S.tkt.servp)||SERVP0;
+function servMatch(sv,mod){const P=servCat()[sv]||{},m=norm(mod||'').replace(/\s+/g,' ').trim();if(!m)return null;
+  const ks=Object.keys(P);if(/^L[ií]nea/.test(ks[0]||'')){const n=(m.match(/(\d{2})/)||[])[1];return n?ks.find(k=>k.endsWith(' '+n))||null:null}
+  return ks.find(k=>norm(k)===m)||ks.filter(k=>m.includes(norm(k))).sort((a,b)=>b.length-a.length)[0]||null}
+const svTot=L=>(L||[]).reduce((a,x)=>a+(x.m||0),0);
+function svList(k){if(k==='new')return ui.otServ||(ui.otServ=[]);const o=S.sto.find(x=>x.id===+k);return o?(o.serv||(o.serv=[])):[]}
+function svModOf(k){if(k==='new'){const e=document.getElementById('ot-mod');return e?e.value:''}const o=S.sto.find(x=>x.id===+k);return o?o.mod:''}
+function servBoxHtml(k){ui.svSel=ui.svSel||{};ui.svMod=ui.svMod||{};const P=servCat(),svs=Object.keys(P),sv=P[ui.svSel[k]]?ui.svSel[k]:svs[0],mods=Object.keys(P[sv]),m=P[sv][ui.svMod[k]]!=null?ui.svMod[k]:servMatch(sv,svModOf(k))||mods[0],L=svList(k);
+  return `<div class="svbox" id="svbox-${k}"><div class="row" style="margin-bottom:4px"><strong style="font-size:14px">🛠️ Servicios a realizar</strong><span class="meta">${L.length?L.length+' servicio'+(L.length>1?'s':''):''}</span></div>
+  ${L.length?`<div class="svl">${L.map((x,i)=>`<div class="svi"><span>${esc(x.n)}</span><b class="money">${gs(x.m)}</b><button class="sm" data-svdel="${k}:${i}" title="Quitar" aria-label="Quitar ${esc(x.n)}">✕</button></div>`).join('')}<div class="svi tot"><span>Total</span><b class="money">${gs(svTot(L))}</b><span></span></div></div>`:'<p class="meta" style="margin:2px 0">Elegí el servicio y el modelo, y tocá Agregar. Podés sumar varios.</p>'}
+  <div class="svadd"><select id="sv-t-${k}" data-svt="${k}" aria-label="Servicio">${svs.map(x=>`<option ${x===sv?'selected':''}>${esc(x)}</option>`).join('')}</select><select id="sv-m-${k}" data-svm="${k}" aria-label="Modelo">${mods.map(x=>`<option ${x===m?'selected':''}>${esc(x)}</option>`).join('')}</select><b class="money svp">${gs(P[sv][m])}</b><button class="pri sm" data-svadd="${k}">+ Agregar</button></div>
+  <div class="svadd"><input id="sv-on-${k}" placeholder="Otro servicio, a mano (ej.: reparación de placa)" autocomplete="off"><input id="sv-op-${k}" inputmode="numeric" placeholder="Precio Gs." style="max-width:150px"><button class="sm" data-svotro="${k}">+ Agregar</button></div></div>`}
+function svRender(k){const el=document.getElementById('svbox-'+k);if(el)el.outerHTML=servBoxHtml(k)}
+function svCambio(k,accion){const L=svList(k);
+  if(k==='new'){svRender('new');const p=document.getElementById('ot-pre');if(p)p.value=L.length?fmtN(svTot(L)):'';return}
+  const o=S.sto.find(x=>x.id===+k);if(!o)return;o.pre=svTot(L);otLog(o,accion+' · presupuesto '+gs(o.pre));save();renderServicio()}
+document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset.svt){ui.svSel[t.dataset.svt]=t.value;ui.svMod[t.dataset.svt]=null;svRender(t.dataset.svt)}else if(t.dataset.svm){ui.svMod[t.dataset.svm]=t.value;svRender(t.dataset.svm)}});
+document.addEventListener('input',ev=>{if(ev.target.id==='ot-mod'&&!(ui.svMod||{}).new){clearTimeout(svRender.t);svRender.t=setTimeout(()=>svRender('new'),250)}});
 function otCrear(){const g=id=>document.getElementById(id),v=id=>g(id).value.trim(),ch=n=>[...document.querySelectorAll('input[name="'+n+'"]:checked')].map(x=>x.value);
-  if(!v('ot-cli')||!v('ot-mod')||!v('ot-falla')){toast('Completá cliente, equipo y motivo');return}
-  const o={id:window.NEXT?window.NEXT('servicio'):(S.son=(S.son||862)+1),f:d(0),h:hhmm(),cli:v('ot-cli'),tel:v('ot-tel'),ci:v('ot-ci'),tipo:v('ot-tipo'),mod:v('ot-mod'),col:v('ot-col'),imei:v('ot-imei'),cod:v('ot-cod'),falla:v('ot-falla'),estf:ch('ot-estf'),accs:ch('ot-accs'),pre:num(v('ot-pre')),prom:v('ot-prom'),tec:v('ot-tec'),prio:v('ot-prio'),notas:v('ot-not'),est:'recibido',recibio:quien(),pagos:[],log:[]};
-  otLog(o,'Equipo recibido'+(o.pre?' · presupuesto '+gs(o.pre):''));S.sto.push(o);ui.otNew=false;ui.otOpen=null;ui.otF='abiertas';save();renderServicio();detOpen('ot',o.id);toast('Orden '+otNum(o)+' creada · mandale el WhatsApp e imprimí el ticket')}
+  const sv=(ui.otServ||[]).slice();if(!v('ot-cli')||!v('ot-mod')||!v('ot-falla')&&!sv.length){toast('Completá cliente, equipo y el motivo o al menos un servicio');return}
+  const o={id:window.NEXT?window.NEXT('servicio'):(S.son=(S.son||862)+1),f:d(0),h:hhmm(),cli:v('ot-cli'),tel:v('ot-tel'),ci:v('ot-ci'),tipo:v('ot-tipo'),mod:v('ot-mod'),col:v('ot-col'),imei:v('ot-imei'),cod:v('ot-cod'),falla:v('ot-falla')||sv.map(x=>x.n).join(' + '),serv:sv,estf:ch('ot-estf'),accs:ch('ot-accs'),pre:num(v('ot-pre')),prom:v('ot-prom'),tec:v('ot-tec'),prio:v('ot-prio'),notas:v('ot-not'),est:'recibido',recibio:quien(),pagos:[],log:[]};
+  otLog(o,'Equipo recibido'+(sv.length?' · '+sv.map(x=>x.n).join(', '):'')+(o.pre?' · presupuesto '+gs(o.pre):''));S.sto.push(o);ui.otNew=false;ui.otServ=[];ui.svMod&&(ui.svMod.new=null);ui.otOpen=null;ui.otF='abiertas';save();renderServicio();detOpen('ot',o.id);toast('Orden '+otNum(o)+' creada · mandale el WhatsApp e imprimí el ticket')}
 function otCaja(o){location.hash='vender';setTimeout(()=>{if(TK.it.some(i=>i.t==='ost'&&i.ot===o.id))return;TK.it.push({t:'ost',ot:o.id,nom:'Servicio técnico '+otNum(o)+' · '+o.mod+(o.pre?'':' · seña'),pre:otSaldo(o)||0});const c=document.getElementById('tk-cli');if(c&&!c.value)c.value=o.cli;const t=document.getElementById('tk-tel');if(t&&!t.value)t.value=o.tel||'';renderPOS()},60)}
 
 
@@ -1621,6 +1654,7 @@ function tkHtml(kind,obj){const T=tkt(),w=T.ancho==='58'?'58mm':T.ancho==='A4'?'
   else{const o=obj;body+=`<div class="c b" style="font-size:1.25em">${otNum(o)}</div><div class="c s">ORDEN DE SERVICIO TÉCNICO · ${fmt(o.f)} ${esc(o.h||'')}</div><hr>`;
     body+=line('Cliente',o.cli)+(o.ci?line('CI/RUC',o.ci):'')+(o.tel?line('WhatsApp',o.tel):'')+'<hr>'+line('Equipo',o.mod+(o.col?' '+o.col:''))+(o.imei&&T.verImei?line('IMEI',o.imei):'')+line('Tipo',o.tipo);
     body+=`<div class="s" style="margin-top:4px"><b>Motivo:</b> ${esc(o.falla)}</div>${o.estf&&o.estf.length?`<div class="s"><b>Estado al recibir:</b> ${esc(o.estf.join(', '))}</div>`:''}${o.accs&&o.accs.length?`<div class="s"><b>Deja:</b> ${esc(o.accs.join(', '))}</div>`:''}<hr>`;
+    if(o.serv&&o.serv.length)body+=o.serv.map(x=>line(x.n,gs(x.m))).join('')+'<hr>';
     body+=line('Presupuesto',o.pre?gs(o.pre):'a definir')+(otPag(o)?line('Abonado',gs(otPag(o))):'')+(o.pre?line('Saldo',gs(otSaldo(o))):'')+(o.prom?line('Entrega estimada',fmt(o.prom)):'')+(T.verVend?line('Recibió',o.recibio||''):'');
     body+=`<hr><div class="s">${esc(T.condOt).replace(/\n/g,'<br>')}</div>${T.verFirma?'<div style="margin-top:26px;border-top:1px solid #000;text-align:center" class="s">Firma del cliente</div>':''}<div class="c" style="margin-top:8px">${esc(T.pieOt).replace(/\n/g,'<br>')}</div>`}
   return `<!doctype html><html><head><meta charset="utf-8"><title>Ticket<\/title><style>@page{size:${T.ancho==='A4'?'A4':w+' auto'};margin:${T.ancho==='A4'?'12mm':'2mm'}}*{box-sizing:border-box}body{margin:0;font:${T.letra}px/1.35 "Helvetica Neue",Arial,sans-serif;color:#000}.t{width:${w};max-width:100%;padding:${T.ancho==='A4'?'0':'2mm'}}.c{text-align:center}.b{font-weight:700}.s{font-size:.85em}.r{display:flex;justify-content:space-between;gap:8px}.r b{text-align:right}hr{border:0;border-top:1px dashed #000;margin:6px 0}<\/style><\/head><body><div class="t">${head}${body}${T.aviso?`<hr><div class="c s">${esc(T.aviso)}</div>`:''}</div><\/body><\/html>`}
@@ -2191,7 +2225,10 @@ document.addEventListener('click',ev=>{if(!ev.target.closest('.pick'))document.q
   if(D.eq){ui.ficha=D.eq;detOpen('eq',D.eq);return}
   if(D.rcaja){location.hash='vender';setTimeout(()=>tkAdd('rsal:'+D.rcaja),50);return}
   if(D.otnew){ui.otNew=!ui.otNew;renderServicio();setTimeout(()=>{const i=document.getElementById('ot-cli');if(i)i.focus()},30);return}
-  if(D.otno){ui.otNew=false;renderServicio();return}
+  if(D.otno){ui.otNew=false;ui.otServ=[];renderServicio();return}
+  if(D.svadd){const k=D.svadd,P=servCat(),sv=document.getElementById('sv-t-'+k).value,m=document.getElementById('sv-m-'+k).value,pr=(P[sv]||{})[m];if(pr==null)return;const n=sv+' · '+m;svList(k).push({n,m:pr});ui.svMod[k]=m;svCambio(k,'Servicio agregado: '+n+' '+gs(pr));toast('Agregado: '+n);return}
+  if(D.svotro){const k=D.svotro,n=document.getElementById('sv-on-'+k).value.trim(),pr=num(document.getElementById('sv-op-'+k).value);if(!n){toast('Escribí qué servicio es');document.getElementById('sv-on-'+k).focus();return}if(!pr){toast('Poné el precio');document.getElementById('sv-op-'+k).focus();return}svList(k).push({n,m:pr,man:1});svCambio(k,'Servicio agregado: '+n+' '+gs(pr));toast('Agregado: '+n);return}
+  if(D.svdel){const [k,i]=D.svdel.split(':'),L=svList(k),x=L[+i];if(!x)return;L.splice(+i,1);svCambio(k,'Servicio quitado: '+x.n);return}
   if(D.otok){otCrear();return}
   if(D.oto!==undefined){detOpen('ot',+D.oto);return}
   if(D.otsave||D.otest||D.otent){const o=S.sto.find(x=>x.id===+(D.otsave||D.otest||D.otent)),g=id=>document.getElementById(id);if(!o)return;
@@ -2422,6 +2459,6 @@ all();show();
 window.APP={get S(){return S},all,show,toast,save};
 };
 </script>
-<script src="sync.js?v=1796827779"></script>
+<script src="sync.js?v=1796828683"></script>
 </body>
 </html>

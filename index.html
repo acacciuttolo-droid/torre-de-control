@@ -1274,7 +1274,7 @@ function renderCaja(){
   const C=S.caja,M=C.movs,sum=(t,fo)=>M.filter(m=>m.t===t&&(!fo||m.fo===fo)).reduce((s,m)=>s+m.m,0);
   const esp=(C.ini||0)+sum('in','Efectivo')-sum('out','Efectivo');
   {const ce=document.getElementById('cajaRep');if(!ce){const x=document.getElementById('cajaEst');if(x)x.insertAdjacentHTML('afterend','<button class="sm" id="cajaRep" data-repver="cierre" style="margin-left:8px">📊 Reporte del día</button>')}}
-  document.getElementById('cajaEst').innerHTML=C.ini==null?'<span class="pill">Sin abrir</span>':C.cerr?`<span class="pill">Cerrada ${esc(C.cerr.h)}</span>`:`<span class="pill grn">Abierta desde ${esc(C.h)}</span>`;
+  document.getElementById('cajaEst').innerHTML=C.ini==null?'<span class="pill">Sin abrir</span>':C.cerr?`<span class="pill">Abierta ${esc(C.h)}${C.por?' por '+esc(C.por):''} · cerrada ${esc(C.cerr.h)}${C.cerr.por?' por '+esc(C.cerr.por):''}</span>`:`<span class="pill grn">Abierta desde las ${esc(C.h)}${C.por?' por '+esc(C.por):''}</span>`;
   const otras=[...new Set(M.map(m=>m.fo))].filter(f=>f!=='Efectivo');
   document.getElementById('cajaTop').innerHTML=C.ini==null?`<div class="f2" style="max-width:520px"><div><label for="c-ini" style="margin-top:0">Fondo inicial en efectivo (Gs.)</label><input id="c-ini" inputmode="numeric" value="500000"></div><div style="display:flex;align-items:end"><button class="pri" data-abrir="1">Abrir caja</button></div></div>`:
    `<div class="kpis" style="margin:0">${[['Efectivo que debe haber',gs(esp),''],['Fondo inicial',gs(C.ini),''],...otras.map(f=>[fl(f),gs(sum('in',f)-sum('out',f)),'']),['Total ingresos',gs(sum('in')),''],['Total egresos',gs(sum('out')),sum('out')?'bad':'']].map(([l,n,c])=>`<div class="kpi ${c}" style="cursor:default"><span>${l}</span><b>${esc(n).replace(/^Gs\. /,'<small>Gs.</small>')}</b></div>`).join('')}</div>`;
@@ -2410,6 +2410,6 @@ all();show();
 window.APP={get S(){return S},all,show,toast,save};
 };
 </script>
-<script src="sync.js?v=1796773446"></script>
+<script src="sync.js?v=1796827062"></script>
 </body>
 </html>

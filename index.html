@@ -260,6 +260,16 @@ body.ini #kpis,body.ini .main>.bar{display:none}
 
 .mpv:empty{display:none}.mpv{margin-top:8px}.mpvb iframe{width:100%;height:190px;border:0;border-radius:12px;display:block;background:var(--soft,#f1f5f9)}.mpvb .meta{margin-top:4px}.mpw{color:#b45309;margin:4px 0 0}
 .odmap{margin-top:10px}.odmap iframe{width:100%;height:200px;border:0;border-radius:12px;display:block}.odmap .meta{margin-top:4px}
+
+.side nav a.hub.on,.side nav a.hub.on:hover{background:var(--acc,#2dd4bf);color:#fff}
+.htabs{display:flex;gap:4px;flex-wrap:wrap;margin:-6px 0 18px;padding:4px;background:var(--surf,#fff);border:1px solid var(--line);border-radius:12px;width:fit-content;max-width:100%}
+.htabs a{padding:8px 14px;border-radius:9px;font-size:14px;font-weight:600;color:var(--mut);text-decoration:none;white-space:nowrap}
+.htabs a:hover{color:var(--ink);background:var(--soft,#f1f5f9)}.htabs a.on{background:var(--teal,#0f766e);color:#fff}
+#kpis{display:none!important}
+.who .micta{display:inline-block;margin:6px 8px 0 0;color:#fff;font-size:13px;text-decoration:underline;text-underline-offset:3px;opacity:.85}
+
+.obsch{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.obsch button{font-size:12px;padding:4px 10px;min-height:0;border-radius:99px;margin:0}
+.obsbox{margin-top:8px;padding:9px 12px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;font-size:14px;color:#78350f}.obsbox b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#92400e;margin-bottom:2px}.obsbox textarea{width:100%;margin:4px 0 0}
 </style>
 <style id="moderno">
 :root{--bg:light-dark(#f6f7f9,#09090b);--surf:light-dark(#ffffff,#131316);--ink:light-dark(#0f1115,#ededf0);--mut:light-dark(#6b7280,#8c909a);--line:light-dark(#eceef1,#24252b);--soft:light-dark(#f3f4f6,#1b1c21);--side:#09090b;--acc:#2f5bff;--acc2:light-dark(#eef2ff,#171e38);--r:14px;--sh:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.03)}
@@ -632,31 +642,35 @@ body.ovlon:before{content:"";position:fixed;inset:0;background:rgba(20,26,30,.45
     <div class="navh">Vender</div>
     <a href="#vender" data-v="vender"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg>Nueva venta</a>
     <a href="#ventas" data-v="ventas"><svg viewBox="0 0 24 24"><path d="M4 7h16l-1.5 11h-13z"/><path d="M9 7V5a3 3 0 016 0v2"/></svg>Ventas</a>
-    <a href="#clientes" data-v="clientes"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><path d="M16 11l2 2 4-4"/></svg>Clientes y garantías</a>
     <div class="navh">Operación del día</div>
     <a href="#caja" data-v="caja"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg>Caja del día</a>
     <a href="#servicio" data-v="servicio"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5"/></svg>Servicio técnico<span class="cnt" id="cntSt"></span></a>
-    <a href="#ordenes" data-v="ordenes"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg>Movimientos</a>
-    <a href="#delivery" data-v="delivery"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>Delivery</a>
-    <a href="#pendientes" data-v="pendientes"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>Pendientes y alarmas<span class="cnt" id="cntAl"></span></a>
-    <a href="#nueva" data-v="nueva" class="navx"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nuevo movimiento</a>
+    <a href="#ordenes" class="hub" data-hub="movs"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg>Movimientos<span class="cnt" id="cntAl"></span></a>
     <div class="navh">Inventario</div>
-    <a href="#stock" data-v="stock"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>Stock</a>
-    <a href="#repuestos" data-v="repuestos"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 00-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 005.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/></svg>Repuestos<span class="cnt" id="cntRep"></span></a>
+    <a href="#stock" class="hub" data-hub="stk"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>Stock<span class="cnt" id="cntRep"></span></a>
     <a href="#compras" data-v="compras"><svg viewBox="0 0 24 24"><path d="M3 4h3l2.5 11h10L21 7H7.2"/><circle cx="10" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/></svg>Compras<span class="cnt" id="cntCxp"></span></a>
-    <div class="navh">Administración</div>
-    <a href="#resultado" data-v="resultado" class="adm"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Resultado del mes</a>
-    <a href="#funcionarios" data-v="funcionarios" class="adm"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0112 0"/><path d="M16 4.5a3 3 0 010 6M18 20a6 6 0 00-2.5-4.9"/></svg>Funcionarios</a>
-    <a href="#usuarios" data-v="usuarios" class="solo-admin"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.5a3.5 3.5 0 010 7M18 14a6 6 0 013.5 6"/></svg>Usuarios</a>
-    <a href="#ajustes" data-v="ajustes" class="adm"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>Ajustes y tickets</a>
-    <div class="navh">Personal</div>
-    <a href="#cuenta" data-v="cuenta"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>Mi cuenta</a>
+    <div class="navh">Gestión</div>
+    <a href="#clientes" class="hub" data-hub="cont"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14a6 6 0 013.5 6"/></svg>Clientes y contactos</a>
+    <a href="#resultado" class="hub" data-hub="adm"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>Administración</a>
+    <a class="navx" href="#ordenes" data-v="ordenes"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg>Movimientos</a>
+    <a class="navx" href="#delivery" data-v="delivery"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>Delivery</a>
+    <a class="navx" href="#pendientes" data-v="pendientes"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>Pendientes y alarmas</a>
+    <a href="#nueva" data-v="nueva" class="navx"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nuevo movimiento</a>
+    <a class="navx" href="#stock" data-v="stock"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>Stock</a>
+    <a class="navx" href="#repuestos" data-v="repuestos"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 00-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 005.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/></svg>Repuestos</a>
+    <a class="navx" href="#clientes" data-v="clientes"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><path d="M16 11l2 2 4-4"/></svg>Clientes y garantías</a>
+    <a href="#resultado" data-v="resultado" class="navx adm"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Resultado del mes</a>
+    <a href="#funcionarios" data-v="funcionarios" class="navx adm"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0112 0"/><path d="M16 4.5a3 3 0 010 6M18 20a6 6 0 00-2.5-4.9"/></svg>Funcionarios</a>
+    <a href="#usuarios" data-v="usuarios" class="navx solo-admin"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.5a3.5 3.5 0 010 7M18 14a6 6 0 013.5 6"/></svg>Usuarios</a>
+    <a href="#ajustes" data-v="ajustes" class="navx adm"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>Ajustes y tickets</a>
+    <a class="navx" href="#cuenta" data-v="cuenta"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>Mi cuenta</a>
   </nav>
-  <div class="who"><b id="meNom">—</b><span id="meRol"></span><div class="sync" id="syncSt">Conectado</div><button class="salir" id="btnSalir" type="button">Salir</button></div>
+  <div class="who"><b id="meNom">—</b><span id="meRol"></span><div class="sync" id="syncSt">Conectado</div><a class="micta" href="#cuenta">Mi cuenta</a><button class="salir" id="btnSalir" type="button">Salir</button></div>
 </aside>
 <div class="main">
   <div class="bar"><div><h1 id="vt">Pendientes</h1><div class="date" id="fecha"></div></div>
     <div class="acts" style="margin:0"><a class="btn pri" href="#vender">+ Nueva venta</a><a class="btn" href="#nueva">+ Movimiento</a></div></div>
+  <div class="htabs" id="htabs" role="tablist"></div>
   <div class="kpis" id="kpis"></div>
 
   <section class="view" id="v-inicio">
@@ -729,6 +743,7 @@ body.ovlon:before{content:"";position:fixed;inset:0;background:rgba(20,26,30,.45
           <div class="dl"><label for="tk-resp">Repartidor</label><select id="tk-resp"></select></div>
           <div class="dl"><label for="tk-dlv">Costo del delivery (Gs.)</label><input id="tk-dlv" inputmode="numeric" placeholder="0"></div>
           <div class="dl full"><label for="tk-dir">Dirección</label><input id="tk-dir" placeholder="Calle, número, barrio, ciudad"></div>
+          <div class="dl full"><label for="tk-obs">Indicaciones para el delivery <span class="meta">(las ve solo el repartidor, no el cliente)</span></label><div class="obsch" id="tk-obs-ch"></div><textarea id="tk-obs" rows="2" placeholder="Ej.: entregar en transportadora TSI, el pago es en destino"></textarea></div>
           <div class="dl full"><label for="tk-maps">Ubicación de Google Maps <span class="meta">(pegá el link que manda el cliente)</span></label><input id="tk-maps" inputmode="url" placeholder="https://maps.app.goo.gl/…" autocomplete="off"><div class="mpv" id="tk-maps-pv"></div></div>
           <div class="dl"><label for="tk-dlvf">Cómo se cobra el delivery</label><select id="tk-dlvf"><option value="Efectivo">Efectivo aparte</option><option value="Junto">Junto con el producto</option><option value="Gratis">Gratis (miércoles)</option></select></div>
           <div class="dl" style="display:flex;align-items:end"><label class="chk"><input type="checkbox" id="tk-cobra" checked> Contra entrega: paga al recibir (el repartidor cobra y confirma)</label></div>
@@ -860,13 +875,17 @@ body.ovlon:before{content:"";position:fixed;inset:0;background:rgba(20,26,30,.45
     </div>
   </section>
 
-  <section class="view" id="v-compras">
-    <div class="panel"><div class="ph"><h2>Proveedores</h2><span class="meta">Tocá uno para ver su ficha</span></div><div class="provg" id="provList"></div></div>
+  <section class="view" id="v-proveedores">
+    <div class="panel"><div class="ph"><h2>Proveedores</h2><span class="meta">Tocá uno para ver su ficha: compras, deuda y resumen por período</span></div><div class="provg" id="provList"></div></div>
     <div class="panel adm">
-      <div class="ph"><h2>Contactos de proveedores y técnicos externos</h2><button class="sm" data-cnew="1">+ Agregar</button></div>
-      <p class="note">WhatsApp, dirección y transportadora habitual. Se usan al mandar un equipo a garantía o al técnico, para enviarles el resumen por WhatsApp.</p>
+      <div class="ph"><h2>Datos de contacto</h2><button class="sm" data-cnew="1">+ Agregar</button></div>
+      <p class="note">Proveedores y técnicos externos: WhatsApp, dirección y transportadora habitual. Se usan al mandar un equipo a garantía o al técnico.</p>
       <div id="clist2"></div>
     </div>
+  </section>
+
+  <section class="view" id="v-compras">
+    
     <div class="grid2">
       <div class="panel">
         <div class="ph"><h2>Registrar compra</h2></div>
@@ -1004,6 +1023,7 @@ body.ovlon:before{content:"";position:fixed;inset:0;background:rgba(20,26,30,.45
           <div><label for="n-lim">Fecha límite</label><input id="n-lim" type="date" required></div>
           <div><label for="n-dlv">Costo de delivery (Gs.)</label><input id="n-dlv" inputmode="numeric" placeholder="0"></div>
           <div class="full ncont adm" style="display:none"><label class="chk"><input type="checkbox" id="n-savec" checked> Guardar o actualizar los datos de este proveedor / técnico para la próxima</label></div>
+          <div class="full"><label for="n-obs">Indicaciones para el repartidor <span class="meta">(internas, no van al cliente ni al proveedor)</span></label><div class="obsch" id="n-obs-ch"></div><textarea id="n-obs" rows="2" placeholder="Ej.: llamar antes de ir, dejar en portería"></textarea></div>
           <div class="full"><label for="n-not">Detalle / falla <span class="meta">(va en el resumen de WhatsApp)</span></label><textarea id="n-not" rows="2" placeholder="Ej.: llevar pagaré y cédula, firmar en 2 copias"></textarea></div>
         </div>
         <div class="acts"><button class="pri" type="submit">Crear movimiento</button></div>
@@ -1248,7 +1268,7 @@ function kpis(){
 function renderPend(){
   const a=alarmas();
   document.getElementById('alarmas').innerHTML=a.length?a.map(x=>`<div class="item ${x.lvl==='red'?'alarm':'wait'}"><div class="row"><strong>#${x.o.id} · ${esc(TIPOS[x.o.tipo])}</strong><span class="pill ${x.lvl}">${esc(x.t)}</span></div>
-  <div>${esc(oName(x.o))} → ${esc(x.o.cli)}</div><div class="meta">Responsable: ${esc(x.o.resp)}${x.o.vend?' · Vendedora: '+esc(x.o.vend):''}${x.o.notas?' · '+esc(x.o.notas):''}</div><div>${creTxt(x.o)}</div>
+  <div>${esc(oName(x.o))} → ${esc(x.o.cli)}</div><div class="meta">Responsable: ${esc(x.o.resp)}${x.o.vend?' · Vendedora: '+esc(x.o.vend):''}${x.o.notas?' · '+esc(x.o.notas):''}${x.o.obs?' · ⚠ '+esc(x.o.obs):''}</div><div>${creTxt(x.o)}</div>
   ${x.btn==='asig'?`<div class="acts"><button class="sm pri" data-go="delivery" data-r="Por asignar">Asignar repartidor</button></div>`:''}
   ${x.btn==='volvio'?`<div class="acts"><button class="pri" data-volvio="${x.o.id}">Volvió a la tienda</button></div>`:''}
   ${x.btn==='reprog'?`<div class="acts"><button class="pri" data-reprog="${x.o.id}">Reprogramar para mañana</button>${x.o.vuelta?'':`<button class="warn" data-cancel="${x.o.id}">Anular…</button>`}</div>`:''}</div>`).join(''):'<p class="empty">Sin alarmas. Todo en orden.</p>';
@@ -1801,6 +1821,12 @@ function mapPv(id){const inp=document.getElementById(id),pv=document.getElementB
   const raw=u.match(/(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/),c=coordsOf({maps:u})||(raw?[+raw[1],+raw[2]]:null);if(c){show(c);return}
   pv.innerHTML='<p class="meta">Buscando la ubicación…</p>';MPV[id]=setTimeout(()=>{if(!window.MAPS_LL){show(null);return}window.MAPS_LL(u).then(ll=>{if(document.getElementById(id).value.trim()===u)show(ll)}).catch(()=>show(null))},350)}
 document.addEventListener('input',ev=>{if(ev.target.id==='tk-maps'||ev.target.id==='n-maps')mapPv(ev.target.id)});
+
+/* ---- indicaciones internas para el delivery ---- */
+const OBS_CH=['Entregar en transportadora','Pago en destino','Llamar antes de llegar','Dejar en portería / recepción','Pedir cédula a quien recibe','Urgente: antes del mediodía'];
+function obsChips(){[['tk-obs-ch','tk-obs'],['n-obs-ch','n-obs']].forEach(([c,t])=>{const el=document.getElementById(c);if(el&&!el.innerHTML)el.innerHTML=OBS_CH.map(x=>`<button type="button" class="sm" data-obsch="${t}" data-txt="${esc(x)}">${esc(x)}</button>`).join('')})}
+function obsAdd(id,tx){const t=document.getElementById(id);if(!t)return;const v=t.value.trim();if(v.toLowerCase().includes(tx.toLowerCase()))return;t.value=v?v.replace(/[.\s]*$/,'')+'. '+tx:tx;if(/transportadora$/i.test(tx)){t.value+=' ';t.focus();t.setSelectionRange(t.value.length,t.value.length)}}
+const obsBox=o=>o.obs?`<div class="obsbox"><b>Indicaciones para el delivery</b>${esc(o.obs)}</div>`:'';
 /* ================= ANULAR MOVIMIENTO ================= */
 const puedeAnOrd=o=>puedeMod()||(esVend()&&esMia(o));
 const OAN_MOT=['No se pudo entregar','El cliente canceló','Cargado por error','Se rehace con otro movimiento'];
@@ -2005,7 +2031,7 @@ function renderRuta(){
      ${abierta(o)&&esDelivery()&&o.resp===PA?`<button class="pri sm" data-tomar="${o.id}">Tomar pedido</button>`:''}${abierta(o)&&!esDelivery()?`<select class="sm" style="width:auto;min-height:34px;padding:4px 8px;font-size:14px" data-reasig="${o.id}" aria-label="Cambiar repartidor"><option value="">${o.resp===PA?'Asignar a…':'Cambiar a…'}</option>${[...REPARTO,PA].filter(r=>r!==o.resp).map(r=>`<option>${esc(r)}</option>`).join('')}</select>`:''}</div>
    <div class="meta">${esc(o.dir)}${o.tel?' · '+esc(o.tel):''}${o.transp?' · Transportadora: '+esc(o.transp)+(o.guia?' (guía '+esc(o.guia)+')':''):''}</div>
    ${o.maps||o.dir?`<div class="row" style="justify-content:flex-start;gap:8px;margin-top:6px;flex-wrap:wrap">${coordsOf(o)?`<span class="kmtag">≈ ${kmTxt(distKm(TIENDA,coordsOf(o)))} km del local</span>`:''}${mapsBtns(o)}</div>${abierta(o)?miniMap(o):''}${o.maps&&!coordsOf(o)?'<div class="meta">Este link no trae coordenadas: el mapa usa la dirección escrita.</div>':''}`:''}
-   ${o.notas?`<div style="margin-top:4px;font-size:14px">${esc(o.notas)}</div>`:''}
+   ${o.notas?`<div style="margin-top:4px;font-size:14px">${esc(o.notas)}</div>`:''}${obsBox(o)}
    <div style="margin-top:6px">A cobrar: ${cobroTxt(o)} ${o.cob?'<span class="pill grn">cobrado</span>':''}</div>
    ${ui.cobO===o.id&&!o.cob?cobBox(o):''}
    <div style="margin-top:4px">${creTxt(o)}</div>
@@ -2026,7 +2052,7 @@ function renderRuta(){
 function seg(id,opts,cur,key){document.getElementById(id).innerHTML=opts.map(([v,l,n])=>`<button class="${cur===v?'on':''}" data-seg="${key}" data-val="${v}">${l}${n!=null?' · '+n:''}</button>`).join('')}
 function ordDetHtml(o){const v=o.venta&&S.ven.find(x=>x.id===o.venta);return `<div>
      <div class="specs"><div><span>Tipo</span><b>${esc(TIPOS[o.tipo])}</b></div><div><span>Equipo</span><b>${esc(oName(o))}</b></div><div><span>Cliente / destino</span><b>${esc(o.cli)}</b></div><div><span>Teléfono</span><b>${esc(o.tel||'—')}</b></div><div style="grid-column:1/-1"><span>Dirección</span><b>${esc(o.dir||'—')}</b></div>${v?`<div style="grid-column:1/-1"><span>Venta V-${v.id}</span><b>${esc(v.mod)} · ${gs(v.precio)} · ${esc(formasTxt(v))}</b></div>`:''}<div><span>A cobrar</span><b>${cobroTxt(o)}</b></div><div><span>Delivery</span><b>${o.dlv?gs(o.dlv)+' · '+esc(o.dlvf):'—'}</b></div>${o.notas?`<div style="grid-column:1/-1"><span>Notas</span><b>${esc(o.notas)}</b></div>`:''}</div>
-     ${coordsOf(o)||o.dir?`<div class="odmap">${miniMap(o)}${coordsOf(o)?`<div class="meta">📍 ≈ ${kmTxt(distKm(TIENDA,coordsOf(o)))} km del local</div>`:''}</div>`:''}<div class="row" style="justify-content:flex-start;gap:8px;margin-top:8px;flex-wrap:wrap">${abierta(o)&&!esDelivery()?`<label class="meta" for="ra-${o.id}">Responsable</label><select id="ra-${o.id}" class="sm" style="width:auto;min-height:34px" data-reasig="${o.id}"><option value="">${o.resp===PA?'Asignar a…':'Cambiar a…'}</option>${[...REPARTO,'Juan (técnico)',PA].filter(r=>r!==o.resp).map(r=>`<option>${esc(r)}</option>`).join('')}</select>`:''}${mapsBtns(o)}${['tecnico','garantia'].includes(o.tipo)&&waResumen(o)?`<a class="btn sm pri" href="${waResumen(o)}" target="_blank" rel="noopener" data-waenv="${o.id}">Mandar resumen por WhatsApp</a>`:wa(o.tel)?`<a class="btn sm" href="${wa(o.tel)}" target="_blank" rel="noopener">WhatsApp</a>`:''}${['tecnico','garantia'].includes(o.tipo)&&!wa(o.tel)?'<span class="meta">Cargá el teléfono del proveedor para mandar el resumen por WhatsApp</span>':''}</div>
+     ${ui.obsEd===o.id?`<div class="obsbox"><b>Indicaciones para el delivery</b><textarea id="obs-ed" rows="2">${esc(o.obs||'')}</textarea><div class="acts"><button class="pri sm" data-obsedok="${o.id}">Guardar</button><button class="sm" data-obsedx="1">Cancelar</button></div></div>`:obsBox(o)+(abierta(o)&&!esDelivery()?`<button class="lnk" data-obsed="${o.id}">${o.obs?'Editar indicaciones':'+ Agregar indicaciones para el delivery'}</button>`:'')}${coordsOf(o)||o.dir?`<div class="odmap">${miniMap(o)}${coordsOf(o)?`<div class="meta">📍 ≈ ${kmTxt(distKm(TIENDA,coordsOf(o)))} km del local</div>`:''}</div>`:''}<div class="row" style="justify-content:flex-start;gap:8px;margin-top:8px;flex-wrap:wrap">${abierta(o)&&!esDelivery()?`<label class="meta" for="ra-${o.id}">Responsable</label><select id="ra-${o.id}" class="sm" style="width:auto;min-height:34px" data-reasig="${o.id}"><option value="">${o.resp===PA?'Asignar a…':'Cambiar a…'}</option>${[...REPARTO,'Juan (técnico)',PA].filter(r=>r!==o.resp).map(r=>`<option>${esc(r)}</option>`).join('')}</select>`:''}${mapsBtns(o)}${['tecnico','garantia'].includes(o.tipo)&&waResumen(o)?`<a class="btn sm pri" href="${waResumen(o)}" target="_blank" rel="noopener" data-waenv="${o.id}">Mandar resumen por WhatsApp</a>`:wa(o.tel)?`<a class="btn sm" href="${wa(o.tel)}" target="_blank" rel="noopener">WhatsApp</a>`:''}${['tecnico','garantia'].includes(o.tipo)&&!wa(o.tel)?'<span class="meta">Cargá el teléfono del proveedor para mandar el resumen por WhatsApp</span>':''}</div>
      ${['tecnico','garantia'].includes(o.tipo)?`<div class="f2" style="margin-top:8px"><div><label for="ot-${o.id}" style="margin-top:0">Transportadora</label><select id="ot-${o.id}"><option value="">No, va directo</option>${[...new Set([...TRANSP,o.transp].filter(Boolean))].map(t=>`<option ${t===o.transp?'selected':''}>${esc(t)}</option>`).join('')}</select></div><div><label for="og-${o.id}" style="margin-top:0">N.º de guía</label><input id="og-${o.id}" value="${esc(o.guia||'')}"></div></div><div class="acts"><button class="sm" data-guiaok="${o.id}">Guardar transportadora y guía</button>${abierta(o)&&!o.llevado?`<button class="sm" data-llevado="${o.id}">Marcar: ya se entregó${o.transp?' en la transportadora':''}</button>`:''}${abierta(o)?`<button class="pri sm" data-volvio="${o.id}">Volvió a la tienda</button>`:''}</div>`:''}
      ${ordAnHtml(o)}<h3 style="font-size:14px;margin-top:10px">Registro</h3><div>${creTxt(o)}</div><ul class="hist">${o.log.slice().reverse().map(logLi).join('')||'<li>Sin movimientos.</li>'}</ul></div>`}
 function renderOrd(){
@@ -2448,7 +2474,7 @@ function addPay(fo){const falta=tkTotal()-tkPag();if(falta<=0)return;
   let m=num(document.getElementById('pm-amt').value)||falta;
   if(m>falta){if(fo==='Efectivo'){TK.vuelto=(TK.vuelto||0)+m-falta;m=falta}else{toast('Ese monto supera lo que falta cobrar');return}}
   TK.pg.push({fo,m});document.getElementById('pm-amt').value='';renderPay();const a=document.getElementById('pm-amt');a.focus();if(tkTotal()-tkPag()>0){a.value=(tkTotal()-tkPag()).toLocaleString('es-PY');a.select()}}
-function renderVentaForm(pre){TK={it:[],pg:[]};['tk-cli','tk-ci','tk-tel','tk-fact','tk-dir','tk-dlv'].forEach(id=>document.getElementById(id).value='');document.getElementById('tk-ent').value='tienda';document.getElementById('tk-dlvf').value=hoy.getDay()===3?'Gratis':'Efectivo';document.getElementById('tk-cobra').checked=true;document.getElementById('tk-resp').value=PA;if(pre)tkAdd('eq:'+pre);renderPOS()}
+function renderVentaForm(pre){TK={it:[],pg:[]};['tk-cli','tk-ci','tk-tel','tk-fact','tk-dir','tk-dlv','tk-obs'].forEach(id=>document.getElementById(id).value='');document.getElementById('tk-ent').value='tienda';document.getElementById('tk-dlvf').value=hoy.getDay()===3?'Gratis':'Efectivo';document.getElementById('tk-cobra').checked=true;document.getElementById('tk-resp').value=PA;if(pre)tkAdd('eq:'+pre);renderPOS()}
 function ventaCalc(){renderPOS()}
 function finalizeVenta(){
   const v=id=>document.getElementById(id).value.trim(),pagos=TK.pg,tot=tkTotal();
@@ -2472,7 +2498,7 @@ function finalizeVenta(){
   for(const p of pagos.filter(p=>p.fo==='Canje')){const c=p.c;S.eq.push({imei:c.imei,mod:c.mod,gb:num(c.gb)||'',col:c.col||'—',cond:c.cond,bat:num(c.bat)||0,prov:'Canje · '+cli,costo:usdOf(p.m),costoGs:p.m,precio:0,gar:GAR[c.cond]||4,ing:d(0),est:'En revisión',det:c.det,hist:[{f:ahora(),t:'Recibido en canje de '+cli+' por '+gs(p.m)+' en la venta V-'+ven.id+(c.det?' · '+c.det:'')}]})}
   for(const x of eqs)addHist(x.imei,'Venta V-'+ven.id+' a '+cli+' ('+ven.vend+') · '+formasTxt(ven)+' · '+gs(x.pre)+(ven.fact?' · factura '+ven.fact:''));
   if(del){const ef=ce.reduce((s,p)=>s+p.m,0),finN=pagos.find(p=>FINANC.includes(p.fo));
-    const o={id:NEXT('orden'),venta:ven.id,tipo:fin?'firma':'venta',imei,desc:eqs.length===1&&!accs.length?'':desc,cli,tel:ven.tel,dir:v('tk-dir'),maps:v('tk-maps'),ll:mpLL('tk-maps'),vend:ven.vend,monto:ef,forma:ef?(ce.length===1?ce[0].fo:'Contra entrega'):fin?finN.fo:'Ya pagado',ce:ce.length?ce:undefined,creado:{f:ahora(),por:quien()},dlv:num(v('tk-dlv')),dlvf:v('tk-dlvf'),resp:v('tk-resp'),lim:d(0),est:'pendiente',cob:false,rend:false,notas:[fin?'Llevar documentos de '+finN.fo+' para firmar':'',accs.length&&eqs.length?'Llevar: '+accs.map(a=>a.cant+' '+a.nom).join(', '):''].filter(Boolean).join(' · '),log:[]};
+    const o={id:NEXT('orden'),venta:ven.id,tipo:fin?'firma':'venta',imei,desc:eqs.length===1&&!accs.length?'':desc,cli,tel:ven.tel,dir:v('tk-dir'),obs:v('tk-obs')||undefined,maps:v('tk-maps'),ll:mpLL('tk-maps'),vend:ven.vend,monto:ef,forma:ef?(ce.length===1?ce[0].fo:'Contra entrega'):fin?finN.fo:'Ya pagado',ce:ce.length?ce:undefined,creado:{f:ahora(),por:quien()},dlv:num(v('tk-dlv')),dlvf:v('tk-dlvf'),resp:v('tk-resp'),lim:d(0),est:'pendiente',cob:false,rend:false,notas:[fin?'Llevar documentos de '+finN.fo+' para firmar':'',accs.length&&eqs.length?'Llevar: '+accs.map(a=>a.cant+' '+a.nom).join(', '):''].filter(Boolean).join(' · '),log:[]};
     S.ord.push(o);for(const x of eqs){x.e.est='Reservado';x.e.res=cli;addHist(x.imei,'Delivery #'+o.id+' · '+o.resp)}
   }else for(const x of eqs){x.e.est='Vendido';delete x.e.res;addHist(x.imei,'Retirado en tienda por el cliente')}
   const vu=TK.vuelto;document.getElementById('payM').classList.remove('on');document.getElementById('pq2').value='';save();renderVentaForm();all();
@@ -2494,8 +2520,21 @@ function renderForm(){
   contSel();
   document.getElementById('n-transp').innerHTML='<option value="">No, va directo</option>'+TRANSP.map(t=>`<option>${esc(t)}</option>`).join('');
 }
-const TITLES={usuarios:'Usuarios',inicio:'Inicio',clientes:'Clientes y garantías',resultado:'Resultado del mes',funcionarios:'Funcionarios',cuenta:'Mi cuenta',servicio:'Servicio técnico',ajustes:'Ajustes y tickets',repuestos:'Repuestos',compras:'Compras',caja:'Caja del día',pendientes:'Pendientes',ventas:'Panel de ventas',vender:'Nueva venta',stock:'Stock',delivery:'Delivery',ordenes:'Movimientos',nueva:'Nuevo movimiento'};
-function all(){setTimeout(renderDet,0);if(document.body.classList.contains('ini'))setTimeout(renderInicio,0);if(location.hash==='#compras')setTimeout(renderProvs,0);if(location.hash==='#clientes')setTimeout(renderClientes,0);renderServicio();renderAjustes();renderAcc();renderRep();renderCompras();renderCaja();kpis();renderPend();renderVentas();renderPanel();renderRuta();renderOrd();renderStock()}
+const TITLES={usuarios:'Usuarios',proveedores:'Proveedores y técnicos',inicio:'Inicio',clientes:'Clientes y garantías',resultado:'Resultado del mes',funcionarios:'Funcionarios',cuenta:'Mi cuenta',servicio:'Servicio técnico',ajustes:'Ajustes y tickets',repuestos:'Repuestos',compras:'Compras',caja:'Caja del día',pendientes:'Pendientes',ventas:'Panel de ventas',vender:'Nueva venta',stock:'Stock',delivery:'Delivery',ordenes:'Movimientos',nueva:'Nuevo movimiento'};
+function all(){setTimeout(renderDet,0);setTimeout(hubSync,0);if(document.body.classList.contains('ini'))setTimeout(renderInicio,0);if(location.hash==='#proveedores')setTimeout(renderProvs,0);if(location.hash==='#clientes')setTimeout(renderClientes,0);renderServicio();renderAjustes();renderAcc();renderRep();renderCompras();renderCaja();kpis();renderPend();renderVentas();renderPanel();renderRuta();renderOrd();renderStock()}
+
+/* ================= MENÚ CON PESTAÑAS ================= */
+const HUBS={movs:['Movimientos',[['ordenes','Movimientos'],['delivery','Delivery y ruta'],['pendientes','Pendientes y alarmas']],['nueva']],
+ stk:['Stock',[['stock','Equipos y accesorios'],['repuestos','Repuestos']]],
+ cont:['Clientes y contactos',[['clientes','Clientes y garantías'],['proveedores','Proveedores y técnicos'],['funcionarios','Funcionarios'],['usuarios','Usuarios']]],
+ adm:['Administración',[['resultado','Resultado del mes'],['ajustes','Ajustes y tickets']]]};
+const navOk=v=>{const a=document.querySelector('#nav a[data-v="'+v+'"]');return !!a&&a.style.display!=='none'};
+const hubOf=v=>Object.keys(HUBS).find(h=>HUBS[h][1].some(t=>t[0]===v)||(HUBS[h][2]||[]).includes(v));
+const hubTabs=h=>HUBS[h][1].filter(t=>navOk(t[0])||(t[0]==='proveedores'&&navOk('compras')));
+function hubSync(){document.querySelectorAll('#nav a.hub').forEach(a=>{const T=hubTabs(a.dataset.hub);a.style.display=T.length?'':'none';if(T.length)a.setAttribute('href','#'+T[0][0])});
+  document.querySelectorAll('#nav .navh').forEach(h=>{let n=h.nextElementSibling,vis=false;while(n&&!n.classList.contains('navh')){if(n.tagName==='A'&&n.style.display!=='none'&&!n.classList.contains('navx'))vis=true;n=n.nextElementSibling}h.style.display=vis?'':'none'})}
+function hubShow(ok){hubSync();const h=hubOf(ok),el=document.getElementById('htabs');document.querySelectorAll('#nav a.hub').forEach(a=>a.classList.toggle('on',a.dataset.hub===h));
+  if(!el)return null;const T=h?hubTabs(h):[];el.innerHTML=T.length>1?T.map(([v,l])=>`<a href="#${v}" class="${v===ok?'on':''}" role="tab" aria-selected="${v===ok}">${esc(l)}</a>`).join(''):'';el.style.display=T.length>1?'':'none';return h&&T.length>1?HUBS[h][0]:null}
 /* ================= PERMISOS ================= */
 const ROL=()=>(window.ME&&window.ME.rol)||'admin';
 const esVend=()=>ROL()==='vendedora';
@@ -2505,8 +2544,7 @@ const esMia=v=>!esVend()||norm(String(v.vend||'').split(' ')[0])===miNom();
 const LIM0={'lariramosiphonero@gmail.com':['ajustes']};
 function bloqueadas(){const R=ROL(),em=((window.ME&&window.ME.email)||'').toLowerCase(),L=Object.assign({},LIM0,(S.tkt&&S.tkt.lim)||{});const b=new Set(L[em]||[]);if(R!=='admin'){b.add('funcionarios');b.add('resultado')}if(['delivery','tecnico'].includes(R))b.add('clientes');if(R==='vendedora')['caja','nueva','ajustes','compras','funcionarios','usuarios'].forEach(x=>b.add(x));return b}
 function aplicarPermisos(){const R=ROL(),B=bloqueadas();document.body.classList.toggle('vend',R==='vendedora');document.body.classList.toggle('esadmin',R==='admin');
-  document.querySelectorAll('#nav a').forEach(a=>{if(B.has(a.dataset.v))a.style.display='none'});
-  document.querySelectorAll('#nav .navh').forEach(h=>{let n=h.nextElementSibling,vis=false;while(n&&!n.classList.contains('navh')){if(n.tagName==='A'&&n.style.display!=='none'&&!n.classList.contains('navx'))vis=true;n=n.nextElementSibling}h.style.display=vis?'':'none'})}
+  document.querySelectorAll('#nav a').forEach(a=>{if(B.has(a.dataset.v))a.style.display='none'});hubSync()}
 const OVL=['vender','caja'];
 function ovlClose(){location.hash=ui.base||'inicio'}
 function show(){aplicarPermisos();let v=(location.hash||'#inicio').slice(1);if(bloqueadas().has(v)){toast('No tenés acceso a esa sección');v='inicio';history.replaceState(null,'','#inicio')}const ok=TITLES[v]?v:'inicio';document.body.classList.toggle('ini',ok==='inicio');if(ok==='inicio')setTimeout(renderInicio,0);
@@ -2515,8 +2553,8 @@ function show(){aplicarPermisos();let v=(location.hash||'#inicio').slice(1);if(b
   document.body.classList.toggle('ovlon',ov);
   if(ov){const sec=document.getElementById('v-'+ok);if(!sec.querySelector(':scope>.ovlh'))sec.insertAdjacentHTML('afterbegin',`<div class="ovlh"><h2>${ok==='vender'?'Nueva venta':'Caja del día'}</h2><span class="meta">Esc para cerrar</span><button type="button" class="ovlx" data-ovlx="1" aria-label="Cerrar">✕</button></div>`);sec.scrollTop=0}
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));
-  document.getElementById('vt').textContent=TITLES[base];{const k=document.getElementById('kpis');if(k)k.style.display=(esVend()||['delivery','tecnico'].includes(ROL())||['cuenta','ajustes','funcionarios','usuarios','resultado','clientes'].includes(base))?'none':''}
-  if(ok==='clientes')renderClientes();if(ok==='compras')renderProvs();if(ok==='resultado')renderResultado();if(ok==='servicio')renderServicio();if(ok==='cuenta')renderCuenta();if(ok==='funcionarios')renderFun();if(ok==='delivery')gpsPanel();if(ok==='caja')lockCaja();if(ok==='ajustes'){ui.tkReload=true;renderAjustes()}if(ok==='nueva')renderForm();if(ok==='compras'&&!document.querySelector('.citem'))renderCompraForm();if(ok==='vender')renderPOS();ui.pre=null;}
+  document.getElementById('vt').textContent=hubShow(base)||TITLES[base];{const k=document.getElementById('kpis');if(k)k.style.display=(esVend()||['delivery','tecnico'].includes(ROL())||['cuenta','ajustes','funcionarios','usuarios','resultado','clientes'].includes(base))?'none':''}
+  if(ok==='clientes')renderClientes();if(ok==='proveedores')renderProvs();if(ok==='resultado')renderResultado();if(ok==='servicio')renderServicio();if(ok==='cuenta')renderCuenta();if(ok==='funcionarios')renderFun();if(ok==='delivery')gpsPanel();if(ok==='caja')lockCaja();if(ok==='ajustes'){ui.tkReload=true;renderAjustes()}if(ok==='nueva')renderForm();if(ok==='compras'&&!document.querySelector('.citem'))renderCompraForm();if(ok==='vender')renderPOS();obsChips();ui.pre=null;}
 document.getElementById('fecha').textContent=hoy.toLocaleDateString('es-PY',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 document.getElementById('tc').value=S.tc;
 const O=id=>S.ord.find(o=>o.id===+id);
@@ -2525,6 +2563,10 @@ document.addEventListener('click',ev=>{if(!ev.target.closest('.pick'))document.q
   const D=t.dataset;
   if(D.go){if(D.f){ui.eqF=D.f;renderStock()}if(D.r){ui.rep2=D.r;renderRuta()}location.hash=D.go;return}
   if(D.vanul){anularVenta(+D.vanul);return}
+  if(D.obsch){obsAdd(D.obsch,D.txt);return}
+  if(D.obsed){ui.obsEd=+D.obsed;renderDet();setTimeout(()=>{const x=document.getElementById('obs-ed');if(x)x.focus()},40);return}
+  if(D.obsedx){ui.obsEd=null;renderDet();return}
+  if(D.obsedok){const o=O(D.obsedok),v=document.getElementById('obs-ed').value.trim();if(v!==(o.obs||'')){o.log.push({f:ahora(),t:'Indicaciones para el delivery: '+(v||'(borradas)')+' · por '+quien()});o.obs=v||undefined;save();all()}ui.obsEd=null;renderDet();toast('Indicaciones guardadas');return}
   if(D.ordan){ui.anOrd=+D.ordan;renderDet();setTimeout(()=>{const x=document.getElementById('oan-mot');if(x)x.focus()},40);return}
   if(D.ordanx){ui.anOrd=null;renderDet();return}
   if(D.oanm){const x=document.getElementById('oan-mot');if(x){x.value=D.oanm;x.focus()}return}
@@ -2767,7 +2809,7 @@ document.getElementById('fgasto').addEventListener('submit',ev=>{ev.preventDefau
 document.getElementById('fnueva').addEventListener('submit',ev=>{
   ev.preventDefault();const v=id=>document.getElementById(id).value.trim();
   const tipo=v('n-tipo'),fuera=['tecnico','garantia'].includes(tipo);
-  const o={id:NEXT('orden'),tipo,imei:v('n-imei'),cli:v('n-cli'),tel:v('n-tel'),dir:v('n-dir'),maps:v('n-maps'),ll:mpLL('n-maps'),transp:v('n-transp'),guia:v('n-guia'),vend:v('n-vend'),monto:0,forma:'No se cobra',dlv:num(v('n-dlv')),dlvf:num(v('n-dlv'))?'Efectivo':'Gratis',resp:v('n-resp'),lim:v('n-lim'),est:fuera?'en camino':'pendiente',cob:false,rend:false,notas:v('n-not'),log:[]};
+  const o={id:NEXT('orden'),tipo,imei:v('n-imei'),cli:v('n-cli'),tel:v('n-tel'),dir:v('n-dir'),maps:v('n-maps'),ll:mpLL('n-maps'),transp:v('n-transp'),guia:v('n-guia'),vend:v('n-vend'),monto:0,forma:'No se cobra',dlv:num(v('n-dlv')),dlvf:num(v('n-dlv'))?'Efectivo':'Gratis',resp:v('n-resp'),lim:v('n-lim'),est:fuera?'en camino':'pendiente',cob:false,rend:false,notas:v('n-not'),obs:v('n-obs')||undefined,log:[]};
   if(fuera)o.log.push({f:ahora(),t:'Salió de la tienda'+(o.transp?' · va por '+o.transp+(o.guia?' (guía '+o.guia+')':''):''),dt:d(0)});
   o.creado={f:ahora(),por:quien()};o.log.push({f:ahora(),t:'Creado por '+quien()+(o.resp?' · responsable '+o.resp:'')});
   if(fuera&&document.body.classList.contains('admin')&&document.getElementById('n-savec').checked&&o.cli){const L=conts();let c=L.find(x=>x.nom.toLowerCase()===o.cli.toLowerCase());if(!c){c={nom:o.cli,tipo:tipo==='tecnico'?'tecnico':'proveedor',tel:'',dir:'',maps:'',transp:'',nota:''};L.push(c)}Object.assign(c,{tel:o.tel||c.tel,dir:o.dir||c.dir,maps:o.maps||c.maps,transp:o.transp||c.transp})}
@@ -2786,6 +2828,6 @@ all();show();
 window.APP={get S(){return S},all,show,toast,save};
 };
 </script>
-<script src="sync.js?v=1796841965"></script>
+<script src="sync.js?v=1796842876"></script>
 </body>
 </html>

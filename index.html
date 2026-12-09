@@ -349,7 +349,7 @@ td{border-color:var(--line)}
 #otM .otmbox{max-width:860px;padding:0;display:flex;flex-direction:column;max-height:92vh;overflow:hidden;border-radius:22px}
 .otmh{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:20px 26px 14px;border-bottom:1px solid var(--line)}
 .otmh h2{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em}.otmh p{margin:4px 0 0;font-size:13px;color:var(--mut)}
-.otmh .dx{flex:none;width:36px;height:36px;border-radius:50%;padding:0;min-height:0;display:inline-flex;align-items:center;justify-content:center}
+.otmh .dx{color:var(--ink,#0f172a)!important;background:var(--soft,#f1f5f9)!important;border:1px solid var(--line)!important;font-size:15px;flex:none;width:36px;height:36px;border-radius:50%;padding:0;min-height:0;display:inline-flex;align-items:center;justify-content:center}
 .otmb{overflow:auto;padding:6px 26px 18px}
 .otsx{padding:18px 0;border-bottom:1px solid var(--line)}.otsx:last-child{border-bottom:0}
 .otsl{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);margin-bottom:12px}
@@ -367,7 +367,7 @@ td{border-color:var(--line)}
 .fnc{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surf,#fff);text-align:left;min-height:0;margin:0;cursor:pointer}
 .fnc b{font-size:13px;font-weight:600;color:var(--ink)}.fnc small{font-size:11px;color:var(--mut)}
 .fnc.ok{border-color:#86efac;background:#f0fdf4}.fnc.ok small{color:#15803d}.fnc.bad{border-color:#fca5a5;background:#fef2f2}.fnc.bad small{color:#b91c1c}.fnc.np{border-style:dashed}
-#otM .svbox{margin-top:0}
+#otM .svbox{margin-top:0}#otM .svh{display:none}#otM .svl{margin-top:0}.otmb label .meta{font-weight:400;margin-left:6px}
 .otmf{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 26px;border-top:1px solid var(--line);background:var(--soft,#f8fafc)}.otmf>div{display:flex;gap:8px}.otmf button{margin:0}
 .ottags span.fn-ok{background:#f0fdf4;color:#15803d}.ottags span.fn-falla{background:#fef2f2;color:#b91c1c}
 @media (max-width:720px){.otg{grid-template-columns:1fr 1fr}.otg .w3{grid-column:1/-1}.fncs{grid-template-columns:1fr 1fr}.otmh,.otmb,.otmf{padding-left:16px;padding-right:16px}}
@@ -2630,6 +2630,6 @@ all();show();
 window.APP={get S(){return S},all,show,toast,save};
 };
 </script>
-<script src="sync.js?v=1796830147"></script>
+<script src="sync.js?v=1796830252"></script>
 </body>
 </html>

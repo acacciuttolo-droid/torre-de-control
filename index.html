@@ -270,6 +270,7 @@ body.ini #kpis,body.ini .main>.bar{display:none}
 
 .obsch{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.obsch button{font-size:12px;padding:4px 10px;min-height:0;border-radius:99px;margin:0}
 .obsbox{margin-top:8px;padding:9px 12px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;font-size:14px;color:#78350f}.obsbox b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#92400e;margin-bottom:2px}.obsbox textarea{width:100%;margin:4px 0 0}
+.rsask{margin-top:8px;padding:10px 12px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;font-size:13px}.rsask select{margin:0}
 </style>
 <style id="moderno">
 :root{--bg:light-dark(#f6f7f9,#09090b);--surf:light-dark(#ffffff,#131316);--ink:light-dark(#0f1115,#ededf0);--mut:light-dark(#6b7280,#8c909a);--line:light-dark(#eceef1,#24252b);--soft:light-dark(#f3f4f6,#1b1c21);--side:#09090b;--acc:#2f5bff;--acc2:light-dark(#eef2ff,#171e38);--r:14px;--sh:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.03)}
@@ -1418,7 +1419,7 @@ function renderRep(){
   document.getElementById('repTot').textContent=S.rs.reduce((s,r)=>s+r.st,0)+' unidades';
   document.getElementById('rlist').innerHTML=L.length?L.map(r=>`<div class="rrow"><div><strong>${esc(r.nom)}</strong><button class="lnk adm" data-edit="rs:${r.id}">Editar</button><div class="meta">${esc(r.tipo)} · ${esc(r.cal)} · ${gs(r.pre)}<span class="adm"> · costo ${dual(aC(r))}</span></div></div>
     <span class="stk ${r.st<=r.min?'low':''}">${r.st} u.</span>${r.st?`<button class="${ui.rOpen===r.id?'dark':'pri'}" data-sacar="${r.id}">Sacar</button>`:'<span class="pill red">Sin stock</span>'}
-    ${ui.rOpen===r.id?`<div class="falla" style="grid-column:1/-1;margin-top:0"><div class="f2"><div class="full"><label for="sx-para" style="margin-top:0">Para quién (cliente y equipo u orden)</label><input id="sx-para" placeholder="Ej.: Gustavo Leiva · iPhone 13" autocomplete="off" value="${esc(ui.sxPara||'')}"></div>
+    ${ui.rOpen===r.id?`<div class="falla" style="grid-column:1/-1;margin-top:0"><div class="f2"><div class="full"><label for="sx-para" style="margin-top:0">Para quién (cliente y equipo u orden)</label><input id="sx-para" list="sx-ots" placeholder="Elegí la orden (ORD-…) o escribí para quién" autocomplete="off" value="${esc(ui.sxPara||'')}"><datalist id="sx-ots">${(S.sto||[]).filter(OT_OPEN).map(o=>`<option value="${esc(otNum(o)+' · '+o.cli+' · '+o.mod)}">`).join('')}</datalist><div class="meta">Si es para un equipo de servicio técnico, elegí su orden: el repuesto queda incluido en el servicio y no se cobra aparte.</div></div>
       <div><label for="sx-tec">Lo retira</label><select id="sx-tec"><option>Juan (técnico)</option>${VEND.map(v=>`<option>${esc(v)}</option>`).join('')}</select></div><div><label for="sx-cant">Cantidad</label><input id="sx-cant" inputmode="numeric" value="1"></div></div>
       <div class="acts"><button class="pri" data-sacarok="${r.id}">Confirmar salida</button><button data-sacarno="1">Cancelar</button></div></div>`:''}</div>`).join(''):'<p class="empty">Ningún repuesto con esa búsqueda.</p>';
   document.getElementById('rfTot').textContent=gs(RF.reduce((s,x)=>s+x.pre,0));
@@ -2394,7 +2395,8 @@ function posMatches(){const q=norm(document.getElementById('pq2').value).trim(),
 function tkAdd(k){const [t,id]=k.split(':');
   if(t==='eq'){const e=eqOf(id);if(!e||TK.it.some(i=>i.imei===id))return;TK.it.push({t:'eq',imei:id,nom:eqName(id),pre:e.precio});if(e.res&&!document.getElementById('tk-cli').value)document.getElementById('tk-cli').value=e.res}
   else if(t==='acc'){const a=S.acc.find(x=>x.id===+id);const ex=TK.it.find(i=>i.t==='acc'&&i.id===a.id);const n=ex?ex.cant:0;if(n>=a.st){toast('No hay más stock de '+a.nom);return}if(ex)ex.cant++;else TK.it.push({t:'acc',id:a.id,nom:a.nom,pre:a.pre,cant:1})}
-  else if(t==='rsal'){const x=S.rsal.find(y=>y.id===+id);if(!x||x.est!=='fuera'||TK.it.some(i=>i.sal===x.id))return;TK.it.push({t:'rep',sal:x.id,rid:x.rid,nom:'Servicio técnico · '+x.nom,pre:x.pre,para:x.para});const c=document.getElementById('tk-cli');if(c&&!c.value)c.value=x.para.split(' · ')[0]}
+  else if(t==='rsal'){const x=S.rsal.find(y=>y.id===+id);if(!x||x.est!=='fuera'||TK.it.some(i=>i.sal===x.id))return;
+    if(x.ot){const o=(S.sto||[]).find(z=>z.id===x.ot);if(o){toast('Este repuesto es parte de '+otNum(o)+': se cobra el servicio, no el repuesto aparte');otCaja(o);return}}ui.rsAsk=x.id;TK.it.push({t:'rep',sal:x.id,rid:x.rid,nom:'Servicio técnico · '+x.nom,pre:x.pre,para:x.para});const c=document.getElementById('tk-cli');if(c&&!c.value)c.value=x.para.split(' · ')[0]}
   else if(t==='rs'){const r=S.rs.find(y=>y.id===+id);if(!r)return;if(TK.it.filter(i=>i.t==='rep'&&i.rid===r.id&&!i.sal).length>=r.st){toast('No hay más stock de '+r.nom);return}TK.it.push({t:'rep',rid:r.id,nom:r.nom,pre:r.pre})}
   else{const x=SRV[+id];TK.it.push({t:'srv',nom:x.nom,pre:x.pre})}
   renderPOS()}
@@ -2446,7 +2448,7 @@ function renderPOS(){
   renderAtj();const adm=document.body.classList.contains('admin');
   document.getElementById('tiles').innerHTML=M.length?M.slice(0,120).map(x=>`<button class="tile" style="--c:${CCOL[x.cat]}" data-add="${esc(x.k)}" ${x.dis?'disabled':''}>${adm?`<span class="pin ${favHas(favKey(x.k))?'on':''}" data-pin="${esc(x.k)}" role="button" aria-label="Fijar en atajos" title="Fijar en atajos">${favHas(favKey(x.k))?'★':'☆'}</span>`:''}${x.pic?`<span class="tim">${x.pic}</span>`:`<span class="ini">${esc(x.ini)}</span>`}<b>${esc(x.t)}</b><small>${esc(x.sub)}</small><span class="tp">${gs(x.pre)}</span></button>`).join(''):'<p class="empty" style="grid-column:1/-1">Nada coincide con la búsqueda.</p>';
   const tot=tkTotal();
-  document.getElementById('tkLines').innerHTML=TK.it.length?TK.it.map((i,n)=>`<div class="tline"><div style="display:flex;gap:10px;align-items:center">${i.t==='acc'?`<span class="ath" style="width:36px;height:36px">${pic(S.acc.find(a=>a.id===i.id)||{nom:i.nom})}</span>`:''}<div><strong>${esc(i.nom)}</strong>${i.t==='eq'?`<div class="meta">IMEI ${esc(i.imei)}</div>`:''}${i.t==='rep'?`<div class="meta">${i.sal?'Repuesto que sacó el técnico · '+esc(i.para||''):'Repuesto del stock'}</div>`:''}${!i.pre?'<span class="pill grn">regalo</span>':''}</div></div>
+  document.getElementById('tkLines').innerHTML=TK.it.length?TK.it.map((i,n)=>`<div class="tline"><div style="display:flex;gap:10px;align-items:center">${i.t==='acc'?`<span class="ath" style="width:36px;height:36px">${pic(S.acc.find(a=>a.id===i.id)||{nom:i.nom})}</span>`:''}<div><strong>${esc(i.nom)}</strong>${i.t==='eq'?`<div class="meta">IMEI ${esc(i.imei)}</div>`:''}${i.t==='rep'?`<div class="meta">${i.sal?'Repuesto que sacó el técnico · '+esc(i.para||''):'Repuesto del stock'}</div>${i.sal&&ui.rsAsk===i.sal&&(S.sto||[]).some(o=>OT_OPEN(o)&&otSaldo(o))?`<div class="rsask"><b>¿Este repuesto es para una orden de servicio técnico?</b><div class="f2" style="margin-top:6px"><select id="rsask-ot" aria-label="Orden de servicio"><option value="">Elegí la orden…</option>${(S.sto||[]).filter(o=>OT_OPEN(o)&&otSaldo(o)).map(o=>`<option value="${o.id}">${esc(otNum(o)+' · '+o.cli+' · '+o.mod+' · saldo '+gs(otSaldo(o)))}</option>`).join('')}</select><div style="display:flex;gap:6px"><button type="button" class="sm pri" data-rslink="${n}">Sí, cobrar la orden</button><button type="button" class="sm" data-rsno="1">No, se vende suelto</button></div></div></div>`:''}`:''}${!i.pre?'<span class="pill grn">regalo</span>':''}</div></div>
     ${i.t==='acc'?`<div class="qty"><button type="button" class="sm" data-qty="${n}" data-d="-1" aria-label="Menos">−</button><span class="money">${i.cant}</span><button type="button" class="sm" data-qty="${n}" data-d="1" aria-label="Más">+</button></div>`:'<span></span>'}
     <div class="qty"><input data-tkp="${n}" inputmode="numeric" value="${i.pre}" aria-label="Precio"><button type="button" class="sm warn" data-tkdel="${n}" aria-label="Quitar">✕</button></div></div>`).join('')+`<div class="row" style="padding:10px 0 2px"><strong>Total</strong><strong class="money" style="font-size:18px">${gs(tot)}</strong></div>`:'<p class="empty">Tocá un producto o escaneá un IMEI para empezar.</p>';
   const b=document.getElementById('tkCobrar');b.disabled=!TK.it.length;b.textContent=TK.it.length?'Cobrar '+gs(tot):'Cobrar';
@@ -2667,6 +2669,10 @@ document.addEventListener('click',ev=>{if(!ev.target.closest('.pick'))document.q
   if(D.tkdel!==undefined){TK.it.splice(+D.tkdel,1);TK.pg=[];TK.vuelto=0;renderPOS();return}
   if(D.qty!==undefined){const i=TK.it[+D.qty],a=S.acc.find(x=>x.id===i.id);i.cant+=+D.d;if(i.cant<1)TK.it.splice(+D.qty,1);else if(i.cant>a.st){i.cant=a.st;toast('Solo hay '+a.st)}renderPOS();return}
   if(D.tkclr){TK={it:[],pg:[]};renderPOS();return}
+  if(D.rsno){ui.rsAsk=null;renderPOS();return}
+  if(D.rslink!==undefined){const it=TK.it[+D.rslink],oid=+document.getElementById('rsask-ot').value;if(!oid){toast('Elegí la orden');return}const o=S.sto.find(z=>z.id===oid),x=S.rsal.find(y=>y.id===it.sal);
+    x.ot=o.id;x.para=otNum(o)+' · '+o.cli+' · '+o.mod;otLog(o,'Repuesto enlazado: '+x.nom+' (incluido en el servicio)');TK.it.splice(+D.rslink,1);ui.rsAsk=null;save();
+    if(!TK.it.some(i=>i.t==='ost'&&i.ot===o.id))TK.it.push({t:'ost',ot:o.id,nom:'Servicio técnico '+otNum(o)+' · '+o.mod,pre:otSaldo(o)});const c=document.getElementById('tk-cli');if(c&&!c.value)c.value=o.cli;renderPOS();toast('Se cobra la orden '+otNum(o)+'; el repuesto queda incluido');return}
   if(D.cobrarpos){openPay();return}
   if(D.pmclose){document.getElementById('payM').classList.remove('on');return}
   if(D.pf2){addPay(D.pf2);return}
@@ -2721,7 +2727,7 @@ document.addEventListener('click',ev=>{if(!ev.target.closest('.pick'))document.q
   else if(D.sacarok){const r=S.rs.find(x=>x.id===+D.sacarok),para=document.getElementById('sx-para').value.trim(),tec=document.getElementById('sx-tec').value,n=Math.max(1,num(document.getElementById('sx-cant').value));
     if(!para){toast('Poné para quién es');document.getElementById('sx-para').focus();return}
     if(n>r.st){toast('Solo hay '+r.st+' en stock');return}
-    const otL=ui.sxOt&&para.startsWith('ORD-')?ui.sxOt:null;for(let k=0;k<n;k++)S.rsal.push({id:NEXT('repuesto_salida'),rid:r.id,nom:r.nom,para,tec,f:d(0),h:hhmm(),est:'fuera',pre:r.pre,ot:otL});
+    const mOt=para.match(/ORD-0*(\d+)/),otL=mOt&&(S.sto||[]).some(o=>o.id===+mOt[1])?+mOt[1]:(ui.sxOt&&para.startsWith('ORD-')?ui.sxOt:null);for(let k=0;k<n;k++)S.rsal.push({id:NEXT('repuesto_salida'),rid:r.id,nom:r.nom,para,tec,f:d(0),h:hhmm(),est:'fuera',pre:r.pre,ot:otL});
     if(otL){const o=S.sto.find(x=>x.id===otL);if(o)otLog(o,'Repuesto: '+n+' × '+r.nom+' (lo sacó '+tec+')');ui.sxOt=null;ui.sxPara=null}
     r.st-=n;ui.rOpen=null;document.getElementById('rq').value='';toast(n+' × '+r.nom+' fuera, pendiente de facturar')}
   else if(D.rcobok){const x=S.rsal.find(y=>y.id===+D.rcobok),m=num(document.getElementById('rc-m').value),fo=document.getElementById('rc-f').value;
@@ -2828,6 +2834,6 @@ all();show();
 window.APP={get S(){return S},all,show,toast,save};
 };
 </script>
-<script src="sync.js?v=1796843613"></script>
+<script src="sync.js?v=1796846386"></script>
 </body>
 </html>

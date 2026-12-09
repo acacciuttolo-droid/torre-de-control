@@ -1270,6 +1270,10 @@ function renderRep(){
   const sel=document.getElementById('r-sel');if(!sel.dataset.ready||sel.options.length-1!==S.rs.length){const v=sel.value;sel.innerHTML='<option value="new">+ Repuesto nuevo</option>'+S.rs.map(r=>`<option value="${r.id}">${esc(r.nom)} (${esc(r.cal)}) · hay ${r.st}</option>`).join('');sel.value=v||'new';sel.dataset.ready=1}
   document.querySelectorAll('#frep .rnew').forEach(x=>x.style.display=sel.value==='new'?'':'none');
 }
+function cajaAjHtml(C){const aj=C.aj||[],adm=['admin','encargada'].includes(ROL());
+  let h=aj.length?`<div class="note" style="margin-top:10px">${aj.map(a=>`✏️ ${esc(a.h)} · ${esc(a.por||'')} corrigió el fondo inicial de ${gs(a.de)} a <b>${gs(a.a)}</b> — motivo: ${esc(a.mot)}`).join('<br>')}</div>`:'';
+  if(adm&&!C.cerr){h+=ui.cajaAj?`<div class="f2" style="max-width:720px;margin-top:10px"><div><label for="aj-m" style="margin-top:0">Fondo inicial correcto (Gs.)</label><input id="aj-m" inputmode="numeric" value="${C.ini}"></div><div><label for="aj-mot" style="margin-top:0">Motivo (obligatorio)</label><input id="aj-mot" placeholder="Ej: se contó mal el cambio"></div></div><div style="margin-top:8px;display:flex;gap:8px"><button class="pri sm" data-cajaajok="1">Guardar corrección</button><button class="sm" data-cajaajx="1">Cancelar</button></div>`:`<div style="margin-top:10px"><button class="sm" data-cajaaj="1">✏️ Corregir fondo inicial</button></div>`}
+  return h}
 function renderCaja(){
   const C=S.caja,M=C.movs,sum=(t,fo)=>M.filter(m=>m.t===t&&(!fo||m.fo===fo)).reduce((s,m)=>s+m.m,0);
   const esp=(C.ini||0)+sum('in','Efectivo')-sum('out','Efectivo');
@@ -1277,7 +1281,7 @@ function renderCaja(){
   document.getElementById('cajaEst').innerHTML=C.ini==null?'<span class="pill">Sin abrir</span>':C.cerr?`<span class="pill">Abierta ${esc(C.h)}${C.por?' por '+esc(C.por):''} · cerrada ${esc(C.cerr.h)}${C.cerr.por?' por '+esc(C.cerr.por):''}</span>`:`<span class="pill grn">Abierta desde las ${esc(C.h)}${C.por?' por '+esc(C.por):''}</span>`;
   const otras=[...new Set(M.map(m=>m.fo))].filter(f=>f!=='Efectivo');
   document.getElementById('cajaTop').innerHTML=C.ini==null?`<div class="f2" style="max-width:520px"><div><label for="c-ini" style="margin-top:0">Fondo inicial en efectivo (Gs.)</label><input id="c-ini" inputmode="numeric" value="500000"></div><div style="display:flex;align-items:end"><button class="pri" data-abrir="1">Abrir caja</button></div></div>`:
-   `<div class="kpis" style="margin:0">${[['Efectivo que debe haber',gs(esp),''],['Fondo inicial',gs(C.ini),''],...otras.map(f=>[fl(f),gs(sum('in',f)-sum('out',f)),'']),['Total ingresos',gs(sum('in')),''],['Total egresos',gs(sum('out')),sum('out')?'bad':'']].map(([l,n,c])=>`<div class="kpi ${c}" style="cursor:default"><span>${l}</span><b>${esc(n).replace(/^Gs\. /,'<small>Gs.</small>')}</b></div>`).join('')}</div>`;
+   `<div class="kpis" style="margin:0">${[['Efectivo que debe haber',gs(esp),''],['Fondo inicial',gs(C.ini),''],...otras.map(f=>[fl(f),gs(sum('in',f)-sum('out',f)),'']),['Total ingresos',gs(sum('in')),''],['Total egresos',gs(sum('out')),sum('out')?'bad':'']].map(([l,n,c])=>`<div class="kpi ${c}" style="cursor:default"><span>${l}</span><b>${esc(n).replace(/^Gs\. /,'<small>Gs.</small>')}</b></div>`).join('')}</div>`+cajaAjHtml(C);
   renderTx();
   document.getElementById('cierre').innerHTML=C.ini==null?'<p class="empty">Primero abrí la caja.</p>':C.cerr?`<div class="item"><div class="row"><span>Efectivo esperado</span><span class="money">${gs(C.cerr.esp)}</span></div><div class="row"><span>Efectivo contado</span><span class="money">${gs(C.cerr.cont)}</span></div><div class="row" style="margin-top:6px"><strong>Diferencia</strong><span class="pill ${C.cerr.dif?'red':'grn'}">${C.cerr.dif?gs(C.cerr.dif):'Cuadra exacto'}</span></div></div>`:
    `<p class="note">Contá el efectivo del cajón y cargalo. El sistema calcula la diferencia.</p><div class="row"><span>Efectivo que debe haber</span><span class="money">${gs(esp)}</span></div><label for="c-cont">Efectivo contado (Gs.)</label><input id="c-cont" inputmode="numeric" placeholder="${esc(esp.toLocaleString('es-PY'))}"><div class="acts"><button class="pri" data-cerrar="1">Cerrar caja</button></div>`;
@@ -2328,7 +2332,15 @@ document.addEventListener('click',ev=>{if(!ev.target.closest('.pick'))document.q
   else if(D.rdanno){ui.rDan=null;renderRep();return}
   else if(D.rdan){const x=S.rsal.find(y=>y.id===+D.rdan),mot=(document.getElementById('rd-mot')||{}).value||'',r=S.rs.find(y=>y.id===x.rid);if(!mot.trim()){toast('Escribí qué pasó');document.getElementById('rd-mot').focus();return}x.est='danado';x.dan={f:d(0),h:hhmm(),mot:mot.trim(),por:quien(),cos:r?aC(r):0};if(r)(r.log=r.log||[]).push({f:ahora(),t:'1 u. dañada ('+x.para+'): '+mot.trim()+' · registró '+quien()});ui.rDan=null;toast('Registrado en Dañados / pérdidas')}
   else if(D.revok){const e=eqOf(D.revok),pr=num(document.getElementById('rv-pre').value);if(!pr){toast('Poné el precio de venta');return}e.precio=pr;e.cond=document.getElementById('rv-cond').value;e.gar=GAR[e.cond]||4;e.est='Disponible';addHist(e.imei,'Revisado: disponible a '+gs(pr));toast('Pasó a disponible')}
-  else if(D.abrir){S.caja.ini=num(document.getElementById('c-ini').value);S.caja.h=hhmm();S.caja.por=quien();toast('Caja abierta');setTimeout(()=>repAbrir('apertura'),300)}
+  else if(D.abrir){const v=num(document.getElementById('c-ini').value);t.disabled=true;
+    (async()=>{let db=null;try{if(window.SB){const r=await window.SB.from('docs').select('data').eq('col','caja').eq('id',S.caja.f).maybeSingle();db=r.data&&r.data.data}}catch(e){}
+      if(db&&db.ini!=null){Object.assign(S.caja,{ini:db.ini,h:db.h,por:db.por,cerr:db.cerr,aj:db.aj||[]});all();toast('La caja ya estaba abierta'+(db.por?' por '+db.por:'')+' desde las '+db.h+'. No se volvió a abrir.');return}
+      if(S.caja.ini!=null){all();return}
+      S.caja.ini=v;S.caja.h=hhmm();S.caja.por=quien();save();all();toast('Caja abierta');setTimeout(()=>repAbrir('apertura'),300)})();return}
+  else if(D.cajaaj){ui.cajaAj=true;renderCaja();setTimeout(()=>{const x=document.getElementById('aj-m');if(x)x.focus()},50);return}
+  else if(D.cajaajx){ui.cajaAj=false;renderCaja();return}
+  else if(D.cajaajok){const m=num(document.getElementById('aj-m').value),mot=document.getElementById('aj-mot').value.trim();if(!mot){toast('Escribí el motivo de la corrección');document.getElementById('aj-mot').focus();return}if(m===S.caja.ini){toast('Es el mismo monto que ya tiene');return}
+    (S.caja.aj=S.caja.aj||[]).push({h:hhmm(),de:S.caja.ini,a:m,mot,por:quien()});S.caja.ini=m;S.caja._ed=1;ui.cajaAj=false;toast('Fondo inicial corregido')}
   else if(D.cerrar){const C=S.caja,M=C.movs,sum=(tt,fo)=>M.filter(m=>m.t===tt&&(!fo||m.fo===fo)).reduce((s,m)=>s+m.m,0),esp=C.ini+sum('in','Efectivo')-sum('out','Efectivo'),cont=num(document.getElementById('c-cont').value);
     C.cerr={h:hhmm(),esp,cont,dif:cont-esp,por:quien()};setTimeout(()=>repAbrir('cierre'),300);S.cierres.unshift({f:d(0),ini:C.ini,esp,cont,dif:cont-esp,ing:sum('in'),egr:sum('out')});toast(cont===esp?'Caja cerrada: cuadra exacto':'Caja cerrada con diferencia de '+gs(cont-esp))}
   else if(t.id==='reset'){S=seed();ui.ficha=null;document.getElementById('tc').value=S.tc;save();all();renderForm();renderVentaForm();renderCompraForm();toast('Datos de ejemplo reiniciados');return}
@@ -2410,6 +2422,6 @@ all();show();
 window.APP={get S(){return S},all,show,toast,save};
 };
 </script>
-<script src="sync.js?v=1796827062"></script>
+<script src="sync.js?v=1796827779"></script>
 </body>
 </html>

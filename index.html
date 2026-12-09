@@ -344,6 +344,33 @@ td{border-color:var(--line)}
 .otwa{margin-top:22px}.otwa>div{display:flex;gap:8px;flex-wrap:wrap}
 .otlog{margin-top:22px}
 @media (max-width:720px){.otcards{grid-template-columns:1fr}.otcards section+section{border-left:0;border-top:1px solid var(--line)}.otmoney b{font-size:16px}.otst span{font-size:10px}}
+
+/* ventana recibir / editar orden */
+#otM .otmbox{max-width:860px;padding:0;display:flex;flex-direction:column;max-height:92vh;overflow:hidden;border-radius:22px}
+.otmh{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:20px 26px 14px;border-bottom:1px solid var(--line)}
+.otmh h2{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em}.otmh p{margin:4px 0 0;font-size:13px;color:var(--mut)}
+.otmh .dx{flex:none;width:36px;height:36px;border-radius:50%;padding:0;min-height:0;display:inline-flex;align-items:center;justify-content:center}
+.otmb{overflow:auto;padding:6px 26px 18px}
+.otsx{padding:18px 0;border-bottom:1px solid var(--line)}.otsx:last-child{border-bottom:0}
+.otsl{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);margin-bottom:12px}
+.otsl span{width:22px;height:22px;border-radius:50%;background:var(--teal,#0f766e);color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center;letter-spacing:0}
+.otg{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 14px}.otg>div{min-width:0}.otg .w2{grid-column:span 2}.otg .w3{grid-column:span 3}.otg .w4{grid-column:1/-1}
+.otmb label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:14px 0 6px}.otg label{margin-top:0}.otsx>label:first-of-type{margin-top:0}
+.otmb input,.otmb select,.otmb textarea{width:100%;margin:0}.otmb textarea{resize:vertical;min-height:58px}
+.pchks{display:flex;flex-wrap:wrap;gap:8px}
+.pchk{position:relative;display:inline-flex!important;margin:0!important;cursor:pointer}
+.pchk input{position:absolute;opacity:0;pointer-events:none;width:1px!important}
+.pchk span{display:inline-block;padding:7px 14px;border-radius:99px;border:1px solid var(--line);font-size:13px;font-weight:500;color:var(--ink);background:var(--surf,#fff);transition:.12s}
+.pchk:hover span{border-color:#94a3b8}.pchk input:checked+span{background:var(--ink,#0f172a);border-color:var(--ink,#0f172a);color:#fff}
+.pchk input:focus-visible+span{outline:2px solid var(--teal,#0f766e);outline-offset:2px}
+.fncs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.fnc{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surf,#fff);text-align:left;min-height:0;margin:0;cursor:pointer}
+.fnc b{font-size:13px;font-weight:600;color:var(--ink)}.fnc small{font-size:11px;color:var(--mut)}
+.fnc.ok{border-color:#86efac;background:#f0fdf4}.fnc.ok small{color:#15803d}.fnc.bad{border-color:#fca5a5;background:#fef2f2}.fnc.bad small{color:#b91c1c}.fnc.np{border-style:dashed}
+#otM .svbox{margin-top:0}
+.otmf{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 26px;border-top:1px solid var(--line);background:var(--soft,#f8fafc)}.otmf>div{display:flex;gap:8px}.otmf button{margin:0}
+.ottags span.fn-ok{background:#f0fdf4;color:#15803d}.ottags span.fn-falla{background:#fef2f2;color:#b91c1c}
+@media (max-width:720px){.otg{grid-template-columns:1fr 1fr}.otg .w3{grid-column:1/-1}.fncs{grid-template-columns:1fr 1fr}.otmh,.otmb,.otmf{padding-left:16px;padding-right:16px}}
 </style>
 <style id="encom">
 /* Estilo inspirado en el panel de ENCOM: turquesa + pizarra, tarjetas muy redondeadas, números grandes */
@@ -668,6 +695,7 @@ body.ovlon:before{content:"";position:fixed;inset:0;background:rgba(20,26,30,.45
       <label class="chk" style="margin-top:12px"><input type="checkbox" id="cnt-zero"> Lo que no se contó, ponerlo en 0</label>
       <div class="acts"><button class="pri" data-cntok="1">Aplicar conteo</button><button data-cntreset="1">Empezar de nuevo</button></div>
     </div></div>
+    <div class="mbg" id="otM" role="dialog" aria-modal="true" aria-labelledby="otMT"><div class="mbox otmbox" id="otMBox"></div></div>
     <div class="mbg" id="ingM" role="dialog" aria-modal="true" aria-labelledby="ingT"><div class="mbox" style="max-width:760px">
       <div class="ph"><h2 id="ingT">Ingresar equipo al stock</h2><button class="sm" data-ingclose="1">Cerrar</button></div>
       <p class="note">Para equipos que ya están en la tienda y no pasaron por una compra en la Torre: canjes de ventas viejas (ENCOM), equipos propios, devoluciones. <b>No mueve la caja.</b> Para compras a proveedor usá Compras.</p>
@@ -1584,7 +1612,7 @@ function renderServicio(){
   const cnt=k=>S.sto.filter(o=>k==='abiertas'?OT_OPEN(o):k==='todas'?true:o.est===k).length;
   seg('segOt',[['abiertas','Abiertas',cnt('abiertas')],['recibido','Recibidos',cnt('recibido')],['aprobacion','Esperan aprobación',cnt('aprobacion')],['reparacion','En reparación',cnt('reparacion')],['tercero','Taller externo',cnt('tercero')],['listo','Listos',cnt('listo')],['entregado','Entregados',cnt('entregado')],['todas','Todas',cnt('todas')]],f,'otF');
   const c=document.getElementById('cntSt');if(c){const n=S.sto.filter(o=>o.est==='listo'||o.est==='aprobacion').length;c.textContent=n||'';c.style.display=n?'':'none'}
-  document.getElementById('otForm').innerHTML=ui.otNew?otFormHtml():'';
+  document.getElementById('otForm').innerHTML='';
   let L=S.sto.filter(o=>f==='abiertas'?OT_OPEN(o):f==='todas'?true:o.est===f);
   if(q)L=L.filter(o=>norm([otNum(o),o.id,o.cli,o.tel,o.mod,o.imei,o.falla].join(' ')).includes(q));
   L=L.slice().sort((a,b)=>b.id-a.id);
@@ -1593,26 +1621,48 @@ function renderServicio(){
     <div class="meta otm" data-oto="${o.id}">${esc(o.mod)}${o.col?' '+esc(o.col):''} · ${esc(o.falla)} · ${esc(o.tec||'sin asignar')} · ${fmt(o.f)}${dias>0&&OT_OPEN(o)?' (hace '+dias+' d)':''}${o.pre?' · '+gs(o.pre):''}${otSaldo(o)&&o.pre?' · <b>saldo '+gs(otSaldo(o))+'</b>':o.pre?' · pagado':''} · <u>${op?'cerrar':'ver detalle'}</u></div>
     ${op?otDetHtml(o):''}</div>`}).join(''):'<p class="empty">No hay órdenes en esta vista.</p>';
 }
-function otFormHtml(){const chk=(n,L)=>L.map(x=>`<label class="chk" style="margin-right:12px"><input type="checkbox" name="${n}" value="${esc(x)}"> ${esc(x)}</label>`).join('');
-  return `<div class="falla"><h3 style="margin:0 0 6px;font-size:16px">Recibir equipo</h3><div class="f2">
-  <div><label for="ot-cli">Cliente</label><input id="ot-cli" autocomplete="off" placeholder="Nombre y apellido"></div>
-  <div><label for="ot-tel">WhatsApp</label><input id="ot-tel" inputmode="tel" placeholder="0981 000 000"></div>
-  <div><label for="ot-ci">CI / RUC <span class="meta">(opcional)</span></label><input id="ot-ci"></div>
-  <div><label for="ot-tipo">Tipo</label><select id="ot-tipo"><option>Reparación</option><option>Garantía de venta</option><option>Garantía de reparación</option><option>Solo diagnóstico</option></select></div>
-  <div><label for="ot-mod">Equipo / modelo</label><input id="ot-mod" placeholder="Ej.: iPhone 13 Pro" autocomplete="off"></div>
-  <div><label for="ot-col">Color</label><input id="ot-col" autocomplete="off"></div>
-  <div><label for="ot-imei">IMEI / serie</label><input id="ot-imei" inputmode="numeric" autocomplete="off"></div>
-  <div><label for="ot-cod">Código de desbloqueo / patrón</label><input id="ot-cod" autocomplete="off" placeholder="No se imprime en el ticket"></div>
-  <div class="full"><label for="ot-falla">Motivo de ingreso / falla que reporta</label><input id="ot-falla" placeholder="Lo que cuenta el cliente. Si lo dejás vacío se usan los servicios" autocomplete="off"></div>
-  <div class="full"><label>Estado en que se recibe</label><div class="chks">${chk('ot-estf',ESTF)}</div></div>
-  <div class="full"><label>Deja también</label><div class="chks">${chk('ot-accs',ACCS)}</div></div>
-  <div class="full">${servBoxHtml('new')}</div>
-  <div><label for="ot-pre">Presupuesto (Gs.)</label><input id="ot-pre" inputmode="numeric" value="${(ui.otServ||[]).length?fmtN(svTot(ui.otServ)):''}" placeholder="Se completa con los servicios"></div>
-  <div><label for="ot-prom">Fecha estimada de entrega</label><input id="ot-prom" type="date" value="${d(0)}"></div>
-  <div><label for="ot-tec">Técnico</label><select id="ot-tec">${TECS.map(t=>`<option>${esc(t)}</option>`).join('')}</select></div>
-  <div><label for="ot-prio">Prioridad</label><select id="ot-prio"><option>Normal</option><option>Urgente</option></select></div>
-  <div class="full"><label for="ot-not">Notas internas <span class="meta">(no las ve el cliente)</span></label><input id="ot-not" autocomplete="off"></div>
-  </div><div class="acts"><button class="pri" data-otok="1">Crear orden</button><button data-otno="1">Cancelar</button></div><p class="meta">La seña se cobra por la caja central: después de crear la orden tocá “Cobrar en caja”.</p></div>`}
+const FUNCS=[['faceid','Face ID'],['tactil','Táctil'],['wifi','Wi-Fi'],['senal','Señal'],['mic','Micrófono'],['parl','Parlante'],['cam','Cámaras'],['carga','Carga']];
+const FNE={'':['Sin probar',''],ok:['Funciona','ok'],falla:['Falla','bad'],np:['No se pudo probar','np']};
+let OTF={func:{}};
+function otFnHtml(k,l){const v=OTF.func[k]||'';return `<button type="button" class="fnc ${FNE[v][1]}" data-otfn="${k}" title="Tocá para cambiar"><b>${esc(l)}</b><small>${FNE[v][0]}</small></button>`}
+function otFormHtml(o){const E=o||{},has=(a,x)=>(a||[]).includes(x),chk=(n,L,sel)=>L.map(x=>`<label class="pchk"><input type="checkbox" name="${n}" value="${esc(x)}" ${has(sel,x)?'checked':''}><span>${esc(x)}</span></label>`).join(''),val=x=>esc(x||''),opt=(L,v)=>L.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
+  const tecs=[...new Set([...TECS,...conts().filter(c=>c.tipo==='tecnico').map(c=>c.nom),E.tec].filter(Boolean))];
+  return `<div class="otmh"><div><h2 id="otMT">${o?'Editar datos de la orden':'Recibir equipo'}</h2><p>${o?otNum(o)+' · recibida el '+fmt(o.f)+' por '+esc(o.recibio||'—'):'Completá lo que puedas. Si falta algo, después se edita desde la orden.'}</p></div><button class="dx" data-otmx="1" aria-label="Cerrar">✕</button></div>
+  <div class="otmb">
+  <section class="otsx"><div class="otsl"><span>1</span>Cliente</div><div class="otg">
+   <div class="w2"><label for="ot-cli">Nombre y apellido</label><input id="ot-cli" autocomplete="off" value="${val(E.cli)}"></div>
+   <div><label for="ot-tel">WhatsApp</label><input id="ot-tel" inputmode="tel" placeholder="0981 000 000" value="${val(E.tel)}"></div>
+   <div><label for="ot-ci">CI / RUC</label><input id="ot-ci" value="${val(E.ci)}"></div>
+   <div class="w2"><label for="ot-mail">Correo</label><input id="ot-mail" type="email" placeholder="opcional" value="${val(E.mail)}"></div></div></section>
+  <section class="otsx"><div class="otsl"><span>2</span>Equipo</div><div class="otg">
+   <div class="w2"><label for="ot-mod">Modelo</label><input id="ot-mod" placeholder="Ej.: iPhone 13 Pro" autocomplete="off" value="${val(E.mod)}"></div>
+   <div><label for="ot-col">Color</label><input id="ot-col" autocomplete="off" value="${val(E.col)}"></div>
+   <div><label for="ot-imei">IMEI / serie</label><input id="ot-imei" inputmode="numeric" autocomplete="off" value="${val(E.imei)}"></div>
+   <div class="w2"><label for="ot-cod">Código de desbloqueo / patrón</label><input id="ot-cod" autocomplete="off" placeholder="Queda solo en el sistema, no se imprime" value="${val(E.cod)}"></div></div></section>
+  <section class="otsx"><div class="otsl"><span>3</span>Cómo ingresa</div>
+   <label for="ot-falla">Motivo de ingreso / lo que cuenta el cliente</label><textarea id="ot-falla" rows="2" placeholder="Ej.: ingresa con la pantalla levantada y la batería hinchada">${val(E.falla)}</textarea>
+   <label>Estado físico al recibir</label><div class="pchks">${chk('ot-estf',ESTF,E.estf)}</div>
+   <label>Funciones probadas en la recepción <span class="meta">tocá para marcar: funciona / falla / no se pudo probar</span></label><div class="fncs" id="otFns">${FUNCS.map(([k,l])=>otFnHtml(k,l)).join('')}</div>
+   <label>Deja también</label><div class="pchks">${chk('ot-accs',ACCS,E.accs)}</div></section>
+  ${o?'':`<section class="otsx"><div class="otsl"><span>4</span>Servicios y presupuesto</div>${servBoxHtml('new')}</section>`}
+  <section class="otsx"><div class="otsl"><span>${o?4:5}</span>Orden</div><div class="otg">
+   <div><label for="ot-tipo">Tipo</label><select id="ot-tipo">${opt(['Reparación','Garantía de venta','Garantía de reparación','Solo diagnóstico'],E.tipo)}</select></div>
+   <div><label for="ot-tec">Técnico</label><select id="ot-tec">${opt(tecs,E.tec)}</select></div>
+   <div><label for="ot-prio">Prioridad</label><select id="ot-prio">${opt(['Normal','Urgente'],E.prio)}</select></div>
+   <div><label for="ot-prom">Entrega estimada</label><input id="ot-prom" type="date" value="${E.prom||d(0)}"></div>
+   ${o?'':`<div><label for="ot-pre">Presupuesto (Gs.)</label><input id="ot-pre" inputmode="numeric" value="${(ui.otServ||[]).length?fmtN(svTot(ui.otServ)):''}" placeholder="Suma de los servicios"></div>`}
+   <div class="${o?'w4':'w3'}"><label for="ot-not">Nota interna <span class="meta">(no la ve el cliente)</span></label><input id="ot-not" autocomplete="off" value="${val(E.notas)}"></div></div></section>
+  </div>
+  <div class="otmf"><span class="meta">${o?'Los cambios quedan anotados en el registro de la orden.':'La seña se cobra en la caja después de crear la orden.'}</span><div><button data-otmx="1">Cancelar</button>${o?`<button class="pri" data-otedok="${o.id}">Guardar cambios</button>`:'<button class="pri" data-otok="1">Crear orden</button>'}</div></div>`}
+function otMOpen(o){OTF={func:Object.assign({},(o&&o.func)||{}),id:o?o.id:null};if(!o){ui.otServ=ui.otServ||[]}const b=document.getElementById('otMBox');b.innerHTML=otFormHtml(o);document.getElementById('otM').classList.add('on');setTimeout(()=>{const i=document.getElementById(o?'ot-cli':'ot-cli');if(i&&!o)i.focus()},40)}
+function otMClose(){document.getElementById('otM').classList.remove('on')}
+function otLeer(){const g=id=>document.getElementById(id),v=id=>(g(id)?g(id).value.trim():''),ch=n=>[...document.querySelectorAll('#otM input[name="'+n+'"]:checked')].map(x=>x.value);
+  return {cli:v('ot-cli'),tel:v('ot-tel'),ci:v('ot-ci'),mail:v('ot-mail'),tipo:v('ot-tipo'),mod:v('ot-mod'),col:v('ot-col'),imei:v('ot-imei'),cod:v('ot-cod'),falla:v('ot-falla'),estf:ch('ot-estf'),accs:ch('ot-accs'),func:Object.assign({},OTF.func),prom:v('ot-prom'),tec:v('ot-tec'),prio:v('ot-prio'),notas:v('ot-not')}}
+function otEditar(id){const o=S.sto.find(x=>x.id===+id);if(!o)return;const n=otLeer();if(!n.cli||!n.mod){toast('El nombre del cliente y el modelo no pueden quedar vacíos');return}
+  const LBL={cli:'Cliente',tel:'WhatsApp',ci:'CI/RUC',mail:'Correo',tipo:'Tipo',mod:'Modelo',col:'Color',imei:'IMEI',cod:'Código',falla:'Motivo',estf:'Estado al recibir',accs:'Dejó',func:'Funciones probadas',prom:'Entrega estimada',tec:'Técnico',prio:'Prioridad',notas:'Nota interna'},ch=[];
+  const show=(k,x)=>k==='cod'?(x?'••••':'—'):k==='func'?Object.entries(x||{}).filter(e=>e[1]).map(([a,b])=>(FUNCS.find(f=>f[0]===a)||[a,a])[1]+': '+FNE[b][0]).join(', ')||'—':Array.isArray(x)?(x.join(', ')||'—'):(x||'—');
+  for(const k in LBL){const a=JSON.stringify(k==='func'?Object.fromEntries(Object.entries(o.func||{}).filter(e=>e[1])):o[k]||(Array.isArray(n[k])?[]:'')),b=JSON.stringify(k==='func'?Object.fromEntries(Object.entries(n.func).filter(e=>e[1])):n[k]);if(a!==b){ch.push(LBL[k]+': '+show(k,o[k])+' → '+show(k,n[k]));o[k]=n[k]}}
+  if(!ch.length){toast('No hubo cambios');return}otLog(o,'Datos editados · '+ch.join(' · '));save();otMClose();renderServicio();toast('Orden actualizada')}
 function otDetHtml(o){const ce=o.est==='tercero'?'reparacion':o.est==='sinsol'?'':o.est,si=OTSTEP.indexOf(ce),rs=otRs(o),nxt={recibido:['diagnostico','Pasar a diagnóstico'],diagnostico:['aprobacion','Pedir aprobación al cliente'],aprobacion:['reparacion','El cliente aprobó: reparar'],reparacion:['listo','Reparado: listo para retirar'],tercero:['listo','Volvió del taller: listo']}[o.est];
   const LB={recibido:'Recibido',diagnostico:'Diagnóstico',aprobacion:'Aprobación',reparacion:'Reparación',listo:'Listo',entregado:'Entregado'};
   const steps=`<ol class="otst">${OTSTEP.map((k,n)=>`<li class="${n<si?'done':n===si?'cur':''}"><i></i><span>${LB[k]}</span></li>`).join('')}</ol>`;
@@ -1621,17 +1671,17 @@ function otDetHtml(o){const ce=o.est==='tercero'?'reparacion':o.est==='sinsol'?'
   const sal=otSaldo(o);
   return `<div class="otd">${steps}${o.aprob?`<div class="otaprob ${o.aprob.ok?'ok':'no'}">${o.aprob.ok?'El cliente aprobó el presupuesto':'El cliente no aprobó el presupuesto'} desde el link · ${esc(o.aprob.f||'')}</div>`:''}
   <div class="otcards">
-   <section><h4>Cliente</h4><dl>${row('Nombre',esc(o.cli))}${row('WhatsApp',telv)}${o.ci?row('CI / RUC',esc(o.ci)):''}</dl></section>
+   <section><h4>Cliente</h4><dl>${row('Nombre',esc(o.cli))}${row('WhatsApp',telv)}${o.ci?row('CI / RUC',esc(o.ci)):''}${row('Correo',o.mail?esc(o.mail):'<span class="mut">—</span>')}</dl></section>
    <section><h4>Equipo</h4><dl>${row('Modelo',esc(o.mod)+(o.col?' · '+esc(o.col):''))}${row('IMEI',o.imei?esc(o.imei):'<span class="mut">—</span>')}${row('Código',o.cod?esc(o.cod):'<span class="mut">—</span>')}</dl></section>
    <section><h4>Orden</h4><dl>${row('Tipo',esc(o.tipo))}${row('Técnico',esc(o.tec||'—'))}${row('Prioridad',o.prio==='Urgente'?'<span class="urg">Urgente</span>':'Normal')}${row('Entrega',o.prom?fmt(o.prom):'—')}</dl></section>
   </div>
-  <div class="otmot"><h4>Motivo de ingreso</h4><p>${esc(o.falla||'—')}</p>${o.estf&&o.estf.length?`<div class="ottags"><small>Estado al recibir</small>${o.estf.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}${o.accs&&o.accs.length?`<div class="ottags"><small>Dejó</small>${o.accs.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}${o.notas?`<div class="otnota"><small>Nota interna</small> ${esc(o.notas)}</div>`:''}${rs.length?`<div class="otnota"><small>Repuestos usados</small> ${rs.map(x=>esc(x.nom)+' ('+(x.est==='fuera'?'en uso':x.est==='danado'?'dañado':x.est)+')').join(', ')}</div>`:''}</div>
+  <div class="otmot"><h4>Motivo de ingreso</h4><p>${esc(o.falla||'—')}</p>${o.estf&&o.estf.length?`<div class="ottags"><small>Estado al recibir</small>${o.estf.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}${o.func&&Object.values(o.func).some(Boolean)?`<div class="ottags"><small>Funciones</small>${FUNCS.filter(f=>o.func[f[0]]).map(([k,l])=>`<span class="fn-${o.func[k]}">${esc(l)}: ${FNE[o.func[k]][0].toLowerCase()}</span>`).join('')}</div>`:''}${o.accs&&o.accs.length?`<div class="ottags"><small>Dejó</small>${o.accs.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}${o.notas?`<div class="otnota"><small>Nota interna</small> ${esc(o.notas)}</div>`:''}${rs.length?`<div class="otnota"><small>Repuestos usados</small> ${rs.map(x=>esc(x.nom)+' ('+(x.est==='fuera'?'en uso':x.est==='danado'?'dañado':x.est)+')').join(', ')}</div>`:''}</div>
   <div class="otmoney"><div><small>Presupuesto</small><b>${o.pre?gs(o.pre):'A definir'}</b></div><div><small>Pagado</small><b>${gs(otPag(o))}</b></div><div class="${sal?'debe':'ok'}"><small>Saldo</small><b>${o.pre?(sal?gs(sal):'Pagado'):'—'}</b></div></div>
   ${OT_OPEN(o)?servBoxHtml(String(o.id)):(o.serv&&o.serv.length?`<div class="svbox"><div class="svh"><h4>Servicios</h4><b class="svtot">${gs(svTot(o.serv))}</b></div><div class="svl">${o.serv.map(svRow).join('')}</div></div>`:'')}
   <div class="otedit"><h4>Actualizar orden</h4><div class="f2"><div><label for="otd-pre-${o.id}">Presupuesto final (Gs.)</label><input id="otd-pre-${o.id}" inputmode="numeric" value="${o.pre?fmtN(o.pre):''}"></div><div><label for="otd-diag-${o.id}">Nota del técnico</label><input id="otd-diag-${o.id}" value="${esc(o.diag||'')}" placeholder="Opcional"></div>
    <div><label for="otd-tec-${o.id}">Técnico</label><select id="otd-tec-${o.id}">${[...new Set([...TECS,...conts().filter(c=>c.tipo==='tecnico').map(c=>c.nom),o.tec].filter(Boolean))].map(t=>`<option ${t===o.tec?'selected':''}>${esc(t)}</option>`).join('')}</select></div><div><label for="otd-est-${o.id}">Estado</label><select id="otd-est-${o.id}">${Object.entries(OTE).map(([k,[l]])=>`<option value="${k}" ${k===o.est?'selected':''}>${esc(l)}</option>`).join('')}</select></div></div>
   <div class="otacts"><div>${nxt?`<button class="pri" data-otest="${o.id}" data-to="${nxt[0]}">${nxt[1]}</button>`:''}${o.est==='listo'?`<button class="pri" data-otent="${o.id}">Entregar al cliente</button>`:''}<button data-otsave="${o.id}">Guardar cambios</button>${sal&&o.pre||!o.pre&&OT_OPEN(o)?`<button data-otcaja="${o.id}">Cobrar en caja${o.pre?' · '+gs(sal):''}</button>`:''}</div>
-   <div class="otsec"><button class="sm" data-otrs="${o.id}">Sacar repuesto</button><button class="sm" data-otprint="${o.id}">Imprimir ticket</button><button class="sm" data-etq="ot:${o.id}">Etiqueta</button></div></div></div>
+   <div class="otsec"><button class="sm" data-oted="${o.id}">✏️ Editar datos</button><button class="sm" data-ota4="${o.id}">🖨️ Orden A4 para firmar</button><button class="sm" data-ota4="${o.id}" data-color="1">Versión color (PDF)</button><button class="sm" data-otrs="${o.id}">Sacar repuesto</button><button class="sm" data-otprint="${o.id}">Ticket</button><button class="sm" data-etq="ot:${o.id}">Etiqueta</button></div></div></div>
   <div class="otwa"><h4>Avisar por WhatsApp</h4><div>${wa(o.tel)?['recibido','aprobacion','listo','entregado'].map(k=>`<a class="btn sm ${k===({recibido:'recibido',diagnostico:'recibido',aprobacion:'aprobacion',listo:'listo',entregado:'entregado'}[o.est])?'pri':''}" href="${otWa(o,k)}" target="_blank" rel="noopener">${{recibido:'Orden recibida',aprobacion:'Pedir aprobación',listo:'Listo para retirar',entregado:'Entregado y garantía'}[k]}</a>`).join(''):'<span class="meta">Sin WhatsApp cargado.</span>'}</div></div>
   <div class="otlog"><h4>Registro</h4><ul class="hist">${(o.log||[]).slice().reverse().map(l=>`<li>${esc(l.t)}<small>${esc(l.f)}</small></li>`).join('')}</ul></div></div>`}
 
@@ -1660,12 +1710,74 @@ function svCambio(k,accion){const L=svList(k);
   const o=S.sto.find(x=>x.id===+k);if(!o)return;o.pre=svTot(L);otLog(o,accion+' · presupuesto '+gs(o.pre));save();renderServicio()}
 document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset.svt){ui.svSel[t.dataset.svt]=t.value;ui.svMod[t.dataset.svt]=null;svRender(t.dataset.svt)}else if(t.dataset.svm){ui.svMod[t.dataset.svm]=t.value;svRender(t.dataset.svm)}});
 document.addEventListener('input',ev=>{if(ev.target.id==='ot-mod'&&!(ui.svMod||{}).new){clearTimeout(svRender.t);svRender.t=setTimeout(()=>svRender('new'),250)}});
-function otCrear(){const g=id=>document.getElementById(id),v=id=>g(id).value.trim(),ch=n=>[...document.querySelectorAll('input[name="'+n+'"]:checked')].map(x=>x.value);
-  const sv=(ui.otServ||[]).slice();if(!v('ot-cli')||!v('ot-mod')||!v('ot-falla')&&!sv.length){toast('Completá cliente, equipo y el motivo o al menos un servicio');return}
-  const o={id:window.NEXT?window.NEXT('servicio'):(S.son=(S.son||862)+1),f:d(0),h:hhmm(),cli:v('ot-cli'),tel:v('ot-tel'),ci:v('ot-ci'),tipo:v('ot-tipo'),mod:v('ot-mod'),col:v('ot-col'),imei:v('ot-imei'),cod:v('ot-cod'),falla:v('ot-falla')||sv.map(x=>x.n).join(' + '),serv:sv,estf:ch('ot-estf'),accs:ch('ot-accs'),pre:num(v('ot-pre')),prom:v('ot-prom'),tec:v('ot-tec'),prio:v('ot-prio'),notas:v('ot-not'),est:'recibido',recibio:quien(),pagos:[],log:[]};
-  otLog(o,'Equipo recibido'+(sv.length?' · '+sv.map(x=>x.n).join(', '):'')+(o.pre?' · presupuesto '+gs(o.pre):''));S.sto.push(o);ui.otNew=false;ui.otServ=[];ui.svMod&&(ui.svMod.new=null);ui.otOpen=null;ui.otF='abiertas';save();renderServicio();detOpen('ot',o.id);toast('Orden '+otNum(o)+' creada · mandale el WhatsApp e imprimí el ticket')}
+function otCrear(){const n=otLeer(),sv=(ui.otServ||[]).slice();if(!n.cli||!n.mod||!n.falla&&!sv.length){toast('Completá cliente, modelo y el motivo o al menos un servicio');return}
+  const o=Object.assign({id:window.NEXT?window.NEXT('servicio'):(S.son=(S.son||862)+1),f:d(0),h:hhmm()},n,{falla:n.falla||sv.map(x=>x.n).join(' + '),serv:sv,pre:num((document.getElementById('ot-pre')||{}).value),est:'recibido',recibio:quien(),pagos:[],log:[]});
+  otLog(o,'Equipo recibido'+(sv.length?' · '+sv.map(x=>x.n).join(', '):'')+(o.pre?' · presupuesto '+gs(o.pre):''));S.sto.push(o);ui.otNew=false;ui.otServ=[];ui.svMod&&(ui.svMod.new=null);ui.otOpen=null;ui.otF='abiertas';save();otMClose();renderServicio();detOpen('ot',o.id);toast('Orden '+otNum(o)+' creada · mandale el WhatsApp e imprimí el ticket')}
 function otCaja(o){location.hash='vender';setTimeout(()=>{if(TK.it.some(i=>i.t==='ost'&&i.ot===o.id))return;TK.it.push({t:'ost',ot:o.id,nom:'Servicio técnico '+otNum(o)+' · '+o.mod+(o.pre?'':' · seña'),pre:otSaldo(o)||0});const c=document.getElementById('tk-cli');if(c&&!c.value)c.value=o.cli;const t=document.getElementById('tk-tel');if(t&&!t.value)t.value=o.tel||'';renderPOS()},60)}
 
+
+
+/* ================= ORDEN A4 PARA FIRMAR ================= */
+const OT_TERMS0=[
+ ['1. Recepción del equipo',['1.1. El equipo se recibe tal como llega. El cliente declara y verifica junto al asesor: estado físico del dispositivo, fallas reportadas, accesorios incluidos (cargador, caja, funda, vidrio, etc.) y funciones probadas en la recepción (encendido, táctil, cámaras, señal, Face ID, batería, etc.).','1.2. Tío Iphonero no se responsabiliza por fallas no declaradas al momento de la recepción que puedan aparecer posteriormente como consecuencia del diagnóstico, manipulación técnica o fallas preexistentes.','1.3. En caso de que el equipo no encienda o presente daños previos (golpes, humedad, manipulación por terceros, batería inflada, pantalla genérica, etc.), no se garantiza la integridad total del dispositivo durante la apertura o reparación, debido al estado de riesgo preexistente.']],
+ ['2. Diagnóstico y autorización',['2.1. El diagnóstico puede tener un costo, el cual será informado previamente.','2.2. Ningún trabajo será realizado sin la aprobación expresa del cliente.','2.3. Una vez aprobado el presupuesto, el cliente autoriza la apertura del equipo y la intervención necesaria para realizar el servicio.','2.4. Equipos abiertos anteriormente por terceros o con repuestos genéricos pueden presentar complicaciones adicionales. El cliente acepta este riesgo al aprobar el servicio.']],
+ ['3. Garantía del servicio efectuado',['3.1. La garantía aplica únicamente sobre la reparación o repuesto instalado, no sobre fallas nuevas o diferentes.','3.2. Plazos de garantía según el tipo de reparación: cambio de pantalla, 30 días (solo defectos de fábrica; no cubre golpes, presión, agua, rajaduras ni líneas nuevas); cambio de batería, 90 días (no cubre desgaste por uso, ciclos o carga indebida); reparaciones en placa, 30 días (no se garantiza durabilidad definitiva debido a la naturaleza del daño); otros servicios, según lo informado en el comprobante.','3.3. La garantía queda anulada si el equipo es abierto por terceros; presenta golpes o caídas posteriores; ingresa líquido; sufre mal uso, sobrecarga, accesorios defectuosos o daños ajenos al servicio realizado; o si el cliente manipula software, piezas o firmware sin autorización.']],
+ ['4. Uso de repuestos',['4.1. Tío Iphonero utiliza repuestos compatibles de alta calidad o, cuando corresponda, originales disponibles en el mercado.','4.2. El cliente será informado del tipo de repuesto utilizado.','4.3. Los repuestos retirados NO se devuelven salvo solicitud expresa antes del inicio del servicio.']],
+ ['5. Respaldo de datos',['5.1. El cliente es único responsable del respaldo de sus datos (fotos, archivos, contactos, aplicaciones).','5.2. Tío Iphonero no garantiza la preservación de la información del dispositivo durante el proceso técnico.','5.3. El cliente acepta que pueden perderse datos durante diagnósticos, restauraciones, actualizaciones o reparaciones en placa.']],
+ ['6. Límites de responsabilidad',['6.1. Según la Ley 1.334/98 de Defensa del Consumidor, la empresa garantiza el servicio prestado, pero no es responsable por fallas preexistentes o derivadas del deterioro natural del equipo.','6.2. Tío Iphonero no asume responsabilidad por daños internos ocultos que se manifiesten durante la reparación y que no fueran verificables en el diagnóstico inicial.','6.3. Equipos mojados o con humedad quedan bajo riesgo total del cliente, ya que pueden dejar de funcionar de manera repentina incluso sin manipulación.']],
+ ['7. Plazos y retiro del equipo',['7.1. El tiempo estimado de reparación es orientativo y puede variar.','7.2. El cliente será notificado cuando el equipo esté listo.','7.3. El equipo debe ser retirado dentro de los 30 días posteriores a la notificación.','7.4. Pasado este plazo, Tío Iphonero no se responsabiliza por extravíos, deterioros o daños y podrá disponer del dispositivo para cubrir costos de almacenamiento.']],
+ ['8. Modificaciones de presupuesto',['Si durante la reparación se detectan fallas adicionales o daños no visibles, se informará al cliente. El trabajo solo continúa con nueva aprobación.']],
+ ['9. Equipos con iCloud / Google / contraseñas',['9.1. Es obligación del cliente entregar el equipo desbloqueado o facilitar claves temporales para realizar pruebas.','9.2. Si el cliente no provee los accesos necesarios, se podrá limitar la verificación completa del servicio.','9.3. Equipos con cuentas bloqueadas o reportados quedan bajo exclusiva responsabilidad del cliente.']],
+ ['10. Aceptación',['Al firmar o recibir el ticket digital, el cliente declara que leyó y acepta estos términos y condiciones, comprende los alcances de la garantía y entrega el equipo bajo su propia responsabilidad por el estado en que se encuentra.']]];
+function otA4Html(o,color){const T=tkt(),ac=color?'#0f766e':'#111',soft=color?'#e6f4f2':'#efefef',L=(T.head||'').split('\n'),pag=otPag(o),sv=o.serv&&o.serv.length?o.serv:(o.pre?[{n:o.falla||'Servicio técnico',m:o.pre}]:[]);
+  const kv=(k,v)=>`<tr><th>${k}</th><td>${v?esc(v):'<span class="blank"></span>'}</td></tr>`;
+  const box=v=>v==='ok'?'✓':v==='falla'?'✗':v==='np'?'—':'';
+  const fn=FUNCS.map(([k,l])=>{const v=(o.func||{})[k]||'';return `<div class="fn"><span class="bx">${box(v)}</span>${esc(l)}${v?`<em>${FNE[v][0].toLowerCase()}</em>`:''}</div>`}).join('');
+  const chips=(Lb,sel)=>Lb.map(x=>`<span class="ck"><span class="bx">${(sel||[]).includes(x)?'✓':''}</span>${esc(x)}</span>`).join('');
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${otNum(o)} · ${esc(o.cli)}</title><style>
+@page{size:A4;margin:10mm 12mm 11mm}
+*{box-sizing:border-box}html,body{margin:0}body{font:8.6pt/1.38 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.top{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:start;padding-bottom:8px;border-bottom:2px solid ${ac}}
+.brand{display:flex;gap:12px;align-items:center}.brand img{height:44px;filter:invert(1)}.brand .bi{font-size:7.8pt;color:#444;line-height:1.35}.brand .bi b{display:block;font-size:10.5pt;color:#111;letter-spacing:.02em}
+.ord{text-align:right}.ord small{display:block;font-size:7pt;letter-spacing:.14em;text-transform:uppercase;color:#555}.ord .n{font-size:17pt;font-weight:700;letter-spacing:-.01em;color:${ac};line-height:1.1}.ord .d{font-size:8pt;color:#333}.bc{height:26px;width:170px;margin:4px 0 0 auto}
+h1{font-size:8pt;letter-spacing:.18em;text-transform:uppercase;margin:9px 0 6px;color:#111;font-weight:700}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{border:1px solid #bbb;border-radius:6px;padding:6px 9px}.card h2{margin:0 0 3px;font-size:7pt;letter-spacing:.14em;text-transform:uppercase;color:${color?ac:'#555'}}
+table.kv{width:100%;border-collapse:collapse}table.kv th{text-align:left;font-weight:400;color:#555;width:30%;padding:1.6px 0;vertical-align:top}table.kv td{padding:1.6px 0;font-weight:600}
+.blank{display:inline-block;width:70%;border-bottom:1px solid #999;height:9px}
+.mot{border:1px solid #bbb;border-radius:6px;padding:6px 9px;margin-top:8px}.mot h2{margin:0 0 2px;font-size:7pt;letter-spacing:.14em;text-transform:uppercase;color:${color?ac:'#555'}}.mot p{margin:0;font-size:9pt}
+.row3{display:grid;grid-template-columns:1.2fr 1fr .8fr;gap:10px;margin-top:8px}
+.bx{display:inline-flex;align-items:center;justify-content:center;width:10px;height:10px;border:1px solid #333;border-radius:2px;font-size:8px;line-height:1;margin-right:4px;font-weight:700}
+.fns{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}.fn{white-space:nowrap}.fn em{font-style:normal;color:#555;font-size:7.4pt;margin-left:3px}
+.cks{display:flex;flex-wrap:wrap;gap:3px 10px}.ck{white-space:nowrap}
+table.sv{width:100%;border-collapse:collapse;margin-top:8px}table.sv th{background:${soft};text-align:left;font-size:7pt;letter-spacing:.12em;text-transform:uppercase;padding:5px 8px;color:#333}table.sv td{padding:5px 8px;border-bottom:1px solid #ddd}table.sv .r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tot{display:flex;justify-content:space-between;gap:16px;margin-top:6px;align-items:flex-start}.tot .meta{font-size:8pt;color:#333}.tot table{border-collapse:collapse;min-width:220px}.tot td{padding:2.5px 8px}.tot td.r{text-align:right;font-variant-numeric:tabular-nums}.tot tr.big td{border-top:1.5px solid #111;font-weight:700;font-size:10pt;padding-top:4px}
+.terms{break-before:page}.th{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid ${ac};padding-bottom:6px;margin-bottom:10px}.th h1{margin:0}.th span{font-size:8pt;color:#555}.cols{columns:2;column-gap:20px;font-size:8.2pt;line-height:1.42;color:#1a1a1a;text-align:justify;hyphens:auto}.cols h3{font-size:8.4pt;margin:8px 0 2px;break-after:avoid;color:#111}.cols h3:first-of-type{margin-top:4px}.cols p{margin:0 0 2.5px}.f2s{grid-template-columns:1.4fr 1fr;margin-top:34px}
+.firma{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:16px;margin-top:40px;break-inside:avoid}.firma div{border-top:1px solid #111;padding-top:3px;font-size:7.6pt;color:#333}
+.conf{margin-top:10px;padding:6px 9px;border:1px solid #111;border-radius:6px;font-size:7.8pt;break-inside:avoid}
+.ret{margin-top:22px;border:1px dashed #777;border-radius:6px;padding:8px 10px 10px}.ret h2{margin:0 0 2px;font-size:7pt;letter-spacing:.14em;text-transform:uppercase;color:${color?ac:"#555"}}.ret p{margin:0;font-size:7.8pt;color:#333}.f3{margin-top:30px}
+.foot{margin-top:10px;font-size:7pt;color:#555;text-align:center}
+<\/style><\/head><body>
+<div class="top"><div class="brand">${T.logo&&LOGO_TK()?`<img src="${LOGO_TK()}" alt="">`:''}<div class="bi"><b>${esc(L[0]||'TÍO IPHONERO')}</b>${L.slice(1).map(esc).join(' · ')}${T.razon?'<br>'+esc(T.razon):''}</div></div>
+<div class="ord"><small>Orden de servicio técnico</small><div class="n">${otNum(o)}</div><div class="d">${fmt(o.f)}/${String(o.f).slice(0,4)} · ${esc(o.h||'')} · recibió ${esc(o.recibio||'—')}</div><div class="bc">${code128(otNum(o))}</div></div></div>
+<div class="g2" style="margin-top:9px"><div class="card"><h2>Cliente</h2><table class="kv">${kv('Nombre',o.cli)}${kv('WhatsApp',o.tel)}${kv('CI / RUC',o.ci)}${kv('Correo',o.mail)}</table></div>
+<div class="card"><h2>Equipo</h2><table class="kv">${kv('Modelo',(o.mod||'')+(o.col?' · '+o.col:''))}${kv('IMEI / serie',o.imei)}${kv('Tipo',o.tipo)}${kv('Código',o.cod?'Registrado (no se imprime)':'')}</table></div></div>
+<div class="mot"><h2>Motivo de ingreso / lo que reporta el cliente</h2><p>${esc(o.falla||'—')}</p></div>
+<div class="row3"><div class="card"><h2>Funciones probadas en la recepción</h2><div class="fns">${fn}</div><div style="font-size:6.8pt;color:#555;margin-top:2px">✓ funciona · ✗ falla · — no se pudo probar · vacío: sin probar</div></div>
+<div class="card"><h2>Estado físico al recibir</h2><div class="cks">${chips(ESTF,o.estf)}</div></div>
+<div class="card"><h2>Deja también</h2><div class="cks">${chips(ACCS,o.accs)}</div></div></div>
+<table class="sv"><thead><tr><th>Servicio a realizar</th><th class="r">Precio</th></tr></thead><tbody>${sv.length?sv.map(x=>`<tr><td>${esc(x.n)}</td><td class="r">${gs(x.m)}</td></tr>`).join(''):'<tr><td>A definir tras el diagnóstico</td><td class="r">—</td></tr>'}</tbody></table>
+<div class="tot"><div class="meta">Técnico: <b>${esc(o.tec||'—')}</b> · Entrega estimada: <b>${o.prom?fmt(o.prom):'a confirmar'}</b>${o.prio==='Urgente'?' · <b>URGENTE</b>':''}<br>Precios para cliente final, con cualquier medio de pago. El presupuesto puede cambiar tras el diagnóstico; ningún trabajo se realiza sin su aprobación.</div>
+<table><tr><td>Total servicios</td><td class="r">${o.pre?gs(o.pre):'A definir'}</td></tr><tr><td>Anticipo</td><td class="r">${gs(pag)}</td></tr><tr class="big"><td>Saldo</td><td class="r">${o.pre?gs(Math.max(0,o.pre-pag)):'—'}</td></tr></table></div>
+<div class="conf">Declaro que los datos de esta orden son correctos, que el estado del equipo y sus funciones fueron verificados conmigo en la recepción, y que leí y acepto los términos y condiciones del servicio técnico (página 2).</div>
+<div class="firma"><div>Firma del cliente</div><div>Aclaración</div><div>CI N.º</div></div>
+<div class="ret"><h2>Retiro del equipo</h2><p>Recibo mi equipo reparado, probado en mi presencia y conforme. La garantía corre desde esta fecha según el punto 3 de los términos.</p><div class="firma f3"><div>Firma del cliente</div><div>Fecha de retiro</div><div>Entregó (Tío Iphonero)</div></div></div>
+<div class="foot">${otNum(o)} · Conservá este comprobante: es necesario para retirar tu equipo.</div>
+<div class="terms"><div class="th"><h1>Términos y condiciones · Servicio técnico</h1><span>${otNum(o)} · ${esc(o.cli)}</span></div><div class="cols"><p>Al entregar su equipo para diagnóstico, reparación o revisión, el cliente declara haber leído y aceptado íntegramente las siguientes condiciones.</p>${OT_TERMS0.map(([h,P])=>`<h3>${esc(h)}</h3>${P.map(p=>`<p>${esc(p)}</p>`).join('')}`).join('')}</div></div>
+<div class="firma f2s"><div>Firma del cliente</div><div>Fecha</div></div>
+<\/body><\/html>`}
+function a4Print(html){let f=document.getElementById('a4Frame');if(!f){f=document.createElement('iframe');f.id='a4Frame';f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f)}
+  f.srcdoc=html;f.onload=()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){toast('No se pudo abrir la impresión')}}}
 
 /* ================= ETIQUETAS CON CÓDIGO DE BARRAS ================= */
 const C128='212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232'.split(' ');
@@ -2278,8 +2390,13 @@ document.addEventListener('click',ev=>{if(!ev.target.closest('.pick'))document.q
   if(D.seg){ui[D.seg]=D.val;if(D.seg==='cliF'){renderClientes();return}if(D.seg==='otF'){renderServicio();return}if(D.seg==='tema'){temaAplicar(D.val);if(window.CUENTA)window.CUENTA.meta({tema:D.val}).catch(()=>{});renderCuenta();return}if(D.seg==='txT'){ui.tx.t=D.val;renderTx();return}if(D.seg==='tkPrev'){renderAjustes();return}D.seg==='eqF'?renderStock():D.seg==='per'?renderPanel():D.seg==='rTipo'?renderRep():D.seg==='cat'?renderPOS():D.seg==='rep2'?(ui.falla=null,renderRuta()):renderOrd();return}
   if(D.eq){ui.ficha=D.eq;detOpen('eq',D.eq);return}
   if(D.rcaja){location.hash='vender';setTimeout(()=>tkAdd('rsal:'+D.rcaja),50);return}
-  if(D.otnew){ui.otNew=!ui.otNew;renderServicio();setTimeout(()=>{const i=document.getElementById('ot-cli');if(i)i.focus()},30);return}
-  if(D.otno){ui.otNew=false;ui.otServ=[];renderServicio();return}
+  if(D.otnew){otMOpen(null);return}
+  if(D.otmx){otMClose();return}
+  if(D.oted){const o=S.sto.find(x=>x.id===+D.oted);if(o)otMOpen(o);return}
+  if(D.otedok){otEditar(D.otedok);return}
+  if(D.otfn){const k=D.otfn,c=['','ok','falla','np'],v=OTF.func[k]||'';OTF.func[k]=c[(c.indexOf(v)+1)%4];t.outerHTML=otFnHtml(k,(FUNCS.find(f=>f[0]===k)||[k,k])[1]);return}
+  if(D.ota4){const o=S.sto.find(x=>x.id===+D.ota4);if(o){a4Print(otA4Html(o,D.color==='1'));otLog(o,'Orden A4 '+(D.color==='1'?'en color (para enviar)':'impresa'));save()}return}
+  if(D.otno){ui.otServ=[];otMClose();return}
   if(D.svadd){const k=D.svadd,P=servCat(),sv=document.getElementById('sv-t-'+k).value,m=document.getElementById('sv-m-'+k).value,pr=(P[sv]||{})[m];if(pr==null)return;const n=sv+' · '+m;svList(k).push({n,m:pr});ui.svMod[k]=m;svCambio(k,'Servicio agregado: '+n+' '+gs(pr));toast('Agregado: '+n);return}
   if(D.svotro){const k=D.svotro,n=document.getElementById('sv-on-'+k).value.trim(),pr=num(document.getElementById('sv-op-'+k).value);if(!n){toast('Escribí qué servicio es');document.getElementById('sv-on-'+k).focus();return}if(!pr){toast('Poné el precio');document.getElementById('sv-op-'+k).focus();return}svList(k).push({n,m:pr,man:1});svCambio(k,'Servicio agregado: '+n+' '+gs(pr));toast('Agregado: '+n);return}
   if(D.svdel){const [k,i]=D.svdel.split(':'),L=svList(k),x=L[+i];if(!x)return;L.splice(+i,1);svCambio(k,'Servicio quitado: '+x.n);return}
@@ -2513,6 +2630,6 @@ all();show();
 window.APP={get S(){return S},all,show,toast,save};
 };
 </script>
-<script src="sync.js?v=1796829219"></script>
+<script src="sync.js?v=1796830147"></script>
 </body>
 </html>

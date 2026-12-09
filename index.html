@@ -279,6 +279,7 @@ body.ini #kpis,body.ini .main>.bar{display:none}
 .ck b small{font-size:.68em;font-weight:600;color:var(--mut);margin-right:3px}
 .ck.main{background:var(--teal,#0f766e)}.ck.main span,.ck.main b,.ck.main b small{color:#fff}
 .ck.in b{color:#047857}.ck.bad b{color:#b91c1c}
+.retbox{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--soft,#f8fafc)}.retbox h4{margin:0 0 6px;font-size:14px}
 </style>
 <style id="moderno">
 :root{--bg:light-dark(#f6f7f9,#09090b);--surf:light-dark(#ffffff,#131316);--ink:light-dark(#0f1115,#ededf0);--mut:light-dark(#6b7280,#8c909a);--line:light-dark(#eceef1,#24252b);--soft:light-dark(#f3f4f6,#1b1c21);--side:#09090b;--acc:#2f5bff;--acc2:light-dark(#eef2ff,#171e38);--r:14px;--sh:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.03)}
@@ -1448,10 +1449,19 @@ function renderRep(){
   const sel=document.getElementById('r-sel');if(!sel.dataset.ready||sel.options.length-1!==S.rs.length){const v=sel.value;sel.innerHTML='<option value="new">+ Repuesto nuevo</option>'+S.rs.map(r=>`<option value="${r.id}">${esc(r.nom)} (${esc(r.cal)}) · hay ${r.st}</option>`).join('');sel.value=v||'new';sel.dataset.ready=1}
   document.querySelectorAll('#frep .rnew').forEach(x=>x.style.display=sel.value==='new'?'':'none');
 }
+const FONDO=()=>(S.tkt&&S.tkt.fondo)||600000;
+const RET_MOT=['Depósito en el banco','Lo retira el dueño','Pago a proveedor','Guardar en caja fuerte'];
+function cajaRetHtml(C){if(!['admin','encargada'].includes(ROL())||C.ini==null||C.cerr)return '';const M=C.movs||[],sum=(t)=>M.filter(m=>m.t===t&&m.fo==='Efectivo').reduce((a,m)=>a+m.m,0),ef=C.ini+sum('in')-sum('out'),sug=Math.max(0,ef-FONDO()),R=M.filter(m=>m.ret);
+  const lst=R.length?`<div class="note" style="margin-top:10px">${R.map(m=>`💵 ${esc(m.h)} · ${esc((m.por||m.u||'').split(' ')[0])} retiró <b>${gs(m.m)}</b> — ${esc(m.mot||'')}`).join('<br>')}</div>`:'';
+  if(!ui.cajaRet)return lst+`<button class="sm" data-cajaret="1" style="margin:10px 8px 0 0">💵 Retirar efectivo</button>`;
+  return lst+`<div class="retbox"><h4>Retirar efectivo de la caja</h4><p class="meta" style="margin:0 0 8px">Hay <b>${gs(ef)}</b> en efectivo. ${sug?`Para dejar el fondo de <b>${gs(FONDO())}</b>, se retiran <b>${gs(sug)}</b>. <button type="button" class="lnk" data-retsug="${sug}">Usar ese monto</button>`:`Ya está en el fondo de ${gs(FONDO())} o menos.`}</p>
+   <div class="f2"><div><label for="ret-m" style="margin-top:0">Monto a retirar (Gs.)</label><input id="ret-m" inputmode="numeric" placeholder="0"></div><div><label for="ret-q" style="margin-top:0">Quién lo retira</label><input id="ret-q" value="${esc(quien())}"></div>
+   <div class="full"><label for="ret-mot">Para qué</label><div class="obsch">${RET_MOT.map(x=>`<button type="button" class="sm" data-retmot="${esc(x)}">${esc(x)}</button>`).join('')}</div><input id="ret-mot" placeholder="Ej.: depósito en Continental"></div></div>
+   <div class="acts"><button class="pri" data-retok="1">Confirmar retiro</button><button data-retx="1">Cancelar</button></div></div>`}
 function cajaAjHtml(C){const aj=C.aj||[],adm=['admin','encargada'].includes(ROL());
   let h=aj.length?`<div class="note" style="margin-top:10px">${aj.map(a=>`✏️ ${esc(a.h)} · ${esc(a.por||'')} corrigió el fondo inicial de ${gs(a.de)} a <b>${gs(a.a)}</b> — motivo: ${esc(a.mot)}`).join('<br>')}</div>`:'';
   if(adm&&!C.cerr){h+=ui.cajaAj?`<div class="f2" style="max-width:720px;margin-top:10px"><div><label for="aj-m" style="margin-top:0">Fondo inicial correcto (Gs.)</label><input id="aj-m" inputmode="numeric" value="${C.ini}"></div><div><label for="aj-mot" style="margin-top:0">Motivo (obligatorio)</label><input id="aj-mot" placeholder="Ej: se contó mal el cambio"></div></div><div style="margin-top:8px;display:flex;gap:8px"><button class="pri sm" data-cajaajok="1">Guardar corrección</button><button class="sm" data-cajaajx="1">Cancelar</button></div>`:`<div style="margin-top:10px"><button class="sm" data-cajaaj="1">✏️ Corregir fondo inicial</button></div>`}
-  return h}
+  return h+cajaRetHtml(C)}
 function renderCaja(){
   const C=S.caja,M=C.movs,sum=(t,fo)=>M.filter(m=>m.t===t&&(!fo||m.fo===fo)).reduce((s,m)=>s+m.m,0);
   const esp=(C.ini||0)+sum('in','Efectivo')-sum('out','Efectivo');
@@ -1575,7 +1585,7 @@ function renderTx(){const el=document.getElementById('cmov');if(!el)return;ui.tx
   document.getElementById('txTot').innerHTML=`<span>Ingresos <b style="color:var(--ok)">${gs(ing)}</b></span><span>Egresos <b style="color:var(--coral)">${gs(egr)}</b></span><span>Neto <b>${gs(ing-egr)}</b></span>`+Object.entries(porF).map(([f,v])=>`<span>${esc(f)}: <b>${gs(v)}</b></span>`).join('');
   const C=S.caja;
   el.innerHTML=F.length?F.slice().reverse().map(({m,k})=>{if(esHoy&&ui.mEd===k)return `<tr><td colspan="6"><div class="falla" style="margin:0"><div class="f2"><div class="full"><label for="me-c" style="margin-top:0">Concepto</label><input id="me-c" value="${esc(m.c)}"></div><div><label for="me-m">Monto (Gs.)</label><input id="me-m" inputmode="numeric" value="${fmtN(m.m)}"></div><div><label for="me-f">Forma</label><select id="me-f">${[...new Set(['Efectivo','Transferencia','T. Débito','T. Crédito',m.fo])].map(f=>`<option ${f===m.fo?'selected':''}>${esc(f)}</option>`).join('')}</select></div><div><label for="me-comp">N.º de comprobante</label><input id="me-comp" value="${esc(m.comp||'')}"></div><div><label for="me-mot">Motivo de la corrección</label><input id="me-mot" placeholder="Ej.: era transferencia"></div></div><div class="acts"><button class="pri" data-medok="${k}">Guardar corrección</button><button data-medno="1">Volver</button></div>${(m.log||[]).length?`<ul class="hist">${m.log.map(h=>`<li>${esc(h.t)}<small>${esc(h.f)}</small></li>`).join('')}</ul>`:''}</div></td></tr>`;
-   return `<tr><td>${esc(m.h||'')}</td><td><span class="ctag" style="background:${m.t==='in'?'var(--ok)':'var(--coral)'}"></span>${esc(m.c)}${m.gasto?' <span class="pill">gasto</span>':''}${m.comp?`<div class="meta">Comprobante ${esc(m.comp)}</div>`:''}${(m.log||[]).length?`<div class="meta">Corregido: ${esc(m.log[m.log.length-1].t)}</div>`:''}</td><td>${esc(m.fo)}</td><td class="meta">${esc(m.u||m.por||'—')}</td><td class="r money" style="color:${m.t==='in'?'var(--ok)':'var(--coral)'}">${m.t==='in'?'+ ':'− '}${gs(m.m)}</td><td class="adm r">${esHoy&&m.t==='out'?`<button class="lnk" data-med="${k}">Editar</button>`:''}</td></tr>`}).join(''):`<tr><td colspan="6">${all0.length?'Ninguna transacción con ese filtro.':X.f===d(0)?'Todavía no hay movimientos hoy.':'No hubo movimientos ese día.'}</td></tr>`;
+   return `<tr><td>${esc(m.h||'')}</td><td><span class="ctag" style="background:${m.t==='in'?'var(--ok)':'var(--coral)'}"></span>${esc(m.c)}${m.gasto?' <span class="pill">gasto</span>':''}${m.ret?' <span class="pill amb">retiro</span>':''}${m.comp?`<div class="meta">Comprobante ${esc(m.comp)}</div>`:''}${(m.log||[]).length?`<div class="meta">Corregido: ${esc(m.log[m.log.length-1].t)}</div>`:''}</td><td>${esc(m.fo)}</td><td class="meta">${esc(m.u||m.por||'—')}</td><td class="r money" style="color:${m.t==='in'?'var(--ok)':'var(--coral)'}">${m.t==='in'?'+ ':'− '}${gs(m.m)}</td><td class="adm r">${esHoy&&m.t==='out'?`<button class="lnk" data-med="${k}">Editar</button>`:''}</td></tr>`}).join(''):`<tr><td colspan="6">${all0.length?'Ninguna transacción con ese filtro.':X.f===d(0)?'Todavía no hay movimientos hoy.':'No hubo movimientos ese día.'}</td></tr>`;
 }
 
 /* ================= PIN DE CAJA ================= */
@@ -2166,7 +2176,7 @@ function repTexto(tipo){const C=S.caja,f=C.f||d(0),V=S.ven.filter(v=>!v.anul&&v.
   if(Object.keys(fo).length){L.push('','*Por forma de pago*');Object.entries(fo).sort((a,b)=>b[1]-a[1]).forEach(([k,m])=>L.push('• '+fl(k)+': '+gs(m)))}
   if(eqs.length){L.push('','*Equipos vendidos ('+eqs.length+')*',...eqs.slice(0,15))}
   if(top.length){L.push('','*Por vendedora*');top.forEach(([k,m])=>L.push('• '+k+': '+gs(m)))}
-  L.push('','*Caja*','Fondo inicial: '+gs(C.ini||0),'Gastos: '+gs(gas)+(G.length?' ('+G.length+')':''),'Efectivo esperado: '+gs(C.cerr?C.cerr.esp:esp));
+  const RT=M.filter(x=>x.ret),ret=RT.reduce((s,x)=>s+x.m,0);L.push('','*Caja*','Fondo inicial: '+gs(C.ini||0),'Gastos: '+gs(gas)+(G.length?' ('+G.length+')':''),...(ret?['Retiros de efectivo: '+gs(ret)+' ('+RT.map(x=>(x.por||x.u||'').split(' ')[0]+': '+(x.mot||'')).join('; ')+')']:[]),'Efectivo esperado: '+gs(C.cerr?C.cerr.esp:esp));
   if(C.cerr)L.push('Efectivo contado: '+gs(C.cerr.cont),C.cerr.dif?'⚠️ Diferencia: '+gs(C.cerr.dif):'✅ Cuadró exacto');
   const fc=S.ven.filter(finPend).reduce((s,v)=>s+finNeto(v),0)+S.ven.filter(tarPend).reduce((s,v)=>s+tarLines(v).reduce((a,p)=>a+p.m,0),0);if(fc)L.push('','Falta cobrar (financieras y tarjetas): '+gs(fc));
   return L.join('\n')}
@@ -2750,6 +2760,15 @@ document.addEventListener('click',ev=>{if(!ev.target.closest('.pick'))document.q
       if(db&&db.ini!=null){Object.assign(S.caja,{ini:db.ini,h:db.h,por:db.por,cerr:db.cerr,aj:db.aj||[]});all();toast('La caja ya estaba abierta'+(db.por?' por '+db.por:'')+' desde las '+db.h+'. No se volvió a abrir.');return}
       if(S.caja.ini!=null){all();return}
       S.caja.ini=v;S.caja.h=hhmm();S.caja.por=quien();save();all();toast('Caja abierta');setTimeout(()=>repAbrir('apertura'),300)})();return}
+  else if(D.cajaret){ui.cajaRet=true;renderCaja();setTimeout(()=>{const x=document.getElementById('ret-m');if(x)x.focus()},50);return}
+  else if(D.retx){ui.cajaRet=false;renderCaja();return}
+  else if(D.retsug){const x=document.getElementById('ret-m');x.value=(+D.retsug).toLocaleString('es-PY');x.focus();return}
+  else if(D.retmot){document.getElementById('ret-mot').value=D.retmot;return}
+  else if(D.retok){const C=S.caja,g=id=>document.getElementById(id),m=num(g('ret-m').value),mot=g('ret-mot').value.trim(),q=g('ret-q').value.trim()||quien();
+    if(!m){toast('Poné el monto a retirar');g('ret-m').focus();return}if(!mot){toast('Elegí o escribí para qué se retira');g('ret-mot').focus();return}
+    const M=C.movs||[],ef=C.ini+M.filter(x=>x.t==='in'&&x.fo==='Efectivo').reduce((a,x)=>a+x.m,0)-M.filter(x=>x.t==='out'&&x.fo==='Efectivo').reduce((a,x)=>a+x.m,0);
+    if(m>ef){toast('No hay tanto efectivo: hay '+gs(ef));return}
+    addMov('out','Retiro de efectivo · '+mot+' · '+q,'Efectivo',m);const mv=C.movs[C.movs.length-1];mv.ret=true;mv.mot=mot;mv.por=q;mv.reg=quien();ui.cajaRet=false;toast('Retiro de '+gs(m)+' registrado. Quedan '+gs(ef-m)+' en efectivo')}
   else if(D.cajaaj){ui.cajaAj=true;renderCaja();setTimeout(()=>{const x=document.getElementById('aj-m');if(x)x.focus()},50);return}
   else if(D.cajaajx){ui.cajaAj=false;renderCaja();return}
   else if(D.cajaajok){const m=num(document.getElementById('aj-m').value),mot=document.getElementById('aj-mot').value.trim();if(!mot){toast('Escribí el motivo de la corrección');document.getElementById('aj-mot').focus();return}if(m===S.caja.ini){toast('Es el mismo monto que ya tiene');return}
@@ -2842,6 +2861,6 @@ all();show();
 window.APP={get S(){return S},all,show,toast,save};
 };
 </script>
-<script src="sync.js?v=1796849509"></script>
+<script src="sync.js?v=1796851887"></script>
 </body>
 </html>

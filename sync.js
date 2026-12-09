@@ -128,7 +128,7 @@
       put(col, id, sinPriv(col, o));
       if (puedePriv && PRIVF[col]) { const p = soloPriv(col, o); if (Object.keys(p).length) put('priv', col + ':' + id, p); }
     }
-    if (S.caja && (S.caja.ini != null || S.caja.cerr)) put('caja', S.caja.f, { f: S.caja.f, ini: S.caja.ini, h: S.caja.h, cerr: S.caja.cerr });
+    if (S.caja && (S.caja.ini != null || S.caja.cerr)) put('caja', S.caja.f, { f: S.caja.f, ini: S.caja.ini, h: S.caja.h, por: S.caja.por || null, cerr: S.caja.cerr, aj: S.caja.aj || [] });
     for (const m of (S.caja && S.caja.movs) || []) { if (!m.id) m.id = uid(); put('cmov', m.id, Object.assign({}, m, { f: S.caja.f })); }
     for (const c of S.cierres || []) put('cierres', c.f, c);
     if (puedePriv) put('cfg', 'main', { tc: S.tc });
@@ -152,12 +152,30 @@
     try {
       const docs = aDocs(window.APP.S), cambios = [];
       for (const k in docs) { const js = JSON.stringify(docs[k].data); if (LAST[k] !== js && puede(docs[k].col, docs[k].data)) cambios.push([k, js, docs[k]]); }
+      // La caja del día es un solo registro compartido: antes de guardarlo se mezcla con lo que hay en la base,
+      // así un equipo con datos viejos no pisa la apertura, el cierre ni las correcciones de otro.
+      for (const c of cambios) if (c[2].col === 'caja') {
+        const { data: row, error: er } = await SB.from('docs').select('data').eq('col', 'caja').eq('id', c[2].id).maybeSingle();
+        if (er) throw er;
+        const db = row && row.data, loc = c[2].data, Sc = window.APP.S.caja;
+        if (db && db.ini != null) {
+          if (!Sc._ed) loc.ini = db.ini;
+          loc.h = db.h || loc.h; loc.por = db.por || loc.por || null;
+          if (db.cerr && !loc.cerr) loc.cerr = db.cerr;
+          const aj = (db.aj || []).slice();
+          (loc.aj || []).forEach(a => { if (!aj.some(b => b.h === a.h && b.a === a.a && b.por === a.por)) aj.push(a); });
+          loc.aj = aj;
+          if (Sc.f === c[2].id) Object.assign(Sc, { ini: loc.ini, h: loc.h, por: loc.por, cerr: loc.cerr, aj: loc.aj });
+          c[1] = JSON.stringify(loc);
+        }
+      }
       for (let i = 0; i < cambios.length; i += 200) {
         const lote = cambios.slice(i, i + 200);
         const { error } = await SB.from('docs').upsert(lote.map(x => x[2]), { onConflict: 'col,id' });
         if (error) throw error;
         lote.forEach(([k, js]) => { LAST[k] = js; });
       }
+      if (window.APP.S.caja) delete window.APP.S.caja._ed;
       estado('Guardado ' + new Date().toTimeString().slice(0, 5));
     } catch (e) {
       estado('Sin guardar: revisá la conexión', true);
@@ -194,7 +212,7 @@
     } else if (r.col === 'priv') {
       const [col, id] = r.id.split(/:(.*)/s);
       const o = (S[col] || []).find(x => keyOf[col] && keyOf[col](x) === id); if (o) Object.assign(o, d);
-    } else if (r.col === 'caja' && r.id === S.caja.f) Object.assign(S.caja, { ini: d.ini, h: d.h, cerr: d.cerr });
+    } else if (r.col === 'caja' && r.id === S.caja.f) Object.assign(S.caja, { ini: d.ini, h: d.h, por: d.por, cerr: d.cerr, aj: d.aj || [] });
     else if (r.col === 'cmov' && d.f === S.caja.f && !S.caja.movs.some(m => m.id === d.id)) S.caja.movs.push(d);
     else if (r.col === 'cierres') { const i = S.cierres.findIndex(c => c.f === d.f); if (i >= 0) S.cierres[i] = d; else S.cierres.unshift(d); }
     else if (r.col === 'cfg' && r.id === 'main' && d.tc) S.tc = d.tc;

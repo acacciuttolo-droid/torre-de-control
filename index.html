@@ -1223,7 +1223,7 @@ function alarmas(){
 }
 function kpis(){
   const al=alarmas().filter(x=>x.lvl==='red').length+deudasAlerta().filter(c=>diasA(c.vence)<0).length+repFuera().filter(x=>diasD(x.f)>=3).length,ab=S.ord.filter(abierta).length;
-  const calle=S.ord.filter(o=>o.cob&&!o.rend).reduce((s,o)=>s+efectivo(o),0);
+  const calle=S.ord.filter(o=>o.cob&&!o.rend&&!o.anul).reduce((s,o)=>s+efectivo(o),0);
   const fuera=S.eq.filter(e=>FUERA.includes(e.est)).length;
   const vh=S.ven.filter(v=>!v.anul&&v.f===d(0)).reduce((s,v)=>s+v.precio,0);
   document.getElementById('cntAl').textContent=al||'';
@@ -1245,7 +1245,7 @@ function renderPend(){
   const v=S.ord.filter(o=>o.vuelta);
   document.getElementById('volver').innerHTML=v.length?v.map(o=>`<div class="item wait"><div class="row"><strong>${esc(oName(o))}</strong><span class="pill amb">Lo tiene ${esc(o.resp)}</span></div>
    <div class="meta">Movimiento #${o.id} · ${esc(o.cli)} · ${esc(o.motivo||'')}</div><div class="acts"><button class="pri" data-recibido="${o.id}">Recibido en tienda</button></div></div>`).join(''):'<p class="empty">Ningún equipo en camino de vuelta.</p>';
-  const r=S.ord.filter(o=>o.cob&&!o.rend&&efectivo(o)>0);
+  const r=S.ord.filter(o=>o.cob&&!o.rend&&!o.anul&&efectivo(o)>0);
   document.getElementById('rendir').innerHTML=r.length?r.map(o=>{const v=o.venta&&S.ven.find(x=>x.id===o.venta),cl=o.log.slice().reverse().find(l=>/^Cobrado/.test(l.t)),op=ui.rdOpen===o.id;return `<div class="item" data-rendo="${o.id}" style="cursor:pointer"><div class="row"><strong>${esc(o.resp)} · ${esc(o.cli)}</strong><span class="money">${gs(efectivo(o))}</span></div>
   <div class="meta">#${o.id}${v?' · Venta V-'+v.id:''}${cl?' · cobrado '+esc(cl.f):''} · ${creTxt(o)} · <u>${op?'ocultar detalle':'ver detalle'}</u></div>
   ${op?`<div class="specs" style="margin-top:8px"><div><span>Cliente</span><b>${esc(o.cli)}</b></div><div><span>Teléfono</span><b>${esc(o.tel||'—')}</b></div><div><span>Repartidor</span><b>${esc(o.resp)}</b></div><div><span>Tipo</span><b>${esc(TIPOS[o.tipo])}</b></div>
@@ -1771,11 +1771,11 @@ function otCaja(o){location.hash='vender';setTimeout(()=>{if(TK.it.some(i=>i.t==
 const puedeAnOrd=o=>puedeMod()||(esVend()&&esMia(o));
 const OAN_MOT=['No se pudo entregar','El cliente canceló','Cargado por error','Se rehace con otro movimiento'];
 function ordAnHtml(o){if(o.anul)return `<div class="oanok"><b>Movimiento anulado</b> · ${esc(o.anul.f)} · por ${esc(o.anul.por)}<br>Motivo: ${esc(o.anul.mot)}</div>`;
-  if(!abierta(o)||!puedeAnOrd(o))return '';
+  const adm=['admin','encargada'].includes(ROL());if(!(abierta(o)&&puedeAnOrd(o))&&!(adm&&o.est!=='cancelada'))return '';
   if(ui.anOrd!==o.id)return `<div class="acts" style="margin-top:10px"><button class="sm warn" data-ordan="${o.id}">Anular movimiento</button></div>`;
-  return `<div class="oan"><h4>Anular movimiento #${o.id}</h4><div class="chips">${OAN_MOT.map(m=>`<button type="button" class="sm" data-oanm="${esc(m)}">${esc(m)}</button>`).join('')}</div><label for="oan-mot" style="margin-top:0">Motivo (obligatorio)</label><textarea id="oan-mot" rows="2" placeholder="Ej.: el cliente no estaba y pidió cancelar"></textarea>${o.cob?'<p class="meta" style="color:#991b1b">Este movimiento ya tiene un cobro registrado. Anularlo no devuelve ese dinero: si corresponde, anulá también la venta desde Ventas.</p>':''}<div class="acts"><button class="pri warn" data-ordanok="${o.id}">Confirmar anulación</button><button data-ordanx="1">Volver</button></div></div>`}
+  return `<div class="oan"><h4>Anular movimiento #${o.id}</h4><div class="chips">${OAN_MOT.map(m=>`<button type="button" class="sm" data-oanm="${esc(m)}">${esc(m)}</button>`).join('')}</div><label for="oan-mot" style="margin-top:0">Motivo (obligatorio)</label><textarea id="oan-mot" rows="2" placeholder="Ej.: el cliente no estaba y pidió cancelar"></textarea>${o.cob?`<p class="meta" style="color:#991b1b">Este movimiento ya tiene un cobro registrado${o.rend?' y rendido en caja':''}. Al anularlo deja de figurar como efectivo sin rendir${o.rend?', pero lo que ya entró a caja no se revierte solo':''}. Si la venta también fue de prueba, anulala desde Ventas.</p>`:''}<div class="acts"><button class="pri warn" data-ordanok="${o.id}">Confirmar anulación</button><button data-ordanx="1">Volver</button></div></div>`}
 function anularOrd(id){const o=S.ord.find(x=>x.id===id);if(!o)return;const mot=(document.getElementById('oan-mot').value||'').trim();if(!mot){toast('Escribí el motivo');document.getElementById('oan-mot').focus();return}
-  if(!abierta(o)){toast('Ese movimiento ya está cerrado');return}
+  if(!abierta(o)&&!['admin','encargada'].includes(ROL())){toast('Ese movimiento ya está cerrado');return}if(o.anul){toast('Ya estaba anulado');return}
   const ant=EST_O[o.est]?EST_O[o.est][0]:o.est;o.est='cancelada';o.anul={mot,por:quien(),f:ahora(),ant};o.log.push({f:ahora(),t:'Anulado por '+quien()+' (estaba: '+ant+') · motivo: '+mot});
   if(o.imei&&!o.vuelta){const e=eqOf(o.imei);if(e&&e.est==='Reservado'){e.est='Disponible';delete e.res;addHist(o.imei,'Movimiento #'+o.id+' anulado: la reserva se libera y vuelve a stock')}}
   ui.anOrd=null;save();all();toast('Movimiento anulado')}
@@ -1794,7 +1794,7 @@ function iniTodos(){const T=[],R=ROL(),adm=['admin','encargada'].includes(R),hoy
   const rf=repFuera().filter(x=>diasD(x.f)>=3).length;if(rf)T.push({g:'Repuestos',lvl:'amb',t:rf+' repuesto'+(rf>1?'s':'')+' fuera hace 3 días o más sin facturar',s:'Revisar con el técnico',a:'data-go="repuestos"'});
   const pr=(S.eq||[]).filter(e=>e.est==='Por reparar').length;if(pr&&!esVend())T.push({g:'Stock',lvl:'amb',t:pr+' equipo'+(pr>1?'s':'')+' por reparar antes de vender',s:'Pantalla, batería, carcasa…',a:'data-go="stock"'});
   if(adm){const dd=deudasAlerta();if(dd.length)T.push({g:'Plata',lvl:dd.some(c=>diasA(c.vence)<0)?'red':'amb',t:dd.length+' pago'+(dd.length>1?'s':'')+' a proveedores vencido'+(dd.length>1?'s':'')+' o por vencer',s:'En los próximos 3 días',a:'data-go="compras"'});
-    const calle=S.ord.filter(o=>o.cob&&!o.rend).reduce((a,o)=>a+efectivo(o),0);if(calle)T.push({g:'Plata',lvl:'red',t:'Efectivo sin rendir: '+gs(calle),s:'Cobrado por delivery, todavía no entró a caja',a:'data-go="pendientes"'});
+    const calle=S.ord.filter(o=>o.cob&&!o.rend&&!o.anul).reduce((a,o)=>a+efectivo(o),0);if(calle)T.push({g:'Plata',lvl:'red',t:'Efectivo sin rendir: '+gs(calle),s:'Cobrado por delivery, todavía no entró a caja',a:'data-go="pendientes"'});
     const fc=S.ven.filter(v=>finPend(v)||tarPend(v)).length;if(fc)T.push({g:'Plata',lvl:'amb',t:fc+' cobro'+(fc>1?'s':'')+' de financieras o tarjetas por confirmar',s:'Tienda Naranja, Conti Market, Pira Pire, tarjetas…',a:'data-go="ventas"'})}
   const o={red:0,amb:1,ok:2},G={};T.forEach(x=>{const r=o[x.lvl];if(G[x.g]==null||r<G[x.g])G[x.g]=r});const GI=['Caja','Plata','Movimientos','Servicio técnico','Repuestos','Stock'];return T.sort((a,b)=>(G[a.g]-G[b.g])||(GI.indexOf(a.g)-GI.indexOf(b.g))||(o[a.lvl]-o[b.lvl]))}
 const canGo=v=>{const a=document.querySelector('#nav a[data-v="'+v+'"]');return !a||a.style.display!=='none'};
@@ -1999,7 +1999,7 @@ function renderOrd(){
   const f=ui.ordF,F={abiertas:abierta,todas:()=>true,cerradas:o=>!abierta(o)};
   seg('segOrd',[['abiertas','Abiertos',S.ord.filter(abierta).length],['cerradas','Cerrados',S.ord.filter(o=>!abierta(o)).length],['todas','Todos',S.ord.length]],f,'ordF');
   const L=S.ord.filter(F[f]).sort((a,b)=>a.lim<b.lim?-1:a.lim>b.lim?1:a.id-b.id);
-  document.getElementById('tord').innerHTML=L.map(o=>{const [el,ec]=o.anul?['Anulado','red']:EST_O[o.est],op=false,v=o.venta&&S.ven.find(x=>x.id===o.venta);return `<tr class="click ${op?'sel':''}" data-ordo="${o.id}"><td>${o.id}<div class="cre">${esc((o.creado&&o.creado.f)||(o.log[0]&&o.log[0].f)||'')}</div></td><td>${esc(TIPOS[o.tipo])}</td><td>${esc(oName(o))}</td><td>${esc(o.cli)}</td><td>${esc(o.vend||'—')}</td><td>${o.resp===PA?'<span class="pill red">Por asignar</span>':esc(o.resp)}</td><td style="white-space:nowrap">${fmt(o.lim)}${atrasada(o)?' <span class="pill red">atrasado</span>':''}</td><td>${cobroTxt(o)}${o.cob?(efectivo(o)&&!o.rend?' <span class="pill amb">sin rendir</span>':' <span class="pill grn">cobrado</span>'):''}</td><td><span class="pill ${ec}">${el}</span></td></tr>`}).join('')||'<tr><td colspan="9">Nada para mostrar.</td></tr>';
+  document.getElementById('tord').innerHTML=L.map(o=>{const [el,ec]=o.anul?['Anulado','red']:EST_O[o.est],op=false,v=o.venta&&S.ven.find(x=>x.id===o.venta);return `<tr class="click ${op?'sel':''}" data-ordo="${o.id}"><td>${o.id}<div class="cre">${esc((o.creado&&o.creado.f)||(o.log[0]&&o.log[0].f)||'')}</div></td><td>${esc(TIPOS[o.tipo])}</td><td>${esc(oName(o))}</td><td>${esc(o.cli)}</td><td>${esc(o.vend||'—')}</td><td>${o.resp===PA?'<span class="pill red">Por asignar</span>':esc(o.resp)}</td><td style="white-space:nowrap">${fmt(o.lim)}${atrasada(o)?' <span class="pill red">atrasado</span>':''}</td><td>${cobroTxt(o)}${o.cob&&!o.anul?(efectivo(o)&&!o.rend?' <span class="pill amb">sin rendir</span>':' <span class="pill grn">cobrado</span>'):''}</td><td><span class="pill ${ec}">${el}</span></td></tr>`}).join('')||'<tr><td colspan="9">Nada para mostrar.</td></tr>';
   {const L=conts();document.getElementById('clist2').innerHTML=L.map((c,k)=>ui.cEd===k?`<div class="item"><div class="f2"><div><label for="ce-nom" style="margin-top:0">Nombre</label><input id="ce-nom" value="${esc(c.nom)}"></div><div><label for="ce-tipo" style="margin-top:0">Es</label><select id="ce-tipo"><option value="proveedor" ${c.tipo==='proveedor'?'selected':''}>Proveedor</option><option value="tecnico" ${c.tipo==='tecnico'?'selected':''}>Técnico</option></select></div><div><label for="ce-tel">WhatsApp / teléfono</label><input id="ce-tel" inputmode="tel" value="${esc(c.tel)}" placeholder="0981 000 000"></div><div><label for="ce-transp">Transportadora habitual</label><select id="ce-transp"><option value="">Ninguna (va directo)</option>${[...new Set([...TRANSP,c.transp].filter(Boolean))].map(t=>`<option ${t===c.transp?'selected':''}>${esc(t)}</option>`).join('')}</select></div><div class="full"><label for="ce-dir">Dirección</label><input id="ce-dir" value="${esc(c.dir)}"></div><div class="full"><label for="ce-maps">Link de Google Maps</label><input id="ce-maps" value="${esc(c.maps)}"></div></div><div class="acts"><button class="pri sm" data-cok="${k}">Guardar</button><button class="sm" data-cno="1">Volver</button><button class="sm warn" data-cdel="${k}">Quitar</button></div></div>`:
     `<div class="rrow"><div><strong>${esc(c.nom)}</strong><span class="pill" style="margin-left:6px">${c.tipo==='tecnico'?'Técnico':'Proveedor'}</span><div class="meta">${esc(c.tel||'sin teléfono')}${c.transp?' · '+esc(c.transp):''}${c.dir?' · '+esc(c.dir):''}</div></div><button class="sm" data-ced="${k}">Editar</button></div>`).join('')}
   const GP=S.ord.filter(o=>['tecnico','garantia'].includes(o.tipo)&&abierta(o)).sort((a,b)=>(a.log[0]?.f||'')<(b.log[0]?.f||'')?-1:1),dias=o=>{const sl=o.log.find(l=>l.dt);return sl?diasD(sl.dt):null};
@@ -2744,6 +2744,6 @@ all();show();
 window.APP={get S(){return S},all,show,toast,save};
 };
 </script>
-<script src="sync.js?v=1796835482"></script>
+<script src="sync.js?v=1796839580"></script>
 </body>
 </html>

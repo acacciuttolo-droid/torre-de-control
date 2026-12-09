@@ -271,6 +271,14 @@ body.ini #kpis,body.ini .main>.bar{display:none}
 .obsch{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.obsch button{font-size:12px;padding:4px 10px;min-height:0;border-radius:99px;margin:0}
 .obsbox{margin-top:8px;padding:9px 12px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;font-size:14px;color:#78350f}.obsbox b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#92400e;margin-bottom:2px}.obsbox textarea{width:100%;margin:4px 0 0}
 .rsask{margin-top:8px;padding:10px 12px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;font-size:13px}.rsask select{margin:0}
+
+.ckpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.ck{background:var(--soft,#f1f5f9);border-radius:12px;padding:11px 14px;min-width:0}
+.ck span{display:block;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ck b{display:block;margin-top:4px;font:700 19px/1.2 "Fira Sans",Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.ck b small{font-size:.68em;font-weight:600;color:var(--mut);margin-right:3px}
+.ck.main{background:var(--teal,#0f766e)}.ck.main span,.ck.main b,.ck.main b small{color:#fff}
+.ck.in b{color:#047857}.ck.bad b{color:#b91c1c}
 </style>
 <style id="moderno">
 :root{--bg:light-dark(#f6f7f9,#09090b);--surf:light-dark(#ffffff,#131316);--ink:light-dark(#0f1115,#ededf0);--mut:light-dark(#6b7280,#8c909a);--line:light-dark(#eceef1,#24252b);--soft:light-dark(#f3f4f6,#1b1c21);--side:#09090b;--acc:#2f5bff;--acc2:light-dark(#eef2ff,#171e38);--r:14px;--sh:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.03)}
@@ -1451,7 +1459,7 @@ function renderCaja(){
   document.getElementById('cajaEst').innerHTML=C.ini==null?'<span class="pill">Sin abrir</span>':C.cerr?`<span class="pill">Abierta ${esc(C.h)}${C.por?' por '+esc(C.por):''} · cerrada ${esc(C.cerr.h)}${C.cerr.por?' por '+esc(C.cerr.por):''}</span>`:`<span class="pill grn">Abierta desde las ${esc(C.h)}${C.por?' por '+esc(C.por):''}</span>`;
   const otras=[...new Set(M.map(m=>m.fo))].filter(f=>f!=='Efectivo');
   document.getElementById('cajaTop').innerHTML=C.ini==null?`<div class="f2" style="max-width:520px"><div><label for="c-ini" style="margin-top:0">Fondo inicial en efectivo (Gs.)</label><input id="c-ini" inputmode="numeric" value="500000"></div><div style="display:flex;align-items:end"><button class="pri" data-abrir="1">Abrir caja</button></div></div>`:
-   `<div class="kpis" style="margin:0">${[['Efectivo que debe haber',gs(esp),''],['Fondo inicial',gs(C.ini),''],...otras.map(f=>[fl(f),gs(sum('in',f)-sum('out',f)),'']),['Total ingresos',gs(sum('in')),''],['Total egresos',gs(sum('out')),sum('out')?'bad':'']].map(([l,n,c])=>`<div class="kpi ${c}" style="cursor:default"><span>${l}</span><b>${esc(n).replace(/^Gs\. /,'<small>Gs.</small>')}</b></div>`).join('')}</div>`+cajaAjHtml(C);
+   `<div class="ckpis">${[['Efectivo que debe haber',gs(esp),'main'],['Fondo inicial',gs(C.ini),''],...otras.map(f=>[f,gs(sum('in',f)-sum('out',f)),'']),['Total ingresos',gs(sum('in')),'in'],['Total egresos',gs(sum('out')),sum('out')?'bad':'']].map(([l,n,c])=>`<div class="ck ${c}"><span>${esc(l)}</span><b>${esc(n).replace(/^Gs\. /,'<small>Gs.</small>')}</b></div>`).join('')}</div>`+cajaAjHtml(C);
   renderTx();
   document.getElementById('cierre').innerHTML=C.ini==null?'<p class="empty">Primero abrí la caja.</p>':C.cerr?`<div class="item"><div class="row"><span>Efectivo esperado</span><span class="money">${gs(C.cerr.esp)}</span></div><div class="row"><span>Efectivo contado</span><span class="money">${gs(C.cerr.cont)}</span></div><div class="row" style="margin-top:6px"><strong>Diferencia</strong><span class="pill ${C.cerr.dif?'red':'grn'}">${C.cerr.dif?gs(C.cerr.dif):'Cuadra exacto'}</span></div></div>`:
    `<p class="note">Contá el efectivo del cajón y cargalo. El sistema calcula la diferencia.</p><div class="row"><span>Efectivo que debe haber</span><span class="money">${gs(esp)}</span></div><label for="c-cont">Efectivo contado (Gs.)</label><input id="c-cont" inputmode="numeric" placeholder="${esc(esp.toLocaleString('es-PY'))}"><div class="acts"><button class="pri" data-cerrar="1">Cerrar caja</button></div>`;
@@ -2834,6 +2842,6 @@ all();show();
 window.APP={get S(){return S},all,show,toast,save};
 };
 </script>
-<script src="sync.js?v=1796846386"></script>
+<script src="sync.js?v=1796849509"></script>
 </body>
 </html>

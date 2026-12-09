@@ -257,6 +257,9 @@ body.ini #kpis,body.ini .main>.bar{display:none}
 .ctabs button.on{background:var(--surf,#fff);color:var(--ink);box-shadow:0 1px 3px rgba(15,23,42,.12)}
 .citem .cmatch{margin-top:4px;font-size:12px}.citem .cmatch.ok{color:#047857}
 @media (max-width:620px){.ctabs{grid-template-columns:1fr}}
+
+.mpv:empty{display:none}.mpv{margin-top:8px}.mpvb iframe{width:100%;height:190px;border:0;border-radius:12px;display:block;background:var(--soft,#f1f5f9)}.mpvb .meta{margin-top:4px}.mpw{color:#b45309;margin:4px 0 0}
+.odmap{margin-top:10px}.odmap iframe{width:100%;height:200px;border:0;border-radius:12px;display:block}.odmap .meta{margin-top:4px}
 </style>
 <style id="moderno">
 :root{--bg:light-dark(#f6f7f9,#09090b);--surf:light-dark(#ffffff,#131316);--ink:light-dark(#0f1115,#ededf0);--mut:light-dark(#6b7280,#8c909a);--line:light-dark(#eceef1,#24252b);--soft:light-dark(#f3f4f6,#1b1c21);--side:#09090b;--acc:#2f5bff;--acc2:light-dark(#eef2ff,#171e38);--r:14px;--sh:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.03)}
@@ -726,7 +729,7 @@ body.ovlon:before{content:"";position:fixed;inset:0;background:rgba(20,26,30,.45
           <div class="dl"><label for="tk-resp">Repartidor</label><select id="tk-resp"></select></div>
           <div class="dl"><label for="tk-dlv">Costo del delivery (Gs.)</label><input id="tk-dlv" inputmode="numeric" placeholder="0"></div>
           <div class="dl full"><label for="tk-dir">Dirección</label><input id="tk-dir" placeholder="Calle, número, barrio, ciudad"></div>
-          <div class="dl full"><label for="tk-maps">Ubicación de Google Maps <span class="meta">(pegá el link que manda el cliente)</span></label><input id="tk-maps" inputmode="url" placeholder="https://maps.app.goo.gl/…" autocomplete="off"></div>
+          <div class="dl full"><label for="tk-maps">Ubicación de Google Maps <span class="meta">(pegá el link que manda el cliente)</span></label><input id="tk-maps" inputmode="url" placeholder="https://maps.app.goo.gl/…" autocomplete="off"><div class="mpv" id="tk-maps-pv"></div></div>
           <div class="dl"><label for="tk-dlvf">Cómo se cobra el delivery</label><select id="tk-dlvf"><option value="Efectivo">Efectivo aparte</option><option value="Junto">Junto con el producto</option><option value="Gratis">Gratis (miércoles)</option></select></div>
           <div class="dl" style="display:flex;align-items:end"><label class="chk"><input type="checkbox" id="tk-cobra" checked> Contra entrega: paga al recibir (el repartidor cobra y confirma)</label></div>
         </div>
@@ -859,6 +862,11 @@ body.ovlon:before{content:"";position:fixed;inset:0;background:rgba(20,26,30,.45
 
   <section class="view" id="v-compras">
     <div class="panel"><div class="ph"><h2>Proveedores</h2><span class="meta">Tocá uno para ver su ficha</span></div><div class="provg" id="provList"></div></div>
+    <div class="panel adm">
+      <div class="ph"><h2>Contactos de proveedores y técnicos externos</h2><button class="sm" data-cnew="1">+ Agregar</button></div>
+      <p class="note">WhatsApp, dirección y transportadora habitual. Se usan al mandar un equipo a garantía o al técnico, para enviarles el resumen por WhatsApp.</p>
+      <div id="clist2"></div>
+    </div>
     <div class="grid2">
       <div class="panel">
         <div class="ph"><h2>Registrar compra</h2></div>
@@ -919,21 +927,17 @@ body.ovlon:before{content:"";position:fixed;inset:0;background:rgba(20,26,30,.45
   </section>
 
   <section class="view" id="v-ordenes">
-    <div class="panel">
-      <div class="ph"><h2>Garantías y técnico: pendientes de volver</h2><span class="meta" id="gpCnt"></span></div>
-      <p class="note">Todo equipo que salió a garantía o a un técnico y todavía no volvió a la tienda.</p>
-      <div id="gpend"></div>
-    </div>
-    <div class="panel adm">
-      <div class="ph"><h2>Proveedores y técnicos</h2><button class="sm" data-cnew="1">+ Agregar</button></div>
-      <p class="note">Sus datos se cargan solos al crear una garantía o un envío al técnico, y sirven para mandarles el resumen por WhatsApp.</p>
-      <div id="clist2"></div>
-    </div>
-    <div class="panel">
+    
+        <div class="panel">
       <div class="ph"><h2>Movimientos de equipos</h2><a class="btn sm pri" href="#nueva">+ Nuevo movimiento</a></div>
       <p class="note">Tocá un movimiento para ver todo el detalle, asignar repartidor o cargar la guía.</p>
       <div class="seg" id="segOrd"></div>
       <div class="scroll"><table class="stack"><thead><tr><th># · creado</th><th>Tipo</th><th>Equipo</th><th>Cliente / destino</th><th>Vendedora</th><th>Responsable</th><th>Límite</th><th>A cobrar</th><th>Estado</th></tr></thead><tbody id="tord"></tbody></table></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><h2>Garantías y técnico: pendientes de volver</h2><span class="meta" id="gpCnt"></span></div>
+      <p class="note">Todo equipo que salió a garantía o a un técnico y todavía no volvió a la tienda.</p>
+      <div id="gpend"></div>
     </div>
   </section>
 
@@ -992,7 +996,7 @@ body.ovlon:before{content:"";position:fixed;inset:0;background:rgba(20,26,30,.45
           <div><label for="n-cli">Cliente o destino</label><input id="n-cli" required placeholder="Ej.: Proveedor José Cel"></div>
           <div><label for="n-tel">Teléfono</label><input id="n-tel" inputmode="tel" placeholder="0981 000 000"></div>
           <div class="full"><label for="n-dir">Dirección</label><input id="n-dir" placeholder="Calle, número, barrio, ciudad"></div>
-          <div class="full"><label for="n-maps">Ubicación de Google Maps <span class="meta">(opcional, link)</span></label><input id="n-maps" inputmode="url" placeholder="https://maps.app.goo.gl/…" autocomplete="off"></div>
+          <div class="full"><label for="n-maps">Ubicación de Google Maps <span class="meta">(opcional, link)</span></label><input id="n-maps" inputmode="url" placeholder="https://maps.app.goo.gl/…" autocomplete="off"><div class="mpv" id="n-maps-pv"></div></div>
           <div class="ntr"><label for="n-transp">Se envía por transportadora</label><select id="n-transp"><option value="">No, va directo</option></select></div>
           <div class="ntr"><label for="n-guia">N.º de guía / seguimiento</label><input id="n-guia" placeholder="Opcional" autocomplete="off"></div>
           <div><label for="n-vend">Vendedora</label><select id="n-vend"></select></div>
@@ -1787,6 +1791,16 @@ function otCaja(o){location.hash='vender';setTimeout(()=>{if(TK.it.some(i=>i.t==
 
 
 
+
+/* ---- vista previa del mapa al pegar el link ---- */
+const MPV={};const mpLL=id=>{const e=document.getElementById(id),v=e&&e.dataset.ll;const r=v?v.split(',').map(Number):null;if(e){e.dataset.ll='';const p=document.getElementById(id+'-pv');if(p)setTimeout(()=>{p.innerHTML=''},0)}return r&&r.length===2?r:undefined};
+function mapPv(id){const inp=document.getElementById(id),pv=document.getElementById(id+'-pv');if(!inp||!pv)return;const u=inp.value.trim();clearTimeout(MPV[id]);
+  if(!u){pv.innerHTML='';inp.dataset.ll='';return}
+  if(!/^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.[a-z.]+\/maps|maps\.google\.)/i.test(u)&&!/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/.test(u)){pv.innerHTML='<p class="meta mpw">Eso no parece un link de Google Maps. Pedile al cliente que comparta la ubicación desde Maps.</p>';return}
+  const show=ll=>{inp.dataset.ll=ll?ll.join(','):'';pv.innerHTML=ll?`<div class="mpvb"><iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Vista previa de la ubicación" src="https://maps.google.com/maps?q=${ll.join(',')}&z=16&output=embed"></iframe><div class="meta">📍 ≈ ${kmTxt(distKm(TIENDA,ll))} km del local · <a href="${esc(u)}" target="_blank" rel="noopener">abrir en Maps</a></div></div>`:'<p class="meta mpw">No pude leer la ubicación de ese link. Igual se guarda y el repartidor lo puede abrir; si podés, pedí la ubicación de nuevo.</p>'};
+  const raw=u.match(/(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/),c=coordsOf({maps:u})||(raw?[+raw[1],+raw[2]]:null);if(c){show(c);return}
+  pv.innerHTML='<p class="meta">Buscando la ubicación…</p>';MPV[id]=setTimeout(()=>{if(!window.MAPS_LL){show(null);return}window.MAPS_LL(u).then(ll=>{if(document.getElementById(id).value.trim()===u)show(ll)}).catch(()=>show(null))},350)}
+document.addEventListener('input',ev=>{if(ev.target.id==='tk-maps'||ev.target.id==='n-maps')mapPv(ev.target.id)});
 /* ================= ANULAR MOVIMIENTO ================= */
 const puedeAnOrd=o=>puedeMod()||(esVend()&&esMia(o));
 const OAN_MOT=['No se pudo entregar','El cliente canceló','Cargado por error','Se rehace con otro movimiento'];
@@ -2012,7 +2026,7 @@ function renderRuta(){
 function seg(id,opts,cur,key){document.getElementById(id).innerHTML=opts.map(([v,l,n])=>`<button class="${cur===v?'on':''}" data-seg="${key}" data-val="${v}">${l}${n!=null?' · '+n:''}</button>`).join('')}
 function ordDetHtml(o){const v=o.venta&&S.ven.find(x=>x.id===o.venta);return `<div>
      <div class="specs"><div><span>Tipo</span><b>${esc(TIPOS[o.tipo])}</b></div><div><span>Equipo</span><b>${esc(oName(o))}</b></div><div><span>Cliente / destino</span><b>${esc(o.cli)}</b></div><div><span>Teléfono</span><b>${esc(o.tel||'—')}</b></div><div style="grid-column:1/-1"><span>Dirección</span><b>${esc(o.dir||'—')}</b></div>${v?`<div style="grid-column:1/-1"><span>Venta V-${v.id}</span><b>${esc(v.mod)} · ${gs(v.precio)} · ${esc(formasTxt(v))}</b></div>`:''}<div><span>A cobrar</span><b>${cobroTxt(o)}</b></div><div><span>Delivery</span><b>${o.dlv?gs(o.dlv)+' · '+esc(o.dlvf):'—'}</b></div>${o.notas?`<div style="grid-column:1/-1"><span>Notas</span><b>${esc(o.notas)}</b></div>`:''}</div>
-     <div class="row" style="justify-content:flex-start;gap:8px;margin-top:8px;flex-wrap:wrap">${abierta(o)&&!esDelivery()?`<label class="meta" for="ra-${o.id}">Responsable</label><select id="ra-${o.id}" class="sm" style="width:auto;min-height:34px" data-reasig="${o.id}"><option value="">${o.resp===PA?'Asignar a…':'Cambiar a…'}</option>${[...REPARTO,'Juan (técnico)',PA].filter(r=>r!==o.resp).map(r=>`<option>${esc(r)}</option>`).join('')}</select>`:''}${mapsBtns(o)}${['tecnico','garantia'].includes(o.tipo)&&waResumen(o)?`<a class="btn sm pri" href="${waResumen(o)}" target="_blank" rel="noopener" data-waenv="${o.id}">Mandar resumen por WhatsApp</a>`:wa(o.tel)?`<a class="btn sm" href="${wa(o.tel)}" target="_blank" rel="noopener">WhatsApp</a>`:''}${['tecnico','garantia'].includes(o.tipo)&&!wa(o.tel)?'<span class="meta">Cargá el teléfono del proveedor para mandar el resumen por WhatsApp</span>':''}</div>
+     ${coordsOf(o)||o.dir?`<div class="odmap">${miniMap(o)}${coordsOf(o)?`<div class="meta">📍 ≈ ${kmTxt(distKm(TIENDA,coordsOf(o)))} km del local</div>`:''}</div>`:''}<div class="row" style="justify-content:flex-start;gap:8px;margin-top:8px;flex-wrap:wrap">${abierta(o)&&!esDelivery()?`<label class="meta" for="ra-${o.id}">Responsable</label><select id="ra-${o.id}" class="sm" style="width:auto;min-height:34px" data-reasig="${o.id}"><option value="">${o.resp===PA?'Asignar a…':'Cambiar a…'}</option>${[...REPARTO,'Juan (técnico)',PA].filter(r=>r!==o.resp).map(r=>`<option>${esc(r)}</option>`).join('')}</select>`:''}${mapsBtns(o)}${['tecnico','garantia'].includes(o.tipo)&&waResumen(o)?`<a class="btn sm pri" href="${waResumen(o)}" target="_blank" rel="noopener" data-waenv="${o.id}">Mandar resumen por WhatsApp</a>`:wa(o.tel)?`<a class="btn sm" href="${wa(o.tel)}" target="_blank" rel="noopener">WhatsApp</a>`:''}${['tecnico','garantia'].includes(o.tipo)&&!wa(o.tel)?'<span class="meta">Cargá el teléfono del proveedor para mandar el resumen por WhatsApp</span>':''}</div>
      ${['tecnico','garantia'].includes(o.tipo)?`<div class="f2" style="margin-top:8px"><div><label for="ot-${o.id}" style="margin-top:0">Transportadora</label><select id="ot-${o.id}"><option value="">No, va directo</option>${[...new Set([...TRANSP,o.transp].filter(Boolean))].map(t=>`<option ${t===o.transp?'selected':''}>${esc(t)}</option>`).join('')}</select></div><div><label for="og-${o.id}" style="margin-top:0">N.º de guía</label><input id="og-${o.id}" value="${esc(o.guia||'')}"></div></div><div class="acts"><button class="sm" data-guiaok="${o.id}">Guardar transportadora y guía</button>${abierta(o)&&!o.llevado?`<button class="sm" data-llevado="${o.id}">Marcar: ya se entregó${o.transp?' en la transportadora':''}</button>`:''}${abierta(o)?`<button class="pri sm" data-volvio="${o.id}">Volvió a la tienda</button>`:''}</div>`:''}
      ${ordAnHtml(o)}<h3 style="font-size:14px;margin-top:10px">Registro</h3><div>${creTxt(o)}</div><ul class="hist">${o.log.slice().reverse().map(logLi).join('')||'<li>Sin movimientos.</li>'}</ul></div>`}
 function renderOrd(){
@@ -2458,7 +2472,7 @@ function finalizeVenta(){
   for(const p of pagos.filter(p=>p.fo==='Canje')){const c=p.c;S.eq.push({imei:c.imei,mod:c.mod,gb:num(c.gb)||'',col:c.col||'—',cond:c.cond,bat:num(c.bat)||0,prov:'Canje · '+cli,costo:usdOf(p.m),costoGs:p.m,precio:0,gar:GAR[c.cond]||4,ing:d(0),est:'En revisión',det:c.det,hist:[{f:ahora(),t:'Recibido en canje de '+cli+' por '+gs(p.m)+' en la venta V-'+ven.id+(c.det?' · '+c.det:'')}]})}
   for(const x of eqs)addHist(x.imei,'Venta V-'+ven.id+' a '+cli+' ('+ven.vend+') · '+formasTxt(ven)+' · '+gs(x.pre)+(ven.fact?' · factura '+ven.fact:''));
   if(del){const ef=ce.reduce((s,p)=>s+p.m,0),finN=pagos.find(p=>FINANC.includes(p.fo));
-    const o={id:NEXT('orden'),venta:ven.id,tipo:fin?'firma':'venta',imei,desc:eqs.length===1&&!accs.length?'':desc,cli,tel:ven.tel,dir:v('tk-dir'),maps:v('tk-maps'),vend:ven.vend,monto:ef,forma:ef?(ce.length===1?ce[0].fo:'Contra entrega'):fin?finN.fo:'Ya pagado',ce:ce.length?ce:undefined,creado:{f:ahora(),por:quien()},dlv:num(v('tk-dlv')),dlvf:v('tk-dlvf'),resp:v('tk-resp'),lim:d(0),est:'pendiente',cob:false,rend:false,notas:[fin?'Llevar documentos de '+finN.fo+' para firmar':'',accs.length&&eqs.length?'Llevar: '+accs.map(a=>a.cant+' '+a.nom).join(', '):''].filter(Boolean).join(' · '),log:[]};
+    const o={id:NEXT('orden'),venta:ven.id,tipo:fin?'firma':'venta',imei,desc:eqs.length===1&&!accs.length?'':desc,cli,tel:ven.tel,dir:v('tk-dir'),maps:v('tk-maps'),ll:mpLL('tk-maps'),vend:ven.vend,monto:ef,forma:ef?(ce.length===1?ce[0].fo:'Contra entrega'):fin?finN.fo:'Ya pagado',ce:ce.length?ce:undefined,creado:{f:ahora(),por:quien()},dlv:num(v('tk-dlv')),dlvf:v('tk-dlvf'),resp:v('tk-resp'),lim:d(0),est:'pendiente',cob:false,rend:false,notas:[fin?'Llevar documentos de '+finN.fo+' para firmar':'',accs.length&&eqs.length?'Llevar: '+accs.map(a=>a.cant+' '+a.nom).join(', '):''].filter(Boolean).join(' · '),log:[]};
     S.ord.push(o);for(const x of eqs){x.e.est='Reservado';x.e.res=cli;addHist(x.imei,'Delivery #'+o.id+' · '+o.resp)}
   }else for(const x of eqs){x.e.est='Vendido';delete x.e.res;addHist(x.imei,'Retirado en tienda por el cliente')}
   const vu=TK.vuelto;document.getElementById('payM').classList.remove('on');document.getElementById('pq2').value='';save();renderVentaForm();all();
@@ -2753,7 +2767,7 @@ document.getElementById('fgasto').addEventListener('submit',ev=>{ev.preventDefau
 document.getElementById('fnueva').addEventListener('submit',ev=>{
   ev.preventDefault();const v=id=>document.getElementById(id).value.trim();
   const tipo=v('n-tipo'),fuera=['tecnico','garantia'].includes(tipo);
-  const o={id:NEXT('orden'),tipo,imei:v('n-imei'),cli:v('n-cli'),tel:v('n-tel'),dir:v('n-dir'),maps:v('n-maps'),transp:v('n-transp'),guia:v('n-guia'),vend:v('n-vend'),monto:0,forma:'No se cobra',dlv:num(v('n-dlv')),dlvf:num(v('n-dlv'))?'Efectivo':'Gratis',resp:v('n-resp'),lim:v('n-lim'),est:fuera?'en camino':'pendiente',cob:false,rend:false,notas:v('n-not'),log:[]};
+  const o={id:NEXT('orden'),tipo,imei:v('n-imei'),cli:v('n-cli'),tel:v('n-tel'),dir:v('n-dir'),maps:v('n-maps'),ll:mpLL('n-maps'),transp:v('n-transp'),guia:v('n-guia'),vend:v('n-vend'),monto:0,forma:'No se cobra',dlv:num(v('n-dlv')),dlvf:num(v('n-dlv'))?'Efectivo':'Gratis',resp:v('n-resp'),lim:v('n-lim'),est:fuera?'en camino':'pendiente',cob:false,rend:false,notas:v('n-not'),log:[]};
   if(fuera)o.log.push({f:ahora(),t:'Salió de la tienda'+(o.transp?' · va por '+o.transp+(o.guia?' (guía '+o.guia+')':''):''),dt:d(0)});
   o.creado={f:ahora(),por:quien()};o.log.push({f:ahora(),t:'Creado por '+quien()+(o.resp?' · responsable '+o.resp:'')});
   if(fuera&&document.body.classList.contains('admin')&&document.getElementById('n-savec').checked&&o.cli){const L=conts();let c=L.find(x=>x.nom.toLowerCase()===o.cli.toLowerCase());if(!c){c={nom:o.cli,tipo:tipo==='tecnico'?'tecnico':'proveedor',tel:'',dir:'',maps:'',transp:'',nota:''};L.push(c)}Object.assign(c,{tel:o.tel||c.tel,dir:o.dir||c.dir,maps:o.maps||c.maps,transp:o.transp||c.transp})}
@@ -2772,6 +2786,6 @@ all();show();
 window.APP={get S(){return S},all,show,toast,save};
 };
 </script>
-<script src="sync.js?v=1796839964"></script>
+<script src="sync.js?v=1796841965"></script>
 </body>
 </html>

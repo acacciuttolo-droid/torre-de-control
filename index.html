@@ -892,7 +892,7 @@ body.ovlon:before{content:"";position:fixed;inset:0;background:rgba(20,26,30,.45
         <p class="note">Todo lo que cargues entra solo al stock con su costo y proveedor, y la deuda queda en Cuentas por pagar.</p>
         <form id="fcompra">
           <div class="f2">
-            <div><label for="c-prov">Proveedor</label><input id="c-prov" list="provs" required placeholder="José Cel, GENZ, Rapid Compras…"><datalist id="provs"></datalist></div>
+            <div><label for="c-prov">Proveedor</label><input id="c-prov" list="provs" required placeholder="Montreal (GENZ), Hussein Hammadi…"><datalist id="provs"></datalist></div>
             <div><label for="c-nota">N.º de nota o factura del proveedor</label><input id="c-nota" placeholder="Opcional"></div>
             <div><label for="c-pago">Condición</label><select id="c-pago"><option>Crédito</option><option>Contado</option></select></div>
             <div class="cred"><label for="c-dias">Días de crédito</label><input id="c-dias" inputmode="numeric" value="15"></div>
@@ -1390,7 +1390,7 @@ function cMatch(row){const t=row.dataset.tipo;if(t==='eq')return;const L=t==='ac
   if(a){m.innerHTML=`✓ Ya existe: hay <b>${a.st}</b> u. Se suman las de esta compra.`;m.classList.add('ok');const p=row.querySelector('[data-k=precio]'),c=row.querySelector('[data-k=cod]'),cg=row.querySelector('[data-k=costog]');if(p&&!p.value&&a.pre)p.value=fmtN(a.pre);if(c&&!c.value&&a.cod)c.value=a.cod;if(cg&&!cg.value&&!row.querySelector('[data-k=costo]').value&&a.cosGs)cg.placeholder='Último: '+fmtN(a.cosGs)}
   else{m.textContent=n?'Producto nuevo: se crea al registrar la compra.':'Escribí el nombre: si ya existe se suma al stock, si no se crea nuevo.';m.classList.remove('ok')}}
 function renderCompraForm(){const g=id=>document.getElementById(id);
-  g('provs').innerHTML=[...new Set(['José Cel','GENZ','Rapid Compras','Importación propia','Canje',...S.com.map(c=>c.prov)])].map(p=>`<option value="${esc(p)}">`).join('');
+  g('provs').innerHTML=[...new Set(['Montreal (GENZ)','Hussein Hammadi','Rapid Compras','Importación propia','Canje',...S.com.map(c=>c.prov)])].map(p=>`<option value="${esc(p)}">`).join('');
   g('c-items').innerHTML=itemRow(0);ui.cn=1;compraCalc()}
 function compraCalc(){const g=id=>document.getElementById(id);const cred=g('c-pago').value==='Crédito';
   document.querySelectorAll('#fcompra .cred').forEach(x=>x.style.display=cred?'':'none');document.querySelectorAll('#fcompra .cont').forEach(x=>x.style.display=cred?'none':'');
@@ -2828,6 +2828,6 @@ all();show();
 window.APP={get S(){return S},all,show,toast,save};
 };
 </script>
-<script src="sync.js?v=1796842876"></script>
+<script src="sync.js?v=1796843613"></script>
 </body>
 </html>

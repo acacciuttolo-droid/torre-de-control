@@ -15,8 +15,8 @@
   // Qué puede ver cada rol en el menú
   const NAV = {
     admin: null, encargada: null,
-    vendedora: ['pendientes', 'vender', 'clientes', 'stock', 'repuestos', 'delivery', 'ordenes', 'ventas', 'servicio', 'cuenta'],
-    tecnico: ['servicio', 'repuestos', 'stock', 'ordenes', 'nueva', 'cuenta'],
+    vendedora: ['inicio', 'pendientes', 'vender', 'clientes', 'stock', 'repuestos', 'delivery', 'ordenes', 'ventas', 'servicio', 'cuenta'],
+    tecnico: ['inicio', 'servicio', 'repuestos', 'stock', 'ordenes', 'nueva', 'cuenta'],
     delivery: ['delivery', 'cuenta']
   };
   // Mismas reglas que la base de datos, para no intentar guardar lo que no se puede
@@ -289,7 +289,7 @@
     });
     if (['delivery', 'tecnico'].includes(ME.rol)) { $('kpis').style.display = 'none'; document.querySelector('.bar .acts').style.display = 'none'; }
     $('meNom').textContent = ME.nombre; $('meRol').textContent = ROLES[ME.rol] || ME.rol;
-    const inicio = nav ? nav[0] : 'pendientes', actual = (location.hash || '').slice(1);
+    const inicio = nav ? nav[0] : 'inicio', actual = (location.hash || '').slice(1);
     if (/access_token|type=/.test(location.hash) || (nav && !nav.includes(actual))) history.replaceState(null, '', location.pathname + '#' + inicio);
     window.addEventListener('hashchange', () => {
       const v = location.hash.slice(1);

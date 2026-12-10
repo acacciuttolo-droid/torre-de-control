@@ -911,6 +911,7 @@ body.ovlon:before{content:"";position:fixed;inset:0;background:rgba(20,26,30,.45
         <form id="fcompra">
           <div class="f2">
             <div><label for="c-prov">Proveedor</label><input id="c-prov" list="provs" required placeholder="Montreal (GENZ), Hussein Hammadi…"><datalist id="provs"></datalist></div>
+            <div><label for="c-fecha">Fecha de compra</label><input id="c-fecha" type="date" required></div>
             <div><label for="c-nota">N.º de nota o factura del proveedor</label><input id="c-nota" placeholder="Opcional"></div>
             <div><label for="c-pago">Condición</label><select id="c-pago"><option>Crédito</option><option>Contado</option></select></div>
             <div class="cred"><label for="c-dias">Días de crédito</label><input id="c-dias" inputmode="numeric" value="15"></div>
@@ -1409,11 +1410,13 @@ function cMatch(row){const t=row.dataset.tipo;if(t==='eq')return;const L=t==='ac
   else{m.textContent=n?'Producto nuevo: se crea al registrar la compra.':'Escribí el nombre: si ya existe se suma al stock, si no se crea nuevo.';m.classList.remove('ok')}}
 function renderCompraForm(){const g=id=>document.getElementById(id);
   g('provs').innerHTML=[...new Set(['Montreal (GENZ)','Hussein Hammadi','Rapid Compras','Importación propia','Canje',...S.com.map(c=>c.prov)])].map(p=>`<option value="${esc(p)}">`).join('');
-  g('c-items').innerHTML=itemRow(0);ui.cn=1;compraCalc()}
+  g('c-items').innerHTML=itemRow(0);ui.cn=1;g('c-fecha').value=d(0);g('c-fecha').max=d(0);compraCalc()}
+function cFecha(){const v=(document.getElementById('c-fecha')||{}).value;return /^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:d(0)}
+function dMas(iso,n){const t=new Date(iso+'T12:00:00');t.setDate(t.getDate()+n);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')}
 function compraCalc(){const g=id=>document.getElementById(id);const cred=g('c-pago').value==='Crédito';
   document.querySelectorAll('#fcompra .cred').forEach(x=>x.style.display=cred?'':'none');document.querySelectorAll('#fcompra .cont').forEach(x=>x.style.display=cred?'none':'');
   const tot=[...document.querySelectorAll('.citem')].reduce((s,r)=>{const q=r.dataset.tipo==='eq'?1:(num(r.querySelector('[data-k=cant]').value)||0);return s+q*gsOrUsd(r.querySelector('[data-k=costog]').value,r.querySelector('[data-k=costo]').value)},0)/S.tc;
-  g('c-total').textContent=gs(tot*S.tc)+' · '+usd(Math.round(tot*100)/100)+(cred?' · vence '+fmt(d(num(g('c-dias').value)||0)):'')}
+  g('c-total').textContent=gs(tot*S.tc)+' · '+usd(Math.round(tot*100)/100)+(cred?' · vence '+fmt(dMas(cFecha(),num(g('c-dias').value)||0)):'')+(cFecha()<d(0)?' · fecha anterior: '+fmt(cFecha()):'')}
 function renderCompras(){
   const deb=S.com.filter(c=>saldoC(c)>0),tot=deb.reduce((s,c)=>s+saldoC(c),0);
   document.getElementById('cxpTot').textContent=usd(tot);
@@ -2841,16 +2844,17 @@ document.getElementById('fcompra').addEventListener('submit',ev=>{
   if(new Set(EQ.map(r=>r.imei)).size<EQ.length){toast('Hay un IMEI repetido en la compra');return}
   for(const r of OT){if(!r.nom){toast('Falta el nombre de un '+(r.tipo==='acc'?'producto':'repuesto'));return}if(!num(r.cant)){toast('Falta la cantidad de '+r.nom);return}if(!gsOrUsd(r.costog,r.costo)){toast('Falta el costo de '+r.nom);return}}
   if(!g('c-prov')){toast('Poné el proveedor');return}
+  const fc=cFecha();if(fc>d(0)){toast('La fecha de compra no puede ser futura');return}const atras=fc<d(0);
   const prov=g('c-prov'),pago=g('c-pago'),id=NEXT('compra'),uc=r=>gsOrUsd(r.costog,r.costo),total=Math.round(rows.reduce((s,r)=>s+(r.tipo==='eq'?1:num(r.cant))*uc(r),0)/S.tc*100)/100;
-  const c={id,prov,f:d(0),nota:g('c-nota'),pago,vence:pago==='Crédito'?d(num(g('c-dias'))||0):null,tc:S.tc,items:rows.map(r=>r.tipo==='eq'?{tipo:'eq',mod:r.mod+(r.gb?' '+num(r.gb)+'GB':''),imei:r.imei}:{tipo:r.tipo,mod:r.nom,cod:r.cod||'',cant:num(r.cant),cuGs:uc(r),cu:usdOf(uc(r))}),total,pagos:[],por:quien()};
-  if(pago==='Contado'){c.pagos.push({f:d(0),monto:total,forma:g('c-fpago')});addMov('out','Compra C-'+id+' a '+prov+' ('+usd(total)+')',g('c-fpago'),total*S.tc)}
+  const c={id,prov,f:fc,cargada:atras?ahora():undefined,nota:g('c-nota'),pago,vence:pago==='Crédito'?dMas(fc,num(g('c-dias'))||0):null,tc:S.tc,items:rows.map(r=>r.tipo==='eq'?{tipo:'eq',mod:r.mod+(r.gb?' '+num(r.gb)+'GB':''),imei:r.imei}:{tipo:r.tipo,mod:r.nom,cod:r.cod||'',cant:num(r.cant),cuGs:uc(r),cu:usdOf(uc(r))}),total,pagos:[],por:quien()};
+  if(pago==='Contado'){c.pagos.push({f:fc,monto:total,forma:g('c-fpago')});if(!atras)addMov('out','Compra C-'+id+' a '+prov+' ('+usd(total)+')',g('c-fpago'),total*S.tc)}
   S.com.push(c);
-  for(const r of EQ)S.eq.push({imei:r.imei,mod:r.mod,gb:num(r.gb)||'',col:r.col||'—',cond:r.cond,bat:num(r.bat)||100,prov,costoGs:uc(r),costo:usdOf(uc(r)),precio:num(r.precio),gar:GAR[r.cond]||6,ing:d(0),est:'Disponible',hist:[{f:ahora(),t:'Comprado a '+prov+' ('+pago.toLowerCase()+') · C-'+id},{f:ahora(),t:'Ingresó a stock'}]});
+  for(const r of EQ)S.eq.push({imei:r.imei,mod:r.mod,gb:num(r.gb)||'',col:r.col||'—',cond:r.cond,bat:num(r.bat)||100,prov,costoGs:uc(r),costo:usdOf(uc(r)),precio:num(r.precio),gar:GAR[r.cond]||6,ing:fc,est:'Disponible',hist:[{f:ahora(),t:'Comprado a '+prov+' ('+pago.toLowerCase()+') · C-'+id+(atras?' · fecha de compra '+fmt(fc):'')},{f:ahora(),t:'Ingresó a stock'}]});
   for(const r of OT){const L=r.tipo==='acc'?S.acc:S.rs,n=num(r.cant),cg=uc(r);let a=L.find(x=>norm(x.nom)===norm(r.nom));
     if(!a){a=r.tipo==='acc'?{id:window.NEXT?window.NEXT('accesorio'):(S.an+=1),nom:r.nom,cat:r.cat||'ACCESORIOS',st:0,min:1,log:[]}:{id:window.NEXT?window.NEXT('repuesto'):S.rs.reduce((m,x)=>Math.max(m,x.id),0)+1,nom:r.nom,tipo:r.rtipo||'Otro',cal:'',cat:'REPUESTOS',st:0,min:1,log:[]};L.push(a)}
-    a.st=(a.st||0)+n;a.cosGs=cg;a.cos=usdOf(cg);if(num(r.precio))a.pre=num(r.precio);if(r.cod&&!a.cod)a.cod=r.cod;a.prov=prov;(a.log=a.log||[]).push({f:ahora(),t:'Entraron '+n+' u. · compra C-'+id+' a '+prov+' · costo '+gs(cg)+' c/u (cargado por '+quien()+')'})}
+    a.st=(a.st||0)+n;a.cosGs=cg;a.cos=usdOf(cg);if(num(r.precio))a.pre=num(r.precio);if(r.cod&&!a.cod)a.cod=r.cod;a.prov=prov;(a.log=a.log||[]).push({f:ahora(),t:'Entraron '+n+' u. · compra C-'+id+' a '+prov+(atras?' del '+fmt(fc):'')+' · costo '+gs(cg)+' c/u (cargado por '+quien()+')'})}
   const nE=EQ.length,nO=OT.reduce((s,r)=>s+num(r.cant),0);
-  save();document.getElementById('fcompra').reset();renderCompraForm();all();toast('Compra C-'+id+' registrada: '+[nE?nE+' equipo'+(nE>1?'s':''):'',nO?nO+' unidad'+(nO>1?'es':'')+' de productos':''].filter(Boolean).join(' y ')+' al stock');
+  save();document.getElementById('fcompra').reset();renderCompraForm();all();toast('Compra C-'+id+(atras?' del '+fmt(fc):'')+' registrada: '+[nE?nE+' equipo'+(nE>1?'s':''):'',nO?nO+' unidad'+(nO>1?'es':'')+' de productos':''].filter(Boolean).join(' y ')+' al stock');
 });
 document.getElementById('frep').addEventListener('submit',ev=>{ev.preventDefault();const g=id=>document.getElementById(id).value.trim();
   const n=num(g('r-cant'));if(!n){toast('Poné la cantidad');return}let r;
@@ -2882,6 +2886,6 @@ all();show();
 window.APP={get S(){return S},all,show,toast,save};
 };
 </script>
-<script src="sync.js?v=1796925093"></script>
+<script src="sync.js?v=1796925400"></script>
 </body>
 </html>

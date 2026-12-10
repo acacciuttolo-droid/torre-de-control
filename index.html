@@ -280,6 +280,14 @@ body.ini #kpis,body.ini .main>.bar{display:none}
 .ck.main{background:var(--teal,#0f766e)}.ck.main span,.ck.main b,.ck.main b small{color:#fff}
 .ck.in b{color:#047857}.ck.bad b{color:#b91c1c}
 .retbox{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--soft,#f8fafc)}.retbox h4{margin:0 0 6px;font-size:14px}
+
+.ost4{grid-template-columns:repeat(4,1fr)}
+.om2{grid-template-columns:repeat(2,1fr)}.otmoney small{margin-bottom:4px}
+.odacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.odacts select{width:auto;min-height:34px;margin:0}.odacts .meta{margin:0}
+.otd .obsbox{margin-top:16px}.otd .lnk{margin-top:10px;display:inline-block}.otd .odmap{margin-top:14px}
+
+.otcards.stk h4,.otcards.stk dt,.otcards.stk dd{text-align:left!important}.otcards.stk .otr{display:block;padding:6px 0}.otcards.stk .otr dt{font-size:12px;margin-bottom:1px}.otcards.stk .otr dd{text-align:left;font-size:14.5px}
+.otmoney b .meta{display:block;font:400 12.5px/1.35 inherit;color:var(--mut);background:none;padding:0;margin:4px 0 0;border:0;letter-spacing:0}.otmoney b .money{font:inherit}.otmoney b .meta b{font-size:inherit;color:inherit}
 </style>
 <style id="moderno">
 :root{--bg:light-dark(#f6f7f9,#09090b);--surf:light-dark(#ffffff,#131316);--ink:light-dark(#0f1115,#ededf0);--mut:light-dark(#6b7280,#8c909a);--line:light-dark(#eceef1,#24252b);--soft:light-dark(#f3f4f6,#1b1c21);--side:#09090b;--acc:#2f5bff;--acc2:light-dark(#eef2ff,#171e38);--r:14px;--sh:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.03)}
@@ -2069,11 +2077,24 @@ function renderRuta(){
   </div></div>`}).join(''):(rep===PA?'<p class="empty">No hay deliveries esperando repartidor.</p>':'<p class="empty">Sin paradas para hoy.</p>'));
 }
 function seg(id,opts,cur,key){document.getElementById(id).innerHTML=opts.map(([v,l,n])=>`<button class="${cur===v?'on':''}" data-seg="${key}" data-val="${v}">${l}${n!=null?' · '+n:''}</button>`).join('')}
-function ordDetHtml(o){const v=o.venta&&S.ven.find(x=>x.id===o.venta);return `<div>
-     <div class="specs"><div><span>Tipo</span><b>${esc(TIPOS[o.tipo])}</b></div><div><span>Equipo</span><b>${esc(oName(o))}</b></div><div><span>Cliente / destino</span><b>${esc(o.cli)}</b></div><div><span>Teléfono</span><b>${esc(o.tel||'—')}</b></div><div style="grid-column:1/-1"><span>Dirección</span><b>${esc(o.dir||'—')}</b></div>${v?`<div style="grid-column:1/-1"><span>Venta V-${v.id}</span><b>${esc(v.mod)} · ${gs(v.precio)} · ${esc(formasTxt(v))}</b></div>`:''}<div><span>A cobrar</span><b>${cobroTxt(o)}</b></div><div><span>Delivery</span><b>${o.dlv?gs(o.dlv)+' · '+esc(o.dlvf):'—'}</b></div>${o.notas?`<div style="grid-column:1/-1"><span>Notas</span><b>${esc(o.notas)}</b></div>`:''}</div>
-     ${ui.obsEd===o.id?`<div class="obsbox"><b>Indicaciones para el delivery</b><textarea id="obs-ed" rows="2">${esc(o.obs||'')}</textarea><div class="acts"><button class="pri sm" data-obsedok="${o.id}">Guardar</button><button class="sm" data-obsedx="1">Cancelar</button></div></div>`:obsBox(o)+(abierta(o)&&!esDelivery()?`<button class="lnk" data-obsed="${o.id}">${o.obs?'Editar indicaciones':'+ Agregar indicaciones para el delivery'}</button>`:'')}${coordsOf(o)||o.dir?`<div class="odmap">${miniMap(o)}${coordsOf(o)?`<div class="meta">📍 ≈ ${kmTxt(distKm(TIENDA,coordsOf(o)))} km del local</div>`:''}</div>`:''}<div class="row" style="justify-content:flex-start;gap:8px;margin-top:8px;flex-wrap:wrap">${abierta(o)&&!esDelivery()?`<label class="meta" for="ra-${o.id}">Responsable</label><select id="ra-${o.id}" class="sm" style="width:auto;min-height:34px" data-reasig="${o.id}"><option value="">${o.resp===PA?'Asignar a…':'Cambiar a…'}</option>${[...REPARTO,'Juan (técnico)',PA].filter(r=>r!==o.resp).map(r=>`<option>${esc(r)}</option>`).join('')}</select>`:''}${mapsBtns(o)}${['tecnico','garantia'].includes(o.tipo)&&waResumen(o)?`<a class="btn sm pri" href="${waResumen(o)}" target="_blank" rel="noopener" data-waenv="${o.id}">Mandar resumen por WhatsApp</a>`:wa(o.tel)?`<a class="btn sm" href="${wa(o.tel)}" target="_blank" rel="noopener">WhatsApp</a>`:''}${['tecnico','garantia'].includes(o.tipo)&&!wa(o.tel)?'<span class="meta">Cargá el teléfono del proveedor para mandar el resumen por WhatsApp</span>':''}</div>
+function ordDetHtml(o){const v=o.venta&&S.ven.find(x=>x.id===o.venta),row=(l,x)=>`<div class="otr"><dt>${l}</dt><dd>${x}</dd></div>`,mut='<span class="mut">—</span>';
+  const fin=!abierta(o)&&!o.anul,camino=['en camino','entregado'].includes(o.est)||o.llevado||fin,asig=o.resp&&o.resp!==PA;
+  const st=[['Creado',true],['Asignado',asig||camino],[['tecnico','garantia'].includes(o.tipo)?'Enviado':'En camino',camino],['Completado',fin]],cur=o.anul?-1:(st.map(x=>x[1]).lastIndexOf(true));
+  const steps=o.anul?'':`<ol class="otst ost4">${st.map(([l,ok],n)=>`<li class="${n<cur||fin?'done':n===cur?'cur':''}"><i></i><span>${l}</span></li>`).join('')}</ol>`;
+  const telv=o.tel?(wa(o.tel)?`<a href="${esc(wa(o.tel))}" target="_blank" rel="noopener">${esc(o.tel)}</a>`:esc(o.tel)):mut;
+  return `<div class="otd">${steps}
+  <div class="otcards stk">
+   <section><h4>Cliente / destino</h4><dl>${row('Nombre',esc(o.cli))}${row('Teléfono',telv)}${row('Dirección',o.dir?esc(o.dir):coordsOf(o)?'<span class="mut">Por ubicación de Maps</span>':mut)}</dl></section>
+   <section><h4>Movimiento</h4><dl>${row('Tipo',esc(TIPOS[o.tipo]))}${row('Responsable',o.resp&&o.resp!==PA?esc(o.resp):'<span class="urg">Sin asignar</span>')}${row('Creado',esc((o.creado&&o.creado.f)||'—')+(o.creado&&o.creado.por?' · '+esc(o.creado.por.split(' ')[0]):''))}</dl></section>
+   <section><h4>Qué lleva</h4><dl>${row('Producto',esc(oName(o)))}${v?row('Venta',`<a href="#" data-vo="${v.id}">V-${v.id}</a> · ${gs(v.precio)}`)+row('Pagó con',esc(formasTxt(v))):row('Venta',mut)}</dl></section>
+  </div>
+  <div class="otmoney om2"><div class="${o.cob?'ok':/pagado/i.test(cobroTxt(o))?'ok':'debe'}"><small>A cobrar al entregar</small><b>${cobroTxt(o)}</b></div><div><small>Delivery</small><b>${o.dlv?gs(o.dlv):'Sin costo'}</b>${o.dlv&&o.dlvf?`<small style="margin:2px 0 0">${esc(o.dlvf)}</small>`:''}</div></div>
+  ${o.notas?`<div class="otmot"><h4>Notas</h4><p>${esc(o.notas)}</p></div>`:''}
+  ${ui.obsEd===o.id?`<div class="obsbox"><b>Indicaciones para el delivery</b><textarea id="obs-ed" rows="2">${esc(o.obs||'')}</textarea><div class="acts"><button class="pri sm" data-obsedok="${o.id}">Guardar</button><button class="sm" data-obsedx="1">Cancelar</button></div></div>`:obsBox(o)+(abierta(o)&&!esDelivery()?`<button class="lnk" data-obsed="${o.id}">${o.obs?'Editar indicaciones':'+ Agregar indicaciones para el delivery'}</button>`:'')}
+  ${coordsOf(o)||o.dir?`<div class="odmap">${miniMap(o)}${coordsOf(o)?`<div class="meta">📍 ≈ ${kmTxt(distKm(TIENDA,coordsOf(o)))} km del local</div>`:''}</div>`:''}
+  <div class="odacts">${abierta(o)&&!esDelivery()?`<label class="meta" for="ra-${o.id}">Responsable</label><select id="ra-${o.id}" class="sm" style="width:auto;min-height:34px" data-reasig="${o.id}"><option value="">${o.resp===PA?'Asignar a…':'Cambiar a…'}</option>${[...REPARTO,'Juan (técnico)',PA].filter(r=>r!==o.resp).map(r=>`<option>${esc(r)}</option>`).join('')}</select>`:''}${mapsBtns(o)}${['tecnico','garantia'].includes(o.tipo)&&waResumen(o)?`<a class="btn sm pri" href="${waResumen(o)}" target="_blank" rel="noopener" data-waenv="${o.id}">Mandar resumen por WhatsApp</a>`:wa(o.tel)?`<a class="btn sm" href="${wa(o.tel)}" target="_blank" rel="noopener">WhatsApp</a>`:''}${['tecnico','garantia'].includes(o.tipo)&&!wa(o.tel)?'<span class="meta">Cargá el teléfono del proveedor para mandar el resumen por WhatsApp</span>':''}</div>
      ${['tecnico','garantia'].includes(o.tipo)?`<div class="f2" style="margin-top:8px"><div><label for="ot-${o.id}" style="margin-top:0">Transportadora</label><select id="ot-${o.id}"><option value="">No, va directo</option>${[...new Set([...TRANSP,o.transp].filter(Boolean))].map(t=>`<option ${t===o.transp?'selected':''}>${esc(t)}</option>`).join('')}</select></div><div><label for="og-${o.id}" style="margin-top:0">N.º de guía</label><input id="og-${o.id}" value="${esc(o.guia||'')}"></div></div><div class="acts"><button class="sm" data-guiaok="${o.id}">Guardar transportadora y guía</button>${abierta(o)&&!o.llevado?`<button class="sm" data-llevado="${o.id}">Marcar: ya se entregó${o.transp?' en la transportadora':''}</button>`:''}${abierta(o)?`<button class="pri sm" data-volvio="${o.id}">Volvió a la tienda</button>`:''}</div>`:''}
-     ${ordAnHtml(o)}<h3 style="font-size:14px;margin-top:10px">Registro</h3><div>${creTxt(o)}</div><ul class="hist">${o.log.slice().reverse().map(logLi).join('')||'<li>Sin movimientos.</li>'}</ul></div>`}
+     ${ordAnHtml(o)}<div class="otlog"><h4>Registro</h4><div class="meta" style="margin-bottom:4px">${creTxt(o)}</div><ul class="hist">${o.log.slice().reverse().map(logLi).join('')||'<li>Sin movimientos.</li>'}</ul></div></div>`}
 function renderOrd(){
   const f=ui.ordF,F={abiertas:abierta,todas:()=>true,cerradas:o=>!abierta(o)};
   seg('segOrd',[['abiertas','Abiertos',S.ord.filter(abierta).length],['cerradas','Cerrados',S.ord.filter(o=>!abierta(o)).length],['todas','Todos',S.ord.length]],f,'ordF');
@@ -2861,6 +2882,6 @@ all();show();
 window.APP={get S(){return S},all,show,toast,save};
 };
 </script>
-<script src="sync.js?v=1796851887"></script>
+<script src="sync.js?v=1796922542"></script>
 </body>
 </html>

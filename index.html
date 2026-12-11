@@ -352,6 +352,83 @@ button.wide{width:100%}
 @media(max-width:1000px){.chero,.cajag{grid-template-columns:1fr}.chbig{font-size:44px}}
 @media(max-width:600px){.chl,.chr{padding:20px}.chbig{font-size:38px}.txpanel .txbar{grid-template-columns:1fr 1fr}.txpanel .txbar .txq{grid-column:1/-1;order:-1}.txtot{grid-template-columns:1fr 1fr 1fr}.tt{padding:8px 10px}.tt b{font-size:13.5px}.chtot b{font-size:14px}}
 
+
+/* ===== Nueva venta v2 ===== */
+#v-vender .pos{grid-template-columns:minmax(0,1.5fr) minmax(360px,1fr)}
+#v-vender .posL{padding:22px}
+.posbar{display:flex;gap:10px}.posbar input.big{flex:1;margin:0;min-height:54px;font-size:17px;border-radius:16px;padding-left:46px;background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237b8893' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 16px center/20px;border:1px solid transparent}
+.posbar input.big:focus{background-color:var(--surf);border-color:var(--teal2,#4fb2b6);box-shadow:0 0 0 4px rgba(79,178,182,.15)}
+.posbar button{margin:0;min-height:54px;border-radius:16px;padding:0 18px}
+#posCat{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:14px 0 12px;padding:4px;background:var(--soft);border-radius:14px;gap:4px}#posCat::-webkit-scrollbar{display:none}
+#posCat button{flex:0 0 auto;border:0;background:transparent;border-radius:10px;min-height:36px;padding:0 14px;color:var(--mut);font-weight:600}
+#posCat button.on{background:var(--surf);color:var(--ink);box-shadow:0 1px 4px rgba(16,24,40,.1)}
+#v-vender .tiles{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;max-height:68vh}
+#v-vender .tile{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:12px;min-height:150px;gap:3px}
+#v-vender .tile:hover:not(:disabled){border-color:var(--teal2,#4fb2b6);transform:translateY(-2px);box-shadow:0 10px 24px -10px rgba(42,138,144,.35)}
+#v-vender .tile:active:not(:disabled){transform:scale(.98)}
+#v-vender .tile b{font-size:14px;line-height:1.25;margin-top:4px}
+#v-vender .tile small{font-size:12px;line-height:1.3;color:var(--mut)}
+#v-vender .tile .tp{margin-top:auto;padding-top:8px;font:700 15px/1.2 "Fira Sans",Inter,sans-serif;color:var(--acc,#2a8a90)}
+#v-vender .tile:disabled{opacity:.45}
+.posR{padding:0!important;overflow:hidden;display:flex;flex-direction:column;max-height:calc(100vh - 40px)}
+.posR>*{padding-left:22px;padding-right:22px}
+.tkhead{display:flex;justify-content:space-between;align-items:center;padding-top:20px;padding-bottom:12px}
+.tkhead h2{margin:0;font-size:20px}.tkhead .meta{display:block;margin-top:2px}
+button.ghost{background:transparent;border-color:var(--line);color:var(--mut)}button.ghost:hover{color:var(--coral);border-color:var(--coral)}
+.posR{overflow-y:auto}
+#tkLines{padding-bottom:6px}
+.tline{display:grid;grid-template-columns:42px minmax(0,1fr);grid-template-areas:"ic inf" "ic r";column-gap:12px;row-gap:6px;padding:12px;margin-bottom:8px;border-radius:16px;background:var(--soft);border:0}
+.tlic{grid-area:ic;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--surf);overflow:hidden}
+.tlic img{width:100%;height:100%;object-fit:cover}.tlic svg{width:24px;height:24px}
+.tlinf{grid-area:inf;min-width:0}.tlinf strong{display:block;font-size:14px;line-height:1.3}.tlinf .meta{font-size:12px;margin-top:1px}.tlinf .pill{margin-top:4px}
+.tlr{grid-area:r;display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.tlr .qty{display:flex;align-items:center;gap:4px}
+.tlr .qty button{min-height:32px;width:32px;padding:0;justify-content:center;border-radius:10px;margin:0}
+.tlr .qty input{width:130px;min-height:36px;margin:0;border-radius:10px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;background:var(--surf)}
+.tlr .qty .money{min-width:22px;text-align:center;font-weight:700}
+.tktot{display:flex;justify-content:space-between;align-items:center;margin:6px 0 4px;padding:16px 18px;border-radius:18px;color:#fff;background:linear-gradient(135deg,#2c363e 0%,#2a6f75 100%)}
+.tktot span{font-weight:600;font-size:14px;opacity:.9}.tktot small{display:block;font-size:12px;font-weight:500;opacity:.75}
+.tktot strong{font:800 26px/1 "Fira Sans",Inter,sans-serif;font-variant-numeric:tabular-nums;color:#fff}
+.tkempty{text-align:center;padding:26px 10px;border:2px dashed var(--line);border-radius:18px;color:var(--mut)}
+.tkempty span{font-size:30px;display:block}.tkempty b{display:block;color:var(--ink);margin-top:6px}.tkempty small{display:block;margin-top:2px}
+.tksec{padding-top:16px;padding-bottom:16px;border-top:1px solid var(--line)}
+.tkst{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;margin-bottom:4px;color:var(--ink)}
+.tkst span{display:grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--acc2);color:var(--acc);font-size:13px}
+.tksec label,.tklb{display:block;margin-top:10px;font-size:13px}
+.tksec input,.tksec select,.tksec textarea{border-radius:12px}
+.clik{display:flex;gap:10px;align-items:center;margin-top:10px;padding:9px 12px;border-radius:12px;background:light-dark(#ecfdf5,#12352a);color:light-dark(#065f46,#86efac)}
+.clik span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#10b981;color:#fff;font-size:12px;font-weight:800}
+.clik b{display:block;font-size:13px}.clik small{font-size:12px;opacity:.85}
+.vchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;border-radius:14px}
+.vchips button{margin:0;display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 14px 4px 5px;border-radius:99px;border:1px solid var(--line);background:var(--surf);font-weight:600;color:var(--ink)}
+.vchips button i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--soft);font-style:normal;font-weight:800;color:var(--mut)}
+.vchips button.on{background:var(--acc,#2a8a90);border-color:var(--acc,#2a8a90);color:#fff}.vchips button.on i{background:rgba(255,255,255,.22);color:#fff}
+.vchips.need{animation:vneed .5s 2;outline:2px solid var(--coral);outline-offset:4px}
+@keyframes vneed{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.tkent{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.tkent button{margin:0;min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--surf);font-weight:600;color:var(--ink);justify-content:center;gap:8px}
+.tkent button b{font-size:18px}
+.tkent button.on{border-color:var(--acc,#2a8a90);background:var(--acc2);color:var(--acc,#2a8a90);box-shadow:inset 0 0 0 1px var(--acc,#2a8a90)}
+.tkfoot{position:sticky;bottom:0;padding-top:14px;padding-bottom:18px;background:linear-gradient(to bottom,rgba(255,255,255,0),var(--surf) 30%);margin-top:auto}
+.tkfoot .cobrar{margin:0;min-height:62px;border-radius:18px;font-size:21px;box-shadow:0 12px 24px -12px rgba(42,138,144,.6)}
+.tkfoot .cobrar:disabled{box-shadow:none;opacity:.5}
+.tksec label.chk{display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:13.5px;font-weight:500;color:var(--ink);margin-top:10px}
+#tk-cli::-webkit-calendar-picker-indicator{opacity:0;display:none!important}
+#payM .mbox{max-width:640px;border-radius:26px;padding:24px}
+#payM .pmbig{padding:18px;border-radius:20px;background:var(--soft);margin:6px 0 12px}
+#payM #pm-amt{border-radius:16px;min-height:58px;font-size:26px!important}
+#pmChips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#pmChips button{margin:0;min-height:50px;border-radius:14px;justify-content:center;text-align:center;font-weight:600;font-size:13.5px;white-space:normal;line-height:1.2;padding:6px 8px;background:var(--surf);border:1px solid var(--line);color:var(--ink)}
+#pmChips button:hover:not(:disabled){border-color:var(--acc,#2a8a90);background:var(--acc2)}
+#pmChips button.k3{background:var(--acc2);border-color:transparent;color:var(--acc,#2a8a90);font-weight:700}
+#pmChips button.warn{grid-column:1/-1;background:light-dark(#fff7ed,#3a2a14);border:1px dashed #f59e0b;color:#b45309}
+#pmChips kbd{font-size:10px;opacity:.6;margin-left:4px}
+#pmList .pline{padding:12px 14px;border-radius:14px;background:var(--soft);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+#payM #pmOk{min-height:56px!important;border-radius:16px;width:100%;font-size:18px!important;justify-content:center}
+@media(max-width:600px){#pmChips{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){#v-vender .pos{grid-template-columns:1fr}.posR{max-height:none;overflow:visible}#v-vender .tiles{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));max-height:56vh}}
+@media(max-width:600px){#v-vender .posL{padding:14px}.posR>*{padding-left:14px;padding-right:14px}.tlr .qty input{width:110px}.tktot strong{font-size:22px}}
+
 .ost4{grid-template-columns:repeat(4,1fr)}
 .om2{grid-template-columns:repeat(2,1fr)}.otmoney small{margin-bottom:4px}
 .odacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.odacts select{width:auto;min-height:34px;margin:0}.odacts .meta{margin:0}
@@ -813,31 +890,44 @@ body.ovlon:before{content:"";position:fixed;inset:0;background:rgba(20,26,30,.45
   <section class="view" id="v-vender">
     <div class="pos">
       <div class="panel posL">
-        <div class="posbar"><input id="pq2" class="big" placeholder="Buscar: modelo, color, accesorio…" aria-label="Buscar producto" autocomplete="off"><button class="pri" data-codopen="1" title="También se abre sola al escanear">Código <kbd style="font:600 11px Inter,sans-serif;background:rgba(255,255,255,.2);border-radius:5px;padding:1px 5px">F2</kbd></button></div>
+        <div class="posbar"><input id="pq2" class="big" placeholder="Buscar modelo, color, IMEI, accesorio…" aria-label="Buscar producto" autocomplete="off"><button class="pri" data-codopen="1" title="También se abre sola al escanear">Código <kbd style="font:600 11px Inter,sans-serif;background:rgba(255,255,255,.2);border-radius:5px;padding:1px 5px">F2</kbd></button></div>
         <div class="ph" style="margin-top:12px"><h3 style="font-size:13px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.05em">Atajos</h3><span class="meta" id="atjHelp"></span></div>
         <div class="atj" id="atj"></div>
         <div class="seg" id="posCat"></div>
         <div class="tiles" id="tiles"></div>
       </div>
       <div class="panel posR">
-        <div class="ph"><h2>Ticket</h2><button class="sm warn" data-tkclr="1">Vaciar</button></div>
+        <div class="tkhead"><div><h2>Ticket</h2><span class="meta" id="tkCount">Sin productos</span></div><button class="sm ghost" data-tkclr="1">Vaciar</button></div>
         <div id="tkLines"></div>
-        <div class="f2">
-          <div><label for="tk-cli">Cliente</label><input id="tk-cli" placeholder="Consumidor final"></div>
-          <div><label for="tk-ci">CI o RUC</label><input id="tk-ci" placeholder="1.234.567"></div>
-          <div><label for="tk-tel">WhatsApp</label><input id="tk-tel" inputmode="tel" placeholder="0981 000 000"></div>
-          <div><label for="tk-vend">Vendedora</label><select id="tk-vend"></select></div>
-          <div><label for="tk-ent">Entrega</label><select id="tk-ent"><option value="tienda">Retira en tienda</option><option value="delivery">Delivery</option></select></div>
-          <div><label for="tk-fact">N.º de factura (opcional)</label><input id="tk-fact" placeholder="001-001-…"></div>
-          <div class="dl"><label for="tk-resp">Repartidor</label><select id="tk-resp"></select></div>
-          <div class="dl"><label for="tk-dlv">Costo del delivery (Gs.)</label><input id="tk-dlv" inputmode="numeric" placeholder="0"></div>
-          <div class="dl full"><label for="tk-dir">Dirección</label><input id="tk-dir" placeholder="Calle, número, barrio, ciudad"></div>
-          <div class="dl full"><label for="tk-obs">Indicaciones para el delivery <span class="meta">(las ve solo el repartidor, no el cliente)</span></label><div class="obsch" id="tk-obs-ch"></div><textarea id="tk-obs" rows="2" placeholder="Ej.: entregar en transportadora TSI, el pago es en destino"></textarea></div>
-          <div class="dl full"><label for="tk-maps">Ubicación de Google Maps <span class="meta">(pegá el link que manda el cliente)</span></label><input id="tk-maps" inputmode="url" placeholder="https://maps.app.goo.gl/…" autocomplete="off"><div class="mpv" id="tk-maps-pv"></div></div>
-          <div class="dl"><label for="tk-dlvf">Cómo se cobra el delivery</label><select id="tk-dlvf"><option value="Efectivo">Efectivo aparte</option><option value="Junto">Junto con el producto</option><option value="Gratis">Gratis (miércoles)</option></select></div>
-          <div class="dl" style="display:flex;align-items:end"><label class="chk"><input type="checkbox" id="tk-cobra" checked> Contra entrega: paga al recibir (el repartidor cobra y confirma)</label></div>
-        </div>
-        <button class="cobrar" id="tkCobrar" data-cobrarpos="1">Cobrar</button>
+        <section class="tksec">
+          <div class="tkst"><span>1</span>Cliente</div>
+          <div class="f2">
+            <div><label for="tk-ci">CI o RUC</label><input id="tk-ci" placeholder="1.234.567" autocomplete="off"></div>
+            <div><label for="tk-tel">WhatsApp</label><input id="tk-tel" inputmode="tel" placeholder="0981 000 000" autocomplete="off"></div>
+            <div class="full"><label for="tk-cli">Nombre o razón social</label><input id="tk-cli" list="dlCli" placeholder="Consumidor final" autocomplete="off"><datalist id="dlCli"></datalist></div>
+          </div>
+          <div id="tkCliHint"></div>
+        </section>
+        <section class="tksec">
+          <div class="tkst"><span>2</span>Venta</div>
+          <label class="tklb">¿Quién vende?</label><div class="vchips" id="tkVendCh"></div><select id="tk-vend" hidden></select>
+          <label class="tklb">Entrega</label><div class="tkent"><button type="button" data-tkent="tienda"><b>🏬</b>Retira en tienda</button><button type="button" data-tkent="delivery"><b>🛵</b>Delivery</button></div>
+          <select id="tk-ent" hidden><option value="tienda">Retira en tienda</option><option value="delivery">Delivery</option></select>
+          <label class="tklb" for="tk-fact">N.º de factura <span class="meta">(opcional)</span></label><input id="tk-fact" placeholder="001-001-0001234" autocomplete="off">
+        </section>
+        <section class="tksec dl">
+          <div class="tkst"><span>3</span>Delivery</div>
+          <div class="f2">
+            <div><label for="tk-resp">Repartidor</label><select id="tk-resp"></select></div>
+            <div><label for="tk-dlv">Costo del delivery (Gs.)</label><input id="tk-dlv" inputmode="numeric" placeholder="0"></div>
+            <div class="full"><label for="tk-dir">Dirección</label><input id="tk-dir" placeholder="Calle, número, barrio, ciudad"></div>
+            <div class="full"><label for="tk-maps">Ubicación de Google Maps <span class="meta">(pegá el link que manda el cliente)</span></label><input id="tk-maps" inputmode="url" placeholder="https://maps.app.goo.gl/…" autocomplete="off"><div class="mpv" id="tk-maps-pv"></div></div>
+            <div class="full"><label for="tk-obs">Indicaciones para el repartidor <span class="meta">(no las ve el cliente)</span></label><div class="obsch" id="tk-obs-ch"></div><textarea id="tk-obs" rows="2" placeholder="Ej.: entregar en transportadora TSI, el pago es en destino"></textarea></div>
+            <div><label for="tk-dlvf">Cómo se cobra el delivery</label><select id="tk-dlvf"><option value="Efectivo">Efectivo aparte</option><option value="Junto">Junto con el producto</option><option value="Gratis">Gratis (miércoles)</option></select></div>
+            <div style="display:flex;align-items:end"><label class="chk"><input type="checkbox" id="tk-cobra" checked> Contra entrega: paga al recibir</label></div>
+          </div>
+        </section>
+        <div class="tkfoot"><button class="cobrar" id="tkCobrar" data-cobrarpos="1">Cobrar</button></div>
       </div>
     </div>
     <div class="panel"><div class="ph"><h2>Ventas de hoy</h2><span class="money" id="v-sum"></span></div><div id="vlist"></div></div>
@@ -2577,9 +2667,12 @@ function renderPOS(){
   renderAtj();const adm=document.body.classList.contains('admin');
   document.getElementById('tiles').innerHTML=M.length?M.slice(0,120).map(x=>`<button class="tile" style="--c:${CCOL[x.cat]}" data-add="${esc(x.k)}" ${x.dis?'disabled':''}>${adm?`<span class="pin ${favHas(favKey(x.k))?'on':''}" data-pin="${esc(x.k)}" role="button" aria-label="Fijar en atajos" title="Fijar en atajos">${favHas(favKey(x.k))?'★':'☆'}</span>`:''}${x.pic?`<span class="tim">${x.pic}</span>`:`<span class="ini">${esc(x.ini)}</span>`}<b>${esc(x.t)}</b><small>${esc(x.sub)}</small><span class="tp">${gs(x.pre)}</span></button>`).join(''):'<p class="empty" style="grid-column:1/-1">Nada coincide con la búsqueda.</p>';
   const tot=tkTotal();
-  document.getElementById('tkLines').innerHTML=TK.it.length?TK.it.map((i,n)=>`<div class="tline"><div style="display:flex;gap:10px;align-items:center">${i.t==='acc'?`<span class="ath" style="width:36px;height:36px">${pic(S.acc.find(a=>a.id===i.id)||{nom:i.nom})}</span>`:''}<div><strong>${esc(i.nom)}</strong>${i.t==='eq'?`<div class="meta">IMEI ${esc(i.imei)}</div>`:''}${i.t==='rep'?`<div class="meta">${i.sal?'Repuesto que sacó el técnico · '+esc(i.para||''):'Repuesto del stock'}</div>${i.sal&&ui.rsAsk===i.sal&&(S.sto||[]).some(o=>OT_OPEN(o)&&otSaldo(o))?`<div class="rsask"><b>¿Este repuesto es para una orden de servicio técnico?</b><div class="f2" style="margin-top:6px"><select id="rsask-ot" aria-label="Orden de servicio"><option value="">Elegí la orden…</option>${(S.sto||[]).filter(o=>OT_OPEN(o)&&otSaldo(o)).map(o=>`<option value="${o.id}">${esc(otNum(o)+' · '+o.cli+' · '+o.mod+' · saldo '+gs(otSaldo(o)))}</option>`).join('')}</select><div style="display:flex;gap:6px"><button type="button" class="sm pri" data-rslink="${n}">Sí, cobrar la orden</button><button type="button" class="sm" data-rsno="1">No, se vende suelto</button></div></div></div>`:''}`:''}${!i.pre?'<span class="pill grn">regalo</span>':''}</div></div>
-    ${i.t==='acc'?`<div class="qty"><button type="button" class="sm" data-qty="${n}" data-d="-1" aria-label="Menos">−</button><span class="money">${i.cant}</span><button type="button" class="sm" data-qty="${n}" data-d="1" aria-label="Más">+</button></div>`:'<span></span>'}
-    <div class="qty"><input data-tkp="${n}" inputmode="numeric" value="${i.pre}" aria-label="Precio"><button type="button" class="sm warn" data-tkdel="${n}" aria-label="Quitar">✕</button></div></div>`).join('')+`<div class="row" style="padding:10px 0 2px"><strong>Total</strong><strong class="money" style="font-size:18px">${gs(tot)}</strong></div>`:'<p class="empty">Tocá un producto o escaneá un IMEI para empezar.</p>';
+  document.getElementById('tkLines').innerHTML=TK.it.length?TK.it.map((i,n)=>`<div class="tline"><span class="tlic t-${i.t}">${i.t==='acc'?pic(S.acc.find(a=>a.id===i.id)||{nom:i.nom}):i.t==='eq'?'📱':i.t==='rep'?'🔩':'🛠️'}</span><div class="tlinf"><strong>${esc(i.nom)}</strong>${i.t==='eq'?`<div class="meta">IMEI ${esc(i.imei)}</div>`:''}${i.t==='rep'?`<div class="meta">${i.sal?'Repuesto que sacó el técnico · '+esc(i.para||''):'Repuesto del stock'}</div>${i.sal&&ui.rsAsk===i.sal&&(S.sto||[]).some(o=>OT_OPEN(o)&&otSaldo(o))?`<div class="rsask"><b>¿Este repuesto es para una orden de servicio técnico?</b><div class="f2" style="margin-top:6px"><select id="rsask-ot" aria-label="Orden de servicio"><option value="">Elegí la orden…</option>${(S.sto||[]).filter(o=>OT_OPEN(o)&&otSaldo(o)).map(o=>`<option value="${o.id}">${esc(otNum(o)+' · '+o.cli+' · '+o.mod+' · saldo '+gs(otSaldo(o)))}</option>`).join('')}</select><div style="display:flex;gap:6px"><button type="button" class="sm pri" data-rslink="${n}">Sí, cobrar la orden</button><button type="button" class="sm" data-rsno="1">No, se vende suelto</button></div></div></div>`:''}`:''}${!i.pre?'<span class="pill grn">regalo</span>':''}</div>
+    <div class="tlr">${i.t==='acc'?`<div class="qty"><button type="button" class="sm" data-qty="${n}" data-d="-1" aria-label="Menos">−</button><span class="money">${i.cant}</span><button type="button" class="sm" data-qty="${n}" data-d="1" aria-label="Más">+</button></div>`:'<span></span>'}
+    <div class="qty"><input data-tkp="${n}" inputmode="numeric" value="${i.pre}" aria-label="Precio"><button type="button" class="sm warn" data-tkdel="${n}" aria-label="Quitar">✕</button></div></div></div>`).join('')+`<div class="tktot"><span>Total a cobrar<small>${TK.it.reduce((a,i)=>a+(i.cant||1),0)} artículo${TK.it.reduce((a,i)=>a+(i.cant||1),0)>1?'s':''}</small></span><strong class="money">${gs(tot)}</strong></div>`:'<div class="tkempty"><span>🛒</span><b>El ticket está vacío</b><small>Tocá un producto de la izquierda o escaneá un IMEI (F2).</small></div>';
+  {const n=TK.it.reduce((a,i)=>a+(i.cant||1),0),c=document.getElementById('tkCount');if(c)c.textContent=n?n+' artículo'+(n>1?'s':''):'Sin productos';
+   const sv=document.getElementById('tk-vend'),vc=document.getElementById('tkVendCh');if(vc)vc.innerHTML=VEND.map(x=>`<button type="button" class="${sv.value===x?'on':''}" data-vchip="${esc(x)}"><i>${esc(x.slice(0,1))}</i>${esc(x)}</button>`).join('');
+   const ev=document.getElementById('tk-ent').value;document.querySelectorAll('[data-tkent]').forEach(b=>b.classList.toggle('on',b.dataset.tkent===ev))}
   const b=document.getElementById('tkCobrar');b.disabled=!TK.it.length;b.textContent=TK.it.length?'Cobrar '+gs(tot):'Cobrar';
   const del=document.getElementById('tk-ent').value==='delivery';document.querySelectorAll('.posR .dl').forEach(x=>x.style.display=del?'':'none');
   if(document.getElementById('payM').classList.contains('on'))renderPay();
@@ -2598,14 +2691,21 @@ function renderPay(){
   g('pmOk').disabled=falta!==0;
   if(!ui.canje&&falta>0&&document.activeElement!==g('pm-amt'))g('pm-amt').value=falta.toLocaleString('es-PY');
 }
-function openPay(){if(!TK.it.length)return;if(!document.getElementById('tk-vend').value){toast('Elegí la vendedora');document.getElementById('tk-vend').focus();return}
+function openPay(){if(!TK.it.length)return;if(!document.getElementById('tk-vend').value){toast('Elegí quién vende');const c=document.getElementById('tkVendCh');c.classList.remove('need');void c.offsetWidth;c.classList.add('need');c.scrollIntoView({block:'center',behavior:'smooth'});return}
   document.getElementById('payM').classList.add('on');ui.canje=false;renderPay();const a=document.getElementById('pm-amt');a.value=Math.max(0,tkTotal()-tkPag()).toLocaleString('es-PY');a.focus();a.select()}
 function addPay(fo){const falta=tkTotal()-tkPag();if(falta<=0)return;
   if(fo==='Canje'){ui.canje=true;renderPay();document.getElementById('cj-m').focus();return}
   let m=num(document.getElementById('pm-amt').value)||falta;
   if(m>falta){if(fo==='Efectivo'){TK.vuelto=(TK.vuelto||0)+m-falta;m=falta}else{toast('Ese monto supera lo que falta cobrar');return}}
   TK.pg.push({fo,m});document.getElementById('pm-amt').value='';renderPay();const a=document.getElementById('pm-amt');a.focus();if(tkTotal()-tkPag()>0){a.value=(tkTotal()-tkPag()).toLocaleString('es-PY');a.select()}}
-function renderVentaForm(pre){TK={it:[],pg:[]};['tk-cli','tk-ci','tk-tel','tk-fact','tk-dir','tk-dlv','tk-obs'].forEach(id=>document.getElementById(id).value='');document.getElementById('tk-ent').value='tienda';document.getElementById('tk-dlvf').value=hoy.getDay()===3?'Gratis':'Efectivo';document.getElementById('tk-cobra').checked=true;document.getElementById('tk-resp').value=PA;if(pre)tkAdd('eq:'+pre);renderPOS()}
+function renderVentaForm(pre){TK={it:[],pg:[]};['tk-cli','tk-ci','tk-tel','tk-fact','tk-dir','tk-dlv','tk-obs'].forEach(id=>document.getElementById(id).value='');document.getElementById('tk-ent').value='tienda';document.getElementById('tk-dlvf').value=hoy.getDay()===3?'Gratis':'Efectivo';document.getElementById('tk-cobra').checked=true;document.getElementById('tk-resp').value=PA;{const sv=document.getElementById('tk-vend'),me=window.ME&&window.ME.nombre&&VEND.find(x=>norm(window.ME.nombre).startsWith(norm(x)));if(!sv.value&&me)sv.value=me}cliDl();cliHint();if(pre)tkAdd('eq:'+pre);renderPOS()}
+const ciD=x=>String(x||'').replace(/\D/g,'');const CLI_X=/^(consumidor final|cliente (st|ocasional)|-)?$/i;
+function cliList(){const M=new Map();(S.ven||[]).filter(v=>!v.anul&&!CLI_X.test((v.cli||'').trim())).forEach(v=>{const k=ciD(v.ci)||norm(v.cli);const o=M.get(k)||{cli:v.cli,ci:v.ci||'',tel:v.tel||'',n:0,f:''};o.n++;if((v.f||'')>=o.f){o.f=v.f||'';o.cli=v.cli;if(v.ci)o.ci=v.ci;if(v.tel)o.tel=v.tel}M.set(k,o)});return [...M.values()]}
+function cliDl(){const d=document.getElementById('dlCli');if(d)d.innerHTML=cliList().sort((a,b)=>b.f.localeCompare(a.f)).slice(0,600).map(c=>`<option value="${esc(c.cli)}">${esc((c.ci?'CI '+c.ci:'')+(c.tel?' · '+c.tel:''))}</option>`).join('')}
+function cliHint(src){const g=id=>document.getElementById(id),h=g('tkCliHint');if(!h)return;const ci=ciD(g('tk-ci').value),nm=norm(g('tk-cli').value);let c=null;const L=cliList();
+  if(ci.length>=5)c=L.find(x=>ciD(x.ci)===ci);if(!c&&src==='cli'&&nm.length>3)c=L.find(x=>norm(x.cli)===nm);
+  if(c){if(src==='ci'&&!g('tk-cli').value.trim())g('tk-cli').value=c.cli;if(src==='cli'&&!g('tk-ci').value.trim()&&c.ci)g('tk-ci').value=c.ci;if(!g('tk-tel').value.trim()&&c.tel)g('tk-tel').value=c.tel;
+    h.innerHTML=`<div class="clik"><span>✓</span><div><b>Cliente conocido</b><small>${c.n} compra${c.n>1?'s':''} · la última el ${fmt(c.f)}${c.tel?' · '+esc(c.tel):''}</small></div></div>`}else h.innerHTML=''}
 function ventaCalc(){renderPOS()}
 function finalizeVenta(){
   const v=id=>document.getElementById(id).value.trim(),pagos=TK.pg,tot=tkTotal();
@@ -2916,7 +3016,8 @@ document.addEventListener('change',ev=>{
   if(t.dataset&&t.dataset.foto&&t.files[0]){const o=O(t.dataset.foto);const img=new Image(),rd=new FileReader();
     rd.onload=()=>{img.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,480/img.width);c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);o.foto=c.toDataURL('image/jpeg',.7);o.log.push({f:ahora(),t:'Foto adjunta'});save();all();toast('Foto guardada')};img.src=rd.result};rd.readAsDataURL(t.files[0])}
 });
-document.addEventListener('input',ev=>{const id=ev.target.id;if(id==='c-cont'){const o=document.getElementById('c-dif'),e=+ev.target.dataset.esp,c=num(ev.target.value);if(o){if(!ev.target.value.trim()){o.className='cdif';o.textContent='Contá el efectivo y cargalo: la diferencia aparece acá.'}else{const df=c-e;o.className='cdif '+(df?'bad':'ok');o.textContent=df?(df>0?'Sobran ':'Faltan ')+gs(Math.abs(df)):'✓ Cuadra exacto'}}return}if(id==='otq'){ui.otq=ev.target.value;renderServicio();return}if(ev.target.dataset&&ev.target.dataset.tkc!==undefined){tkPreview();return}if(ev.target.dataset&&ev.target.dataset.cg!==undefined){const u=document.getElementById('ed-usd');if(u)u.value=num(ev.target.value)?usdOf(num(ev.target.value)):'';return}if(ev.target.dataset&&ev.target.dataset.cu!==undefined){const c=document.querySelector('[data-cg]');if(c)c.value=numD(ev.target.value)?Math.round(numD(ev.target.value)*S.tc):'';return}if(ev.target.dataset&&ev.target.dataset.pk){pkRender(ev.target.dataset.pk);return}if(id==='pq2'){renderPOS();return}if(ev.target.dataset&&ev.target.dataset.tkp!==undefined){TK.it[+ev.target.dataset.tkp].pre=num(ev.target.value);TK.pg=[];TK.vuelto=0;const t=tkTotal(),b=document.getElementById('tkCobrar');b.textContent='Cobrar '+gs(t);const tt=document.querySelector('#tkLines .row .money');if(tt)tt.textContent=gs(t);return}if(id==='buscar')renderStock();if(id==='aq')renderAcc();if(ev.target.dataset&&ev.target.dataset.auto!==undefined&&ev.isTrusted)ev.target.removeAttribute('data-auto');if(id==='rq'){ui.rOpen=null;renderRep()}if(id==='pq')renderPanel();if(id==='tx-q'){ui.tx.q=ev.target.value;renderTx()}if(id==='tc'){S.tc=num(ev.target.value)||S.tc;save();renderStock();renderVentas();renderPanel()}if(ev.target.closest&&ev.target.closest('#fventa'))ventaCalc();if(ev.target.closest&&ev.target.closest('#fcompra')){compraCalc();if(ev.target.dataset.k==='nom')cMatch(ev.target.closest('.citem'))}});
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-vchip],[data-tkent]');if(!b)return;if(b.dataset.vchip){document.getElementById('tk-vend').value=b.dataset.vchip;document.getElementById('tkVendCh').classList.remove('need')}else document.getElementById('tk-ent').value=b.dataset.tkent;renderPOS();if(b.dataset.tkent==='delivery'){const x=document.querySelector('.tksec.dl');if(x)setTimeout(()=>x.scrollIntoView({behavior:'smooth',block:'start'}),50)}});
+document.addEventListener('input',ev=>{const id=ev.target.id;if(id==='tk-ci'){cliHint('ci');return}if(id==='tk-cli'){cliHint('cli');return}if(id==='c-cont'){const o=document.getElementById('c-dif'),e=+ev.target.dataset.esp,c=num(ev.target.value);if(o){if(!ev.target.value.trim()){o.className='cdif';o.textContent='Contá el efectivo y cargalo: la diferencia aparece acá.'}else{const df=c-e;o.className='cdif '+(df?'bad':'ok');o.textContent=df?(df>0?'Sobran ':'Faltan ')+gs(Math.abs(df)):'✓ Cuadra exacto'}}return}if(id==='otq'){ui.otq=ev.target.value;renderServicio();return}if(ev.target.dataset&&ev.target.dataset.tkc!==undefined){tkPreview();return}if(ev.target.dataset&&ev.target.dataset.cg!==undefined){const u=document.getElementById('ed-usd');if(u)u.value=num(ev.target.value)?usdOf(num(ev.target.value)):'';return}if(ev.target.dataset&&ev.target.dataset.cu!==undefined){const c=document.querySelector('[data-cg]');if(c)c.value=numD(ev.target.value)?Math.round(numD(ev.target.value)*S.tc):'';return}if(ev.target.dataset&&ev.target.dataset.pk){pkRender(ev.target.dataset.pk);return}if(id==='pq2'){renderPOS();return}if(ev.target.dataset&&ev.target.dataset.tkp!==undefined){TK.it[+ev.target.dataset.tkp].pre=num(ev.target.value);TK.pg=[];TK.vuelto=0;const t=tkTotal(),b=document.getElementById('tkCobrar');b.textContent='Cobrar '+gs(t);const tt=document.querySelector('#tkLines .tktot .money');if(tt)tt.textContent=gs(t);return}if(id==='buscar')renderStock();if(id==='aq')renderAcc();if(ev.target.dataset&&ev.target.dataset.auto!==undefined&&ev.isTrusted)ev.target.removeAttribute('data-auto');if(id==='rq'){ui.rOpen=null;renderRep()}if(id==='pq')renderPanel();if(id==='tx-q'){ui.tx.q=ev.target.value;renderTx()}if(id==='tc'){S.tc=num(ev.target.value)||S.tc;save();renderStock();renderVentas();renderPanel()}if(ev.target.closest&&ev.target.closest('#fventa'))ventaCalc();if(ev.target.closest&&ev.target.closest('#fcompra')){compraCalc();if(ev.target.dataset.k==='nom')cMatch(ev.target.closest('.citem'))}});
 /*POSFINAL*/
 document.getElementById('facc').addEventListener('submit',ev=>{ev.preventDefault();const g=id=>document.getElementById(id).value.trim();
   const n=num(g('a-cant'));if(!n){toast('Poné la cantidad');return}let a;
@@ -2973,6 +3074,6 @@ all();show();
 window.APP={get S(){return S},all,show,toast,save};
 };
 </script>
-<script src="sync.js?v=1797031662"></script>
+<script src="sync.js?v=1797032588"></script>
 </body>
 </html>
